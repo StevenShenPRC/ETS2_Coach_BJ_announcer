@@ -33,6 +33,10 @@ struct BroadcastRequest {
     bool terminal_before_arrival{};
     std::string origin_station;
     bool last_leg{};
+    std::string ticket_mode{"auto"};
+    bool suffix_line{true}, suffix_tourist{true}, suffix_viewpoint{true};
+    bool tourist_job{};
+    std::string viewpoint_id{};
 };
 
 Clip load_clip(const std::filesystem::path& directory, Action action,
@@ -45,3 +49,4 @@ Clip load_broadcast(const std::filesystem::path& audio_root, std::string_view la
 
 Clip load_broadcast(const std::filesystem::path& audio_root, const BroadcastRequest& request);
 
+} // namespace coach

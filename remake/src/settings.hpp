@@ -23,6 +23,8 @@ struct Settings {
     std::array<Chord, 4> keys{{{0x61, 0}, {0x62, 0}, {0x63, 0}, {0x65, 0}}};
     std::string voice_pack{"xiaolijun"};
     std::string route_number;
+    std::string ticket_mode{"auto"};
+    bool suffix_line{true}, suffix_tourist{true}, suffix_viewpoint{true};
     std::string door_mode{"auto"};
     std::string slogan_mode{"alternate"};
     unsigned invalid_entries{};

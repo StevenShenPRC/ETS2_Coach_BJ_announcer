@@ -1,10 +1,10 @@
 # 北京公交报站 · ETS2 Coaches 重制版
 
-适用 Windows x64、ETS2 1.62.x 和官方 Coaches DLC。首次使用可直接下载 [BeijingBus-Setup.exe 所在发布页](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases/latest)。首次发布前该地址可能没有对应文件。
+适用 Windows x64、ETS2 1.62.x 和官方 Coaches DLC。首次使用可直接下载 [BeijingBus-Setup.exe 所在发布页](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases)。首次发布前该地址可能没有对应文件。
 
 ## 安装与卸载
 
-1. 可选地将 BeijingBus.scs 放入游戏用户目录的 mod 文件夹。在模组管理器查看详情，复制或手动输入发布页地址。该包提供静态说明，不能检测本机 DLL、自动下载或运行 EXE。若合入其他模组，保留其原 manifest 和资源，将本包 description.txt 内容附加到对应语言的简介。
+1. 下载预发布或正式版附件 BeijingBus-Setup.exe。
 2. 退出游戏，运行安装程序。优先读取 Steam App 227300 注册信息，未找到时手选包含 bin/win_x64/eurotrucks2.exe 的根目录。确认后安装 bin/win_x64/plugins 下的 CoachAnnouncer.dll 和 scs-telemetry.dll。目录需可写。其他遥测插件如也写入 Local\SCSTelemetry，请先排查冲突。
 3. 资源位于 %LOCALAPPDATA%\CoachAnnouncer。升级保留 settings.ini 和 TSV 表，覆盖同名音频和 DLL 前备份到 backup 下的独立目录。旧配置若为 voice_pack=original 且缺原语音，请改成 xiaolijun。启动时允许 SDK 插件，接客运合同试播。
 4. 退出游戏后移除本次新增的 DLL，可从备份恢复被替换的版本。如有其他程序共用遥测插件，请保留它。按需保留用户数据和日志。停用 .scs 不会卸载 DLL。
@@ -18,9 +18,9 @@
 |手动广播|小键盘 1 欢迎、2 下一站、3 即将到站、5 终点。支持自定义按键、组合键、前台检查、暂停、播放队列和切换合同清理。|
 |自动广播|auto_next=on，观察到发车、速度至少 2.5 m/s 且持续移动 2 秒后按条件播下一站。auto_approach_m=0 默认关闭预报，可设 300–25000 米。auto_finish=on 使终点预报使用终点话术。含距离趋势、瞬移过滤、冷却及手动播后去重。|
 |地图|打包时逐条核对 JSON 的 223 个线路站、56 个旅游站，TSV 另含 137 个观景点。支持旅游站回退、站点学习和终点 GPS 辅助。|
-|北京公交语音|默认肖丽君，398 个站名。小袁缺独立站名时使用通用话术。支持提示音、线路号分段、车型自动识别或指定 2/3/4 门、上下车提示、宣传语关闭/隔站/每站和音量。缺少的英文片段跳过。|
-|原版四语|保留德英中日单语与串播代码，安装器不含原四语素材。单独的 bj-en 片段未接入。|
-|面板与诊断|保留日志、状态和控制接口。旧 SPF 面板有线路查看、切换目标、试听、停止、设置保存与重置，默认左 Ctrl + 左 Shift + F8。当前双 DLL 安装包不含 SPF 或面板，使用 INI 和快捷键。日志在 logs 下。|
+|北京公交语音|默认肖丽君，398 个站名。小媛也有独立的 398 个纯站名。支持提示音、线路号分段、车型自动识别或指定 2/3/4 门、上下车提示、宣传语关闭/隔站/每站和音量。缺少的英文片段跳过。|
+|原版四语|保留德英中日单语与串播代码，安装器不含原四语素材。bj-en 的两条英文提示已接入，英文提示后的站名复用中文音频。|
+|面板与诊断|保留日志、状态和控制接口。旧 SPF 面板有线路查看、切换目标、试听、停止、设置保存与重置，默认左 Ctrl + 左 Shift + F8。当前双 DLL 安装包附带独立 Windows 设置窗口，未捆绑 SPF。日志在 logs 下。|
 
 ## 开发与发布
 
@@ -35,4 +35,34 @@ ctest --test-dir remake/out -C Release --output-on-failure
 python remake/package.py
 ~~~
 
-.github/workflows/remake.yml 在分支推送、PR 和手动触发时测试并上传 BeijingBus-Win64。推送 remake-v1.0.0 这类标签才会创建正式 Release 并设为 latest。dist 包含 EXE、SCS 和 SHA256SUMS.txt。安装器未签名。发布前确认素材及旧代码分发权限，并在实际游戏验证模组详情、两个 SDK 初始化、发车、到站、终点及升级。
+.github/workflows/remake.yml 在分支推送、PR 和手动触发时测试并上传 BeijingBus-Win64。推送 remake-v1.0.0-beta.1 这类标签创建预发布，纯版本标签创建正式 Release。两种发布均只附 BeijingBus-Setup.exe。安装器未签名。发布前确认素材及旧代码分发权限，并在实际游戏验证模组详情、两个 SDK 初始化、发车、到站、终点及升级。
+
+## 自定义报站
+
+双击 audio/editor.html。安装版位于 %LOCALAPPDATA%\CoachAnnouncer\audio。使用 Edge 或 Chrome，无需联网。左侧按类型、音色、台词搜索，拖到右侧插入；每个场景可清空、重复片段或只放固定语句。站名块的下拉框切换目标，停顿单位为毫秒，首段忽略。单场景渲染上限 60 秒，实际时长随站名和线路号变化。
+
+- “另存预设”保存在当前浏览器。导出得到 active.bjp，包含四个场景的编排与停顿，引用本机 WAV。导入后可继续编辑。
+- “保存到游戏”可复制路径，然后选择已安装的 CoachAnnouncer\audio 目录，写入 active.bjp。也可手动放入导出文件。下次播放读取新配置，移走 active.bjp 恢复 default.bjp。设置中需选择 xiaolijun 或 xiaoyuan。
+- 试听使用塔林、多佛尔、赫尔辛基和默认线路称呼。动态轮播演示第一条标语，游戏中按发车轮播设置执行。固定标语可插入任意位置。首站读第零段起点，末站读最后一段终点。预报到站时的“本次到站”和“下一站”通常指向同一目标。“本车由”与“终点站提示”可按条件省略。
+- 编排格式为 BJ-1，每行使用场景名、等号和空格分隔的“前停顿毫秒:素材标识”。空场景静音。文件内的 @voice 跟随游戏音色，其他路径相对于 audio，不含扩展名。站名和线路等动态标识由 src/preset.inc 解析。无效配置回退到内置拼接。
+- 新片段可使用 welcome-05.wav 等编号放入相应音色的 parts/carriers，路径使用英文字母、数字、下划线、短横线。单声道 PCM16，采样率 22050、44100 或 48000。运行 python remake/catalog.py 并刷新编辑器。打包时自动重建索引。
+
+默认顺序参考原始专 73、专 74 路录音，保留车内、英文、车外及车门提示的先后关系。welcome-04 取自 Z73 HY2 的 7.04–8.00 秒，next-02 取自 Z73 BJJYWQ 的 14.18–15.08 秒，finish-05 取自 Z73 BJJYWQ2 的 9.03–11.69 秒。英文提示缺少标题时使用听写文本。没有英文站名录音时使用中文站名。
+
+## 双音色重制与设置
+
+两套合成任务已合入。训练资源见[权重说明](weights/README.md)。
+
+安装后在资源管理器打开 `%LOCALAPPDATA%\CoachAnnouncer\BeijingBus-Settings.exe`。可选择音色、门数、售票类型，独立开关公交场站、景区站、观景台，并打开音频编排页面。设置写入同目录 `settings.ini`，重启游戏后生效。
+
+- `ticket_mode=auto` 跟随生效门数。双门为无人售票，三、四门为准无人售票。`normal` 或 `semi` 可手动覆盖。
+- 发车默认在 `@route` 后插入 `@ticket`。没有线路号时只播放一次售票提示。旧 `active.bjp` 优先于默认编排，有自定义线路号的旧预设需手动插入“售票类型”。固定录音里的售票词不会随设置变动。
+- 保存到游戏时复制 `%LOCALAPPDATA%\CoachAnnouncer\audio`，在系统窗口粘贴到地址栏，回车并选择此文件夹。页面会写入 `active.bjp`。不支持目录授权时，用“导出”并将同名文件放在该目录。
+- `stations_base` 中每站只有纯站名。游戏按合同选普通或旅游后缀，观景台优先。未安装新音频时回退 `stations_zh`，旧整句自带后缀，不能单独关闭。两个音色均有独立的无人售票与准无人售票提示。
+
+### Colab
+
+1. `python prepare_colab.py` 根据重制版实际文件、旧词元清单、站名映射生成 `colab/comparison.tsv`、两份合成表及独立的观景台表，并将这些表和原始训练集打进 `dist/Colab-Drive.zip`。需保留 `old/tools/bj_voice/work` 下原始训练集。请在导入合成包前生成清单。
+2. 将 ZIP 解压到 Google Drive 的 `MyDrive/BJ_Announce_TTS/remake`，保留两份内层 `dataset_*.zip`。上传 `BJ_Announce_GPTSoVITS_Colab.ipynb` 到 Colab，选 T4。首次依次执行 0–5，每次一个音色。已有匹配权重可运行 0、1、5。标注如需纠错，将修订的 `<音色>_train.list` 另存为 `<音色>_train.list.edited` 后重跑第 2 格。
+3. 先试听下车句和售票提示。第 5 格 `PREVIEW_ONLY_N=0` 才会全量合成并打包。观景台表默认关闭，需校对占位译名并把 `needs_review` 改为 0 才能选入。
+4. 备份后，把两份 `packs_synthesized_*.zip` 直接解压覆盖到 `%LOCALAPPDATA%\CoachAnnouncer\audio`。压缩包已包含音色目录。若在源码中更新，解压到 `remake/audio`，然后执行 `python catalog.py` 刷新网页静态素材索引。仅覆盖安装目录的 WAV 时游戏可直接读取，网页静态目录仍是安装时的版本。

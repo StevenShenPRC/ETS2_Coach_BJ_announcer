@@ -31,6 +31,7 @@ public:
 
     const std::optional<Leg>& leg() const { return leg_; }
     std::string origin() const { return trip_ ? trip_->origin : finished_origin_; }
+    bool tourist_job() const { return trip_ ? trip_->market == "tourist_job" : finished_tourist_; }
     bool active() const { return trip_.has_value(); }
     bool before_terminal_arrival() const { return trip_ && !trip_->final_arrived; }
 
@@ -53,6 +54,7 @@ private:
     void set_trip(Trip trip);
     void clear_finished();
 
+    bool finished_tourist_{};
     std::string finished_origin_;
     std::optional<Trip> trip_;
     std::optional<Leg> leg_;

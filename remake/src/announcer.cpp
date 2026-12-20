@@ -480,6 +480,11 @@ std::optional<std::string> Announcer::tick() {
             before_terminal,
             state.route.origin(),
             state.route.leg() && state.route.leg()->terminal,
+            state.settings.ticket_mode,
+            state.settings.suffix_line, state.settings.suffix_tourist, state.settings.suffix_viewpoint,
+            state.route.tourist_job(),
+            state.route.leg() && state.route.leg()->stop_class == StopClass::viewpoint
+                ? state.route.leg()->destination : std::string{},
         };
         if (state.beijing_pack()
             && (request.action == Action::welcome || request.action == Action::next)
@@ -546,4 +551,8 @@ std::optional<std::string> Announcer::tick() {
 #else
     return {};
 #endif
-}
+}
+
+Announcer::~Announcer() = default;
+
+} // namespace coach

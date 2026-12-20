@@ -166,6 +166,15 @@ Settings read_settings(const std::filesystem::path& directory) {
                     continue;
                 }
             }
+            if (field == "TICKET_MODE" && (value == "auto" || value == "normal" || value == "semi")) {
+                settings.ticket_mode = value;
+                continue;
+            }
+            if (value == "on" || value == "off") {
+                if (field == "SUFFIX_LINE") { settings.suffix_line = value == "on"; continue; }
+                if (field == "SUFFIX_TOURIST") { settings.suffix_tourist = value == "on"; continue; }
+                if (field == "SUFFIX_VIEWPOINT") { settings.suffix_viewpoint = value == "on"; continue; }
+            }
             if (field == "DOOR_MODE" && contains_any(value, panel::door_modes)) {
                 settings.door_mode = value;
                 continue;
@@ -367,7 +376,9 @@ panel::Result update_settings(Settings& settings, const std::filesystem::path& d
             changes = {{"language", defaults.language}, {"volume", std::to_string(defaults.volume)},
                        {"auto_next", "on"}, {"auto_finish", "on"}, {"auto_approach_m", "0"},
                        {"voice_pack", defaults.voice_pack}, {"route_number", defaults.route_number},
-                       {"door_mode", defaults.door_mode}, {"slogan_mode", defaults.slogan_mode}};
+                       {"door_mode", defaults.door_mode}, {"ticket_mode", defaults.ticket_mode},
+                       {"suffix_line", "on"}, {"suffix_tourist", "on"}, {"suffix_viewpoint", "on"},
+                       {"slogan_mode", defaults.slogan_mode}};
             for (std::size_t i = 0; i < defaults.keys.size(); ++i) {
                 changes.push_back({action_names[i], chord_label(defaults.keys[i])});
             }

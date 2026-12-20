@@ -18,7 +18,7 @@ function message(text, error=false) {
   $('status').className = error ? 'err' : '';
 }
 const scenes = {welcome:'发车欢迎语', next:'下一站提示', approaching:'到站提示', finish:'终点站提示'};
-const labels = {...scenes,arriving:'到站提示',outer:'车外广播',generic:'通用提示',slogans:'文明标语',doors:'车门提示',route_tokens:'线路号',stations_zh:'站名',chime:'提示音'};
+const labels = {...scenes,arriving:'到站提示',outer:'车外广播',generic:'通用提示',slogans:'文明标语',doors:'车门提示',route_tokens:'线路号',tickets:'售票类型',suffix:'站名后缀',stations_base:'纯站名',stations_zh:'旧版站名',chime:'提示音'};
 const vars = {
   '@route':['线路号','读取线路设置，未指定时使用默认客车称呼'],
   '@from':['本车由','有首站时播放'],
@@ -27,6 +27,7 @@ const vars = {
   '@next':['下一站','随客运合同更新'],
   '@terminal':['线路末站','随客运合同更新，试听使用赫尔辛基'],
   '@station':['本次到站','本次广播的目标站名'],
+  '@ticket':['售票类型','双门无人售票，三、四门准无人售票，可在设置中覆盖'],
   '@off':['下车门','随车型或指定门数切换'],
   '@on':['上车门','随车型或指定门数切换'],
   '@slogan':['文明标语轮播','发车时按游戏设置隔站、每站或关闭']
@@ -34,17 +35,26 @@ const vars = {
 const english = {'beijing-en-arriving':'We are arriving at…','beijing-en-next_stop':'The next stop is…'};
 const clips = new Map(library.clips.map(([id,text,seconds])=>{
   const parts = id.split('/'), name = parts.at(-1), group = parts.at(-2);
-  const speaker = {xiaolijun:'肖丽君',xiaoyuan:'小袁','bj-en':'北京英语'}[parts[0]] || parts[0];
+  const speaker = {xiaolijun:'肖丽君',xiaoyuan:'小媛','bj-en':'北京英语'}[parts[0]] || parts[0];
   const type = group === 'bj-en' ? (/arriving/.test(name)?scenes.approaching:/next/.test(name)?scenes.next:'英语提示')
       : labels[group] || labels[name.split('-')[0]] || '其他片段';
   return [id,{name,text:text || english[name] || name,type,speaker,seconds}];
 }));
 function resolve(id) {
   const v = $('voice').value;
+  if (id==='@ticket') {
+    const part='/parts/tickets/'+($('doors').value==='2'?'normal':'semi');
+    return clips.has(v+part)?v+part:'xiaolijun'+part;
+  }
   const doors = v+'/parts/doors/door_'+id.slice(1)+'_';
   const fixed = {'@from':'xiaolijun/parts/carriers/welcome-04','@lastflag':'xiaolijun/parts/carriers/next-02','@route':'xiaoyuan/parts/route_tokens/default_coach','@slogan':v+'/parts/slogans/01',
     '@origin':'xiaolijun/stations_zh/tallinn','@station':'xiaolijun/stations_zh/dover','@next':$('last').checked?'xiaolijun/stations_zh/helsinki':'xiaolijun/stations_zh/dover','@terminal':'xiaolijun/stations_zh/helsinki'};
   if (id==='@off'||id==='@on') return doors+(clips.has(doors+$('doors').value)?$('doors').value:'2');
+  if (fixed[id]) {
+    const local=fixed[id].replace(/^xiaolijun\//,v+'/').replace('/stations_zh/','/stations_base/');
+    if (clips.has(local)) return local;
+  }
+  if (id==='@voice/parts/carriers/finish-05' && !clips.has(v+'/parts/carriers/finish-05')) return 'xiaolijun/parts/carriers/finish-05';
   return fixed[id] || id.replace(/^@voice\//,v+'/');
 }
 function info(id) {
@@ -83,7 +93,7 @@ function encode() {
   return text;
 }
 function example(seq) {return seq.filter(x=>x.id!=='@lastflag'||$('last').checked);}
-function seconds(seq) {return example(seq).reduce((n,x,i)=>n+(i?x.ms/1000:0)+(info(x.id).seconds||0),0);}
+function seconds(seq) {return example(seq).filter(x=>x.id!=='@route'||!seq.some(s=>s.id==='@ticket')).reduce((n,x,i)=>n+(i?x.ms/1000:0)+(info(x.id).seconds||0),0);}
 let scene='welcome',data=parse(library.preset),historyStack=[],drag=null,player,timer,playing=false;
 let saved = new Map();
 try {saved = new Map(JSON.parse(localStorage.getItem('bj-presets-v1')||'[]'));} catch {}
@@ -188,6 +198,7 @@ function draw() {
   }));
   $('scene').textContent=scenes[scene];
   $('duration').textContent=!seq.length?'留空时此场景静音':seq.length+' 段 · 示例约 '+total.toFixed(1)+' 秒'+(total>60?' · 超出播放上限':'');
+  $('clear').disabled=!seq.length;
   $('play').disabled=!seq.length;
   $('undo').disabled=!historyStack.length;
   $('list').replaceChildren(...seq.map((x,i)=>row(x.id,i)),el('div','hint','＋ 拖到这里追加，拖到片段之间插入'));
@@ -204,6 +215,7 @@ function preview(seq,items) {
   function start(i) {
     if (i===seq.length) return stop();
     const play=()=>{
+      if (seq[i].id==='@route' && seq.some(s=>s.id==='@ticket')) return start(i+1);
       const id=resolve(seq[i].id);
       items[i].classList.add('playing');
       items[i].scrollIntoView({block:'nearest'});
@@ -218,6 +230,7 @@ function preview(seq,items) {
 }
 $('play').onclick=()=>playing?stop():preview(example(data[scene]),[...$('list').querySelectorAll('.row')].filter((_,i)=>example([data[scene][i]]).length));
 $('undo').onclick=()=>{stop();[scene,data]=historyStack.pop();draw();};
+$('clear').onclick=()=>change(seq=>seq.splice(0));
 $('reset').onclick=()=>change(()=>data[scene]=parse(library.preset)[scene]);
 $('search').oninput=$('category').onchange=$('speaker').onchange=filter;
 $('last').onchange=$('voice').onchange=$('doors').onchange=()=>{stop();filter();draw();};
@@ -251,10 +264,30 @@ $('file').onchange=async()=>{
   } catch(e){message(e.message,true);}
   $('file').value='';
 };
-$('apply').onclick=async()=>{
+$('apply').onclick=()=>{ $('copyResult').textContent=''; $('install').showModal(); };
+$('dismiss').onclick=()=>$('install').close();
+$('copyPath').onclick=async()=>{
+  const input=$('targetPath');
+  input.focus(); input.select();
+  try { await navigator.clipboard.writeText(input.value); $('copyResult').textContent='路径已复制'; }
+  catch {
+    let copied=false;
+    try { copied=document.execCommand('copy'); } catch {}
+    $('copyResult').textContent=copied?'路径已复制':'路径已选中，请按 Ctrl+C 复制';
+  }
+};
+$('chooseDir').onclick=async()=>{
+  $('install').close();
   try {
     const text=encode();
     if (!window.showDirectoryPicker) throw Error('此浏览器请使用导出功能，或改用 Edge / Chrome。');
     const dir=await showDirectoryPicker({id:'coach-audio',mode:'readwrite'});
     try {await dir.getFileHandle('default.bjp');await dir.getDirectoryHandle('xiaolijun');}
-    catch {throw Error('请选择 %LOCALAPPDATA%\\Coac
+    catch {throw Error('请选择 %LOCALAPPDATA%\\CoachAnnouncer\\audio，需已安装新版插件。');}
+    const file=await dir.getFileHandle('active.bjp',{create:true});
+    const stream=await file.createWritable();
+    await stream.write(text);await stream.close();
+    message('已写入 '+dir.name+'/active.bjp，下次广播时读取该目录的预设。');
+  } catch(e){if (e.name!=='AbortError') message(e.message,true);}
+};
+filter();draw();

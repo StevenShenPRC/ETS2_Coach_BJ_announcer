@@ -68,6 +68,8 @@ class Setup {
                 foreach (string file in new[]{"CoachAnnouncer.dll","scs-telemetry.dll"})
                     if (new FileInfo(Path.Combine(root,bin,"plugins",file)).Length < 1024) return 1;
                 if (File.ReadAllText(Path.Combine(data,"settings.ini")) != "custom") return 1;
+                foreach (string item in new[]{"editor.html","editor.js","catalog.js","default.bjp","bj-en/beijing-en-arriving.wav"})
+                    if (!File.Exists(Path.Combine(data,"audio",item))) return 1;
                 string first = Path.Combine(root,bin,"plugins","CoachAnnouncer.dll");
                 File.WriteAllText(first,"previous");
                 using (File.Open(Path.Combine(root,bin,"plugins","scs-telemetry.dll"),
@@ -90,7 +92,7 @@ class Setup {
                 "北京公交报站",MessageBoxButtons.OKCancel)!=DialogResult.OK) return 0;
             if (Process.GetProcessesByName("eurotrucks2").Length>0) throw new IOException("请先退出 ETS2。");
             Install(path,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CoachAnnouncer"));
-            MessageBox.Show("安装完成。启动 ETS2 后允许 SDK 插件，使用小键盘 1、2、3、5 播报。");
+            MessageBox.Show("安装完成。启动 ETS2 后允许 SDK 插件，使用小键盘 1、2、3、5 播报。\n设置和音频编排请打开 %LOCALAPPDATA%\\CoachAnnouncer\\BeijingBus-Settings.exe。");
             return 0;
         } catch(Exception e) { MessageBox.Show(e.Message,"安装失败"); return 1; }
     }

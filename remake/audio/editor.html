@@ -41,7 +41,7 @@ footer{padding:12px 16px;background:#f8fbfb;border-top:1px solid #e1eaed;flex-wr
 <header>
 <div class="brand"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 28 28"><rect x="5" y="3" width="18" height="20" rx="4"/><path d="M5 14h18M7 23v3m14-3v3M9 7h10M8 19h3m6 0h3"/></svg></div>
 <div class="grow"><h1>北京公交 · 报站编排</h1><small style="color:#a8c4cc">ETS2 COACH ANNOUNCER</small></div>
-<select id="presets" aria-label="预设"></select><button id="save">另存预设</button><button id="importBtn">导入</button><input hidden type="file" accept=".bjp,.txt" id="file"><button id="exportBtn">导出</button><button id="apply" class="primary">应用到游戏</button>
+<select id="presets" aria-label="预设"></select><button id="save">另存预设</button><button id="importBtn">导入</button><input hidden type="file" accept=".bjp,.txt" id="file"><button id="exportBtn">导出</button><button id="apply" class="primary">保存到游戏</button>
 </header>
 <main>
 <nav id="tabs"></nav>
@@ -49,17 +49,32 @@ footer{padding:12px 16px;background:#f8fbfb;border-top:1px solid #e1eaed;flex-wr
 <aside>
 <div class="bar"><h2 class="grow">语音素材</h2><small id="count"></small>
 <input type="search" id="search" placeholder="搜索台词、站名或文件名" aria-label="搜索素材">
-<select id="category" class="grow" aria-label="类型"></select><select id="speaker" aria-label="音色"><option value="">全部音色</option><option>肖丽君</option><option>小袁</option><option>北京英语</option></select></div>
+<select id="category" class="grow" aria-label="类型"></select><select id="speaker" aria-label="音色"><option value="">全部音色</option><option>肖丽君</option><option>小媛</option><option>北京英语</option></select></div>
 <div id="bank"></div>
 <footer><small>拖入右侧，或点 ＋ 添加。片段可以重复使用。</small></footer>
 </aside>
 <section>
 <div class="bar"><div class="grow"><h2 id="scene"></h2><small id="duration"></small></div>
-<button id="undo">撤销</button><button id="reset">恢复本场景</button><button id="play" class="primary">▶ 试听整段</button></div>
+<button id="undo">撤销</button><button id="clear">清空</button><button id="reset">恢复本场景</button><button id="play" class="primary">▶ 试听整段</button></div>
 <div id="list"></div>
-<footer><small>试听示例</small><select id="voice" aria-label="示例音色"><option value="xiaolijun">肖丽君</option><option value="xiaoyuan">小袁</option></select><select id="doors" aria-label="车门"><option value="2">双门</option><option value="3">三门</option><option value="4">四门</option></select><label><input id="last" type="checkbox">末段</label><small class="grow">塔林 → 多佛尔 → 赫尔辛基 · 游戏中跟随合同</small></footer>
+<footer><small>试听示例</small><select id="voice" aria-label="示例音色"><option value="xiaolijun">肖丽君</option><option value="xiaoyuan">小媛</option></select><select id="doors" aria-label="车门"><option value="2">双门</option><option value="3">三门</option><option value="4">四门</option></select><label><input id="last" type="checkbox">末段</label><small class="grow">塔林 → 多佛尔 → 赫尔辛基 · 游戏中跟随合同</small></footer>
 </section>
 </div>
 <p role="status" id="status">默认预设使用中文站名衔接英文提示。停顿为片段开始前的毫秒数。保存预设只保存在此浏览器，应用后可在游戏中使用。</p>
 </main>
-<script src="catalog.js"></script><script src="edito
+<style>
+#install{width:min(480px,88vw);background:#142637;color:#eff7ff;border:1px solid #557188;border-radius:18px;padding:24px;font:15px/1.65 "Microsoft YaHei UI",sans-serif}
+#install::backdrop{background:#051324ae}
+#install h2{margin:0}#install input{width:100%;box-sizing:border-box;font:15px Consolas,monospace;padding:12px}
+#install div{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#copyResult{display:block;min-height:32px;color:#8ddfd5}
+</style>
+<dialog id="install" aria-labelledby="installTitle">
+<h2 id="installTitle">保存到游戏</h2>
+<p>复制默认安装目录，点击“选择目录并保存”，将路径粘贴到系统窗口地址栏，回车后选择该文件夹并允许写入。</p>
+<input id="targetPath" aria-label="默认安装目录" readonly value="%LOCALAPPDATA%\CoachAnnouncer\audio">
+<small role="status" id="copyResult"></small>
+<p>将覆盖该目录的 active.bjp，下一次播报生效。自定义安装请选实际的 audio 目录。</p>
+<div><button id="dismiss">取消</button><button id="copyPath">复制路径</button><button class="primary" id="chooseDir">选择目录并保存</button></div>
+</dialog>
+<script src="catalog.js"></script><script src="editor.js"></script>
+</html>

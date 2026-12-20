@@ -272,9 +272,10 @@ std::string safe_ascii_slug(std::string_view text) {
 
 std::vector<std::vector<std::int16_t>> load_route_segments(const std::filesystem::path& parts_dir,
                                                            std::string_view route_number,
-                                                           int volume) {
+                                                           int volume, bool allow_default = true) {
     const auto trimmed = trim_spaces(route_number);
     const auto fallback = [&]() -> std::vector<std::vector<std::int16_t>> {
+        if (!allow_default) return {};
         auto coach_default = load_part(parts_dir, "route_tokens", "default_coach", volume);
         if (coach_default.empty()) {
             return {};
@@ -365,7 +366,14 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
         chime = wav(audio_root / "chime.wav", request.volume);
     }
 
-    auto route_segs = load_route_segments(parts_dir, request.route_number, request.volume);
+    auto route_segs = load_route_segments(parts_dir, request.route_number, request.volume, false);
+    if (route_segs.empty()) route_segs = load_route_segments(audio_root / "xiaoyuan/parts", request.route_number, request.volume, false);
+    auto ticket = ticket_audio(audio_root, request);
+    if (route_segs.empty() && request.action != Action::welcome && !ticket.empty()) {
+        route_segs.push_back(std::move(ticket));
+    } else if (route_segs.empty() && ticket.empty()) {
+        route_segs = load_route_segments(parts_dir, request.route_number, request.volume);
+    }
     auto door_off = load_door_audio(parts_dir, request.doors, false, request.volume);
     auto door_on = load_door_audio(parts_dir, request.doors, true, request.volume);
 
@@ -401,12 +409,13 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
         auto p1 = load_part(parts_dir, "carriers", "welcome-01", request.volume);
         auto p2 = load_part(parts_dir, "carriers", "welcome-02", request.volume);
         auto p3 = load_part(parts_dir, "carriers", "welcome-03", request.volume);
-        auto term_zh = load_station_wav(pack_dir, "stations_zh", term_id, request.volume);
-        auto next_zh = load_station_wav(pack_dir, "stations_zh", next_id, request.volume);
-        if (!p1.empty() && !p2.empty() && !p3.empty() && !route_segs.empty()
+        auto term_zh = station_audio(audio_root, request, term_id);
+        auto next_zh = station_audio(audio_root, request, next_id);
+        if (!p1.empty() && !p2.empty() && !p3.empty() && (!route_segs.empty() || !ticket.empty())
             && !term_zh.empty() && !next_zh.empty()) {
             push_seg(core, std::move(p1), short_gap_samples);
             push_route(core, short_gap_samples);
+            push_seg(core, std::move(ticket), short_gap_samples);
             push_seg(core, std::move(p2), short_gap_samples);
             push_seg(core, std::move(term_zh), short_gap_samples);
             push_seg(core, std::move(p3), short_gap_samples);
@@ -414,11 +423,19 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
             push_english("en_next", next_id);
             assembled = true;
         } else {
-            push_seg(core, load_part(parts_dir, "carriers", "generic-01", request.volume), short_gap_samples);
+            auto generic = load_part(parts_dir, "carriers", "generic-02", request.volume);
+            if (!p1.empty() && !ticket.empty() && !generic.empty()) {
+                push_seg(core, std::move(p1), short_gap_samples);
+                push_route(core, short_gap_samples);
+                push_seg(core, std::move(ticket), short_gap_samples);
+                push_seg(core, std::move(generic), clause_gap_samples);
+            } else {
+                push_seg(core, load_part(parts_dir, "carriers", "generic-01", request.volume), short_gap_samples);
+            }
         }
     } else if (request.action == Action::next) {
         auto prefix = load_part(parts_dir, "carriers", "next-01", request.volume);
-        auto st_zh = load_station_wav(pack_dir, "stations_zh", request.station, request.volume);
+        auto st_zh = station_audio(audio_root, request, request.station);
         if (!prefix.empty() && !st_zh.empty()) {
             push_seg(core, std::move(prefix), short_gap_samples);
             push_seg(core, std::move(st_zh), short_gap_samples);
@@ -428,7 +445,7 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
             push_seg(core, load_part(parts_dir, "carriers", "generic-02", request.volume), short_gap_samples);
         }
     } else if (request.action == Action::approaching) {
-        auto st_zh = load_station_wav(pack_dir, "stations_zh", request.station, request.volume);
+        auto st_zh = station_audio(audio_root, request, request.station);
         auto mid = load_part(parts_dir, "carriers", "arriving-02", request.volume);
         auto care = load_part(parts_dir, "carriers", "arriving-03", request.volume);
         if (!st_zh.empty() && !mid.empty() && !care.empty()) {
@@ -447,7 +464,7 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
         }
 
         // 保留车外招揽上车播报：报本站与下车引导之后，播报可选进站安全前导、开往终点及可选“方向”与上车车门提示。
-        auto term_zh = load_station_wav(pack_dir, "stations_zh", request.terminal_station, request.volume);
+        auto term_zh = station_audio(audio_root, request, request.terminal_station);
         auto outer_to = load_part(parts_dir, "carriers", "outer-02", request.volume);
         auto outer_dir = load_part(parts_dir, "carriers", "outer-03", request.volume);
         auto outer_prefix = load_part(parts_dir, "carriers", "outer-01", request.volume);
@@ -473,7 +490,7 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
         }
     } else if (request.action == Action::finish) {
         const auto& term_id = !request.station.empty() ? request.station : request.terminal_station;
-        auto st_zh = load_station_wav(pack_dir, "stations_zh", term_id, request.volume);
+        auto st_zh = station_audio(audio_root, request, term_id);
         auto p1 = load_part(parts_dir, "carriers", "finish-01", request.volume);
         auto p2 = load_part(parts_dir, "carriers", "finish-02", request.volume);
         auto p3 = load_part(parts_dir, "carriers", "finish-03", request.volume);

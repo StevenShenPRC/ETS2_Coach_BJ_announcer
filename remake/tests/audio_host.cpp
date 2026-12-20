@@ -181,6 +181,33 @@ int main(int argc, char** argv) {
     check(last.samples.size() > normal.samples.size() + 16000, "last-leg prompt missing");
     real.origin_station.clear();
     auto active = fixture / "active.bjp";
+    auto copy_sample = [&](const char* dst, const char* src) {
+        auto file = fixture / "xiaolijun" / dst;
+        std::filesystem::create_directories(file.parent_path());
+        std::filesystem::copy_file(assets / "xiaolijun" / src, file, std::filesystem::copy_options::overwrite_existing);
+    };
+    copy_sample("parts/tickets/normal.wav","parts/tickets/normal.wav");
+    copy_sample("parts/tickets/semi.wav","parts/tickets/semi.wav");
+    std::ofstream(active) << "BJ-1\nnext=0:@route 0:@ticket\n";
+    const auto two = coach::load_broadcast(fixture,real).samples;
+    real.doors = 3;
+    const auto three = coach::load_broadcast(fixture,real).samples;
+    check(!two.empty() && !three.empty() && two != three, "automatic ticket");
+    real.doors = 4;
+    check(coach::load_broadcast(fixture,real).samples == three, "four doors");
+    real.ticket_mode = "normal";
+    check(coach::load_broadcast(fixture,real).samples == two, "ticket override");
+    std::ofstream(active) << "BJ-1\nnext=0:@ticket\n";
+    check(coach::load_broadcast(fixture,real).samples == two, "no duplicate ticket");
+    copy_sample("stations_base/dover.wav","parts/tickets/normal.wav");
+    copy_sample("parts/suffix/line.wav","parts/tickets/normal.wav");
+    copy_sample("parts/suffix/tourist.wav","parts/tickets/semi.wav");
+    std::ofstream(active) << "BJ-1\nnext=0:@next\n";
+    check(coach::load_broadcast(fixture,real).samples.size()==2*two.size(), "line suffix");
+    real.suffix_line=false;
+    check(coach::load_broadcast(fixture,real).samples==two, "suffix off");
+    real.tourist_job=true;
+    check(coach::load_broadcast(fixture,real).samples.size()==two.size()+three.size(), "tourist suffix");
     std::ofstream(active) << "BJ-1\nnext=0:@voice/parts/carriers/next-01 500:@voice/parts/carriers/next-01\n";
     auto repeat = coach::load_broadcast(fixture,real);
     check(repeat.samples.size() > 11025 && repeat.samples.front() == repeat.samples.back(),
@@ -188,4 +215,8 @@ int main(int argc, char** argv) {
     std::ofstream(active) << "BJ-1\nnext=0:../outside\n";
     auto invalid = coach::load_broadcast(fixture,real);
     std::ofstream(active) << "BJ-1\nnext=\n";
-    check(coach::load_broadcas
+    check(coach::load_broadcast(fixture,real).muted, "empty scene should be silent");
+    std::ofstream(active) << "BJ-1\nnext=0:@origin 70:@origin\n";
+    check(coach::load_broadcast(fixture,real).muted, "no first stop must not use another station");
+    check(invalid.samples.size() != repeat.samples.size(), "reject invalid paths");
+}

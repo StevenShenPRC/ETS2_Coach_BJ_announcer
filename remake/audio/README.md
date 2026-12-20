@@ -1,32 +1,26 @@
 # 音频资源与元数据说明
 
-本目录存放北京公交报站重制版（`remake`）使用的全部 WAV 音频文件（共 **474 个**），所有音频均已在 **不改动任何 PCM 采样数据** 的前提下，于文件尾部无损写入了对应的中文词/台词元数据。
+安装包共收录 1,374 个 WAV。两套音色各 487 个，另有肖丽君旧版带后缀站名 398 个、共用英语提示 2 个。根目录的三份售票原始录音不打包。
 
 ## 一、目录结构与基础音频格式
 
-```text
-audio/
-├── README.md
-├── xiaolijun/                 # 肖丽君语音包（427 个 WAV）
-│   ├── chime.wav              # 提示音（1 个）
-│   ├── parts/
-│   │   ├── carriers/          # 播报载体句（18 个，含 outer_dir.wav）
-│   │   ├── doors/             # 车门上下车提示（6 个）
-│   │   └── slogans/           # 文明宣传语（4 个）
-│   └── stations_zh/           # 站点中文站名（398 个）
-└── xiaoyuan/                  # 小媛语音包（47 个 WAV）
-    ├── chime.wav              # 提示音（1 个）
-    └── parts/
-        ├── carriers/          # 播报载体句（17 个，无 outer_dir.wav）
-        ├── doors/             # 车门上下车提示（4 个）
-        ├── route_tokens/      # 线路号词元（21 个）
-        └── slogans/           # 文明宣传语（4 个）
-```
+| 每套音色的目录 | 数量 | 用途 |
+|---|---:|---|
+| stations_base | 398 | 纯站名 |
+| parts/suffix | 3 | 公交场站、景区站、观景台 |
+| parts/carriers | 21 | 播报句段 |
+| parts/doors | 6 | 各车型上下车提示 |
+| parts/tickets | 2 | 无人、准无人售票 |
+| parts/route_tokens | 52 | 线路号词元和兼容称呼 |
+| parts/slogans | 4 | 宣传语 |
+| chime.wav | 1 | 提示音 |
+
+已合入肖丽君 455 条、小媛 442 条合成任务。新 WAV 没有内嵌标题时，catalog.py 读取 colab 目录的清单生成中文索引。下面的标签结构和历史片段对照仅描述原始音源。
 
 所有音频文件的基础编码规格保持统一：
 - 容器：`RIFF` / `WAVE`
 - 编码：未压缩 16-bit 有符号 PCM（`pcm_s16le`）
-- 采样率：`22050 Hz`
+- 采样率：中文 22050 Hz，bj-en 48000 Hz
 - 声道数：`1`（单声道）
 
 ## 二、元数据存储形式
@@ -84,16 +78,16 @@ audio/
 | 类别路径 | 数量 | 元数据内容约定 | 示例 |
 | --- | --- | --- | --- |
 | `*/chime.wav` | 2 | 纯提示音无台词，统一标注 | `提示音` |
-| `xiaolijun/parts/carriers/*.wav` | 18 | 播报载体句完整文本 | `welcome_prefix.wav` → `乘客您好，欢迎您乘坐` |
-| `xiaoyuan/parts/carriers/*.wav` | 17 | 播报载体句完整文本 | `outer_prefix.wav` → `车辆进站，请注意安全，乘客您好` |
+| `xiaolijun/parts/carriers/*.wav` | 21 | 播报载体句完整文本 | `welcome-01.wav` → `乘客您好，欢迎您乘坐` |
+| `xiaoyuan/parts/carriers/*.wav` | 17 | 播报载体句完整文本 | `outer-01.wav` → `车辆进站，请注意安全，乘客您好` |
 | `*/parts/doors/*.wav` | 10 | 门位上下车提示句 | `door_on_3.wav` → `请您从中门上车。` |
 | `*/parts/slogans/*.wav` | 8 | 完整文明宣传语 | `01.wav` → `文明乘车，从我做起，请您下车后，横过马路时，走人行横道、过街天桥、地下通道。` |
 | `xiaoyuan/parts/route_tokens/*.wav` | 21 | 线路号词元对应字词 | `kuai_su_zhi_da_zhuan_xian.wav` → `快速直达专线`、`default_coach.wav` → `无人售票车` |
 | `xiaolijun/stations_zh/*.wav` | 398 | 与 `old/tools/bj_voice/synthesis_manifest.tsv` 一致的中文站名 | `aalborg.wav` → `奥尔堡公交场站`、`bihac.wav` → `比哈奇景区` |
 
 **语音包内容差异说明**：
-- `xiaolijun/parts/carriers/welcome_mid.wav` 开头包含 `方向，`（`方向，车辆起步，请扶稳坐好，刚上车的乘客，请往里走，持卡请刷卡，无卡请投币，本车支持刷码乘车，前方到站是`），且目录包含 `outer_dir.wav`（`方向`）。
-- `xiaoyuan/parts/carriers/welcome_mid.wav` 开头**不含** `方向，`（`车辆起步，请扶稳坐好，刚上车的乘客，请往里走，持卡请刷卡，无卡请投币，本车支持刷码乘车，前方到站是`），且目录无 `outer_dir.wav`。
+- `xiaolijun/parts/carriers/welcome-03.wav` 开头包含 `方向，`（`方向，车辆起步，请扶稳坐好，刚上车的乘客，请往里走，持卡请刷卡，无卡请投币，本车支持刷码乘车，前方到站是`），且目录包含 `outer-03.wav`（`方向`）。
+- `xiaoyuan/parts/carriers/welcome-03.wav` 开头**不含** `方向，`（`车辆起步，请扶稳坐好，刚上车的乘客，请往里走，持卡请刷卡，无卡请投币，本车支持刷码乘车，前方到站是`），新版已补齐 outer-03.wav。
 
 ## 四、读取与校验方式
 

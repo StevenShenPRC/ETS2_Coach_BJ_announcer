@@ -44,6 +44,7 @@ std::optional<std::uint64_t> unsigned_value(const scs_value_t& v) {
 
 void Route::clear_finished() {
     finished_origin_.clear();
+    finished_tourist_ = false;
     pending_terminal_.reset();
     completed_terminal_.reset();
 }
@@ -75,6 +76,7 @@ void Route::accept(const Record& record, Clock::time_point now) {
         if (!record.count) {
             if (trip_) {
                 if (trip_->final_arrived) {
+                    finished_tourist_ = tourist_job();
                     finished_origin_ = trip_->origin;
                     pending_terminal_ = trip_->terminal;
                     pending_at_ = now;
@@ -156,6 +158,7 @@ void Route::accept(const Record& record, Clock::time_point now) {
     } else if (record.kind == Kind::gameplay && (id == "bus_job.completed" || id == "bus_job.delivered")) {
         // A terminal confirmation can follow the empty configuration in the same frame.
         if (trip_) {
+            finished_tourist_ = tourist_job();
             finished_origin_ = trip_->origin;
             completed_terminal_ = trip_->terminal;
         } else if (pending_terminal_ && now - pending_at_ < std::chrono::seconds(5)) {

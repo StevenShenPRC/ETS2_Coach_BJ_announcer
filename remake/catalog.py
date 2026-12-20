@@ -1,6 +1,6 @@
 """Build a local, file:// compatible clip index from RIFF INFO and ID3."""
 from pathlib import Path
-import json, re, struct, wave
+import csv, json, re, struct, wave
 
 audio = Path(__file__).resolve().parent / 'audio'
 def chunks(data, start):
@@ -32,14 +32,26 @@ def title(path):
 
 def build():
     clips = []
+    # New Colab WAVs omit RIFF titles. Preserve Chinese search and labels.
+    titles = {}
+    for manifest in sorted((audio.parent / 'colab').glob('synthesis_manifest_xiao*.tsv')):
+        voice = manifest.stem.removeprefix('synthesis_manifest_')
+        with manifest.open(encoding='utf-8-sig') as f:
+            for row in csv.DictReader(f, delimiter='\t'):
+                clip = voice + '/' + row['rel_path']
+                if not (audio / clip).is_file():
+                    raise FileNotFoundError(clip)
+                titles[clip.removesuffix('.wav')] = row['text']
     for path in sorted(audio.rglob('*.wav')):
+        if path.parent == audio:  # source recordings, never ship loose takes
+            continue
         key = path.relative_to(audio).with_suffix('').as_posix()
-        if not re.fullmatch(r'[a-zA-Z0-9_/-]+',key):
+        if not re.fullmatch(r'[a-zA-Z0-9_./-]+',key):
             raise ValueError(key)
         with wave.open(str(path)) as wav:
             if wav.getparams()[:2] != (1,2) or wav.getframerate() not in (22050,44100,48000) or not wav.getnframes():
                 raise ValueError(path)
-            clips.append([key,title(path),round(wav.getnframes()/wav.getframerate(),3)])
+            clips.append([key,title(path) or titles.get(key, ""),round(wav.getnframes()/wav.getframerate(),3)])
     data = dict(clips=clips, preset=(audio/'default.bjp').read_text('utf8'))
     (audio/'catalog.js').write_text('const library = '+json.dumps(data,ensure_ascii=False)+';\n','utf8')
     return clips
