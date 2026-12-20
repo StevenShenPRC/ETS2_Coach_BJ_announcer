@@ -4,6 +4,8 @@
 #include <array>
 #include <fstream>
 #include <utility>
+#include <charconv>
+#include <sstream>
 
 namespace coach {
 namespace {
@@ -27,7 +29,7 @@ std::vector<std::int16_t> wav(const std::filesystem::path& path, int volume,
     }
     input.seekg(0, std::ios::end);
     const auto size_on_disk = input.tellg();
-    if (size_on_disk < 12 || size_on_disk > static_cast<std::streamoff>(max_samples * 2 + 4096)) {
+    if (size_on_disk < 12 || size_on_disk > static_cast<std::streamoff>(max_samples * 5 + 65536)) {
         return {};
     }
     input.seekg(0, std::ios::beg);
@@ -48,6 +50,7 @@ std::vector<std::int16_t> wav(const std::filesystem::path& path, int volume,
         return {};
     }
     bool pcm = false;
+    unsigned rate = 0;
     for (std::size_t pos = 12; pos + 8 <= bytes.size();) {
         const auto name = tag(pos);
         const std::size_t size = read32(pos + 4);
@@ -56,16 +59,31 @@ std::vector<std::int16_t> wav(const std::filesystem::path& path, int volume,
             return {};
         }
         if (name == "fmt " && size >= 16) {
-            pcm = read16(pos) == 1 && read16(pos + 2) == 1 && read32(pos + 4) == 22050
+            rate = read32(pos + 4);
+            pcm = read16(pos) == 1 && read16(pos + 2) == 1 && (rate == 22050 || rate == 48000 || rate == 44100)
                   && read16(pos + 12) == 2 && read16(pos + 14) == 16;
-        } else if (name == "data" && pcm && size && !(size & 1) && size / 2 <= max_samples) {
+        } else if (name == "data" && pcm && size && !(size & 1) && size / 2 * 22050 <= max_samples * rate) {
             std::vector<std::int16_t> pcm_data(size / 2);
             for (std::size_t i = 0; i < pcm_data.size(); ++i) {
                 const auto word = static_cast<int>(read16(pos + 2 * i));
                 const int sample = word < 32768 ? word : word - 65536;
                 pcm_data[i] = static_cast<std::int16_t>(sample * volume / 100);
             }
-            return pcm_data;
+            if (rate == 22050) return pcm_data;
+            // Area-average source samples over each output interval.
+            std::vector<std::int16_t> output(pcm_data.size() * 22050 / rate);
+            for (size_t i = 0; i < output.size(); ++i) {
+                const size_t end = (i + 1) * rate;
+                long long sum = 0;
+                for (size_t t = i * rate; t < end;) {
+                    const auto j = t / 22050;
+                    const auto stop = std::min(end, (j + 1) * 22050);
+                    sum += static_cast<long long>(pcm_data[j]) * static_cast<int>(stop - t);
+                    t = stop;
+                }
+                output[i] = static_cast<std::int16_t>(sum / rate);
+            }
+            return output;
         }
         pos += size + (size & 1);
     }
@@ -335,6 +353,8 @@ std::vector<std::int16_t> render_segments(const std::vector<Segment>& segments) 
     return output;
 }
 
+#include "preset.inc"
+
 Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
                             const BroadcastRequest& request) {
     const auto pack_dir = audio_root / std::string(request.voice_pack);
@@ -378,9 +398,9 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
     if (request.action == Action::welcome) {
         const auto& next_id = !request.next_station.empty() ? request.next_station : request.station;
         const auto& term_id = !request.terminal_station.empty() ? request.terminal_station : request.station;
-        auto p1 = load_part(parts_dir, "carriers", "welcome_prefix", request.volume);
-        auto p2 = load_part(parts_dir, "carriers", "welcome_to", request.volume);
-        auto p3 = load_part(parts_dir, "carriers", "welcome_mid", request.volume);
+        auto p1 = load_part(parts_dir, "carriers", "welcome-01", request.volume);
+        auto p2 = load_part(parts_dir, "carriers", "welcome-02", request.volume);
+        auto p3 = load_part(parts_dir, "carriers", "welcome-03", request.volume);
         auto term_zh = load_station_wav(pack_dir, "stations_zh", term_id, request.volume);
         auto next_zh = load_station_wav(pack_dir, "stations_zh", next_id, request.volume);
         if (!p1.empty() && !p2.empty() && !p3.empty() && !route_segs.empty()
@@ -394,10 +414,10 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
             push_english("en_next", next_id);
             assembled = true;
         } else {
-            push_seg(core, load_part(parts_dir, "carriers", "generic_welcome", request.volume), short_gap_samples);
+            push_seg(core, load_part(parts_dir, "carriers", "generic-01", request.volume), short_gap_samples);
         }
     } else if (request.action == Action::next) {
-        auto prefix = load_part(parts_dir, "carriers", "next_prefix", request.volume);
+        auto prefix = load_part(parts_dir, "carriers", "next-01", request.volume);
         auto st_zh = load_station_wav(pack_dir, "stations_zh", request.station, request.volume);
         if (!prefix.empty() && !st_zh.empty()) {
             push_seg(core, std::move(prefix), short_gap_samples);
@@ -405,14 +425,14 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
             push_english("en_next", request.station);
             assembled = true;
         } else {
-            push_seg(core, load_part(parts_dir, "carriers", "generic_next", request.volume), short_gap_samples);
+            push_seg(core, load_part(parts_dir, "carriers", "generic-02", request.volume), short_gap_samples);
         }
     } else if (request.action == Action::approaching) {
         auto st_zh = load_station_wav(pack_dir, "stations_zh", request.station, request.volume);
-        auto mid = load_part(parts_dir, "carriers", "arriving_mid", request.volume);
-        auto care = load_part(parts_dir, "carriers", "arriving_care", request.volume);
+        auto mid = load_part(parts_dir, "carriers", "arriving-02", request.volume);
+        auto care = load_part(parts_dir, "carriers", "arriving-03", request.volume);
         if (!st_zh.empty() && !mid.empty() && !care.empty()) {
-            if (auto prefix = load_part(parts_dir, "carriers", "arriving_prefix", request.volume); !prefix.empty()) {
+            if (auto prefix = load_part(parts_dir, "carriers", "arriving-01", request.volume); !prefix.empty()) {
                 push_seg(core, std::move(prefix), short_gap_samples);
             }
             push_seg(core, std::move(st_zh), short_gap_samples);
@@ -422,15 +442,15 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
             push_english("en_arriving", request.station);
             assembled = true;
         } else {
-            push_seg(core, load_part(parts_dir, "carriers", "generic_approaching", request.volume), short_gap_samples);
+            push_seg(core, load_part(parts_dir, "carriers", "generic-03", request.volume), short_gap_samples);
             push_seg(core, std::move(door_off), clause_gap_samples);
         }
 
         // 保留车外招揽上车播报：报本站与下车引导之后，播报可选进站安全前导、开往终点及可选“方向”与上车车门提示。
         auto term_zh = load_station_wav(pack_dir, "stations_zh", request.terminal_station, request.volume);
-        auto outer_to = load_part(parts_dir, "carriers", "outer_to", request.volume);
-        auto outer_dir = load_part(parts_dir, "carriers", "outer_dir", request.volume);
-        auto outer_prefix = load_part(parts_dir, "carriers", "outer_prefix", request.volume);
+        auto outer_to = load_part(parts_dir, "carriers", "outer-02", request.volume);
+        auto outer_dir = load_part(parts_dir, "carriers", "outer-03", request.volume);
+        auto outer_prefix = load_part(parts_dir, "carriers", "outer-01", request.volume);
         if (!route_segs.empty() && !term_zh.empty() && !outer_to.empty()) {
             const bool has_outer_prefix = !outer_prefix.empty();
             if (has_outer_prefix) {
@@ -454,10 +474,10 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
     } else if (request.action == Action::finish) {
         const auto& term_id = !request.station.empty() ? request.station : request.terminal_station;
         auto st_zh = load_station_wav(pack_dir, "stations_zh", term_id, request.volume);
-        auto p1 = load_part(parts_dir, "carriers", "finish_prefix", request.volume);
-        auto p2 = load_part(parts_dir, "carriers", "finish_mid", request.volume);
-        auto p3 = load_part(parts_dir, "carriers", "finish_thanks", request.volume);
-        auto p4 = load_part(parts_dir, "carriers", "finish_end", request.volume);
+        auto p1 = load_part(parts_dir, "carriers", "finish-01", request.volume);
+        auto p2 = load_part(parts_dir, "carriers", "finish-02", request.volume);
+        auto p3 = load_part(parts_dir, "carriers", "finish-03", request.volume);
+        auto p4 = load_part(parts_dir, "carriers", "finish-04", request.volume);
         if (!st_zh.empty() && !p1.empty() && !p2.empty() && !p3.empty() && !p4.empty() && !route_segs.empty()) {
             push_seg(core, std::move(p1), short_gap_samples);
             push_seg(core, std::move(st_zh), short_gap_samples);
@@ -468,7 +488,7 @@ Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
             push_seg(core, std::move(p4), clause_gap_samples);
             assembled = true;
         } else {
-            push_seg(core, load_part(parts_dir, "carriers", "generic_finish", request.volume), short_gap_samples);
+            push_seg(core, load_part(parts_dir, "carriers", "generic-04", request.volume), short_gap_samples);
             push_seg(core, std::move(door_off), clause_gap_samples);
         }
     }
@@ -542,6 +562,7 @@ Clip load_broadcast(const std::filesystem::path& audio_root, std::string_view la
 
 Clip load_broadcast(const std::filesystem::path& audio_root, const BroadcastRequest& request) {
     if (request.voice_pack == "xiaolijun" || request.voice_pack == "xiaoyuan") {
+        if (auto preset = render_preset(audio_root, request)) return std::move(*preset);
         return load_beijing_broadcast(audio_root, request);
     }
     return load_broadcast(audio_root, request.language, request.action, request.station,

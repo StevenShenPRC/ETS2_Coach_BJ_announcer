@@ -6,8 +6,9 @@
 class RenCloud {
     const scsTelemetryMap_t* view{};
     unsigned long long previous{};
+    LPCTSTR name;
 public:
-    RenCloud() = default;
+    explicit RenCloud(LPCTSTR mapping = SCS_PLUGIN_MMF_NAME) : name(mapping) {}
     RenCloud(const RenCloud&) = delete;
     RenCloud& operator=(const RenCloud&) = delete;
     ~RenCloud() { if (view) UnmapViewOfFile(view); }
@@ -15,7 +16,7 @@ public:
     // Same-process frame_end callback. Fall back to native channels on stale data.
     const scsTelemetryMap_t* sample() noexcept {
         if (!view) {
-            auto handle = OpenFileMapping(FILE_MAP_READ, FALSE, SCS_PLUGIN_MMF_NAME);
+            auto handle = OpenFileMapping(FILE_MAP_READ, FALSE, name);
             if (!handle) return nullptr;
             view = static_cast<const scsTelemetryMap_t*>(
                 MapViewOfFile(handle, FILE_MAP_READ, 0, 0, sizeof(scsTelemetryMap_t)));

@@ -16,6 +16,7 @@ struct Clip {
     std::vector<std::int16_t> samples;
     ClipKind kind{ClipKind::generic};
     bool terminal_fallback{};
+    bool muted{};
 };
 
 struct BroadcastRequest {
@@ -30,6 +31,8 @@ struct BroadcastRequest {
     std::filesystem::path slogan_path;
     int volume{65};
     bool terminal_before_arrival{};
+    std::string origin_station;
+    bool last_leg{};
 };
 
 Clip load_clip(const std::filesystem::path& directory, Action action,
@@ -42,4 +45,3 @@ Clip load_broadcast(const std::filesystem::path& audio_root, std::string_view la
 
 Clip load_broadcast(const std::filesystem::path& audio_root, const BroadcastRequest& request);
 
-} // namespace coach

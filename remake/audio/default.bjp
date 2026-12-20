@@ -1,0 +1,5 @@
+BJ-1
+welcome=0:@voice/chime 150:@voice/parts/carriers/welcome-01 70:@route 120:@from 60:@origin 100:@voice/parts/carriers/welcome-02 70:@terminal 70:@voice/parts/carriers/welcome-03 70:@lastflag 70:@next 350:bj-en/beijing-en-next_stop 80:@next 450:@slogan
+next=0:@voice/chime 150:@voice/parts/carriers/next-01 70:@lastflag 70:@next 350:bj-en/beijing-en-next_stop 80:@next 450:@slogan
+approaching=0:@voice/chime 150:@voice/parts/carriers/arriving-01 70:@station 70:@voice/parts/carriers/arriving-02 150:@off 150:@voice/parts/carriers/arriving-03 350:bj-en/beijing-en-arriving 80:@station 450:@voice/parts/carriers/outer-01 70:@route 70:@voice/parts/carriers/outer-02 70:@terminal 150:@on
+finish=0:@voice/chime 150:@voice/parts/carriers/finish-01 70:@terminal 70:@voice/parts/carriers/finish-02 150:xiaolijun/parts/carriers/finish-05 150:@voice/parts/carriers/finish-03 70:

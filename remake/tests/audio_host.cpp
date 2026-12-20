@@ -155,8 +155,37 @@ int main(int argc, char** argv) {
     coach::BroadcastRequest real{};
     real.action = Action::next;
     real.station = "dover";
+    real.next_station = "dover";
     real.voice_pack = "xiaolijun";
     real.volume = 65;
     const auto clip = coach::load_broadcast(assets, real);
     check(clip.kind == ClipKind::assembled && !clip.samples.empty(), "packaged Beijing station");
-}
+
+    real.origin_station = "tallinn";
+    real.terminal_station = "helsinki";
+    real.next_station = "dover";
+    for (auto voice : {"xiaolijun", "xiaoyuan"}) {
+        real.voice_pack = voice;
+        for (auto scene : {Action::welcome, Action::next, Action::approaching, Action::finish}) {
+            real.action = scene;
+            auto result = coach::load_broadcast(assets, real);
+            check(result.kind == ClipKind::assembled && result.samples.size() > 22050 * 4,
+                  "default scene missing or incomplete");
+        }
+    }
+    real.action = Action::next;
+    real.voice_pack = "xiaolijun";
+    const auto normal = coach::load_broadcast(assets, real);
+    real.last_leg = true;
+    const auto last = coach::load_broadcast(assets, real);
+    check(last.samples.size() > normal.samples.size() + 16000, "last-leg prompt missing");
+    real.origin_station.clear();
+    auto active = fixture / "active.bjp";
+    std::ofstream(active) << "BJ-1\nnext=0:@voice/parts/carriers/next-01 500:@voice/parts/carriers/next-01\n";
+    auto repeat = coach::load_broadcast(fixture,real);
+    check(repeat.samples.size() > 11025 && repeat.samples.front() == repeat.samples.back(),
+          "saved sequence must allow repeats and pauses");
+    std::ofstream(active) << "BJ-1\nnext=0:../outside\n";
+    auto invalid = coach::load_broadcast(fixture,real);
+    std::ofstream(active) << "BJ-1\nnext=\n";
+    check(coach::load_broadcas

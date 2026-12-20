@@ -56,7 +56,8 @@ class Setup {
     [STAThread]
     static int Main(string[] args) {
         if (args.Length == 1 && args[0] == "--self-test") {
-            string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            try {
+            string root = Path.Combine(Environment.CurrentDirectory, Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(Path.Combine(root,bin));
             try {
                 File.WriteAllText(Path.Combine(root,bin,"eurotrucks2.exe"),"");
@@ -66,8 +67,16 @@ class Setup {
                 Install(root,data);
                 foreach (string file in new[]{"CoachAnnouncer.dll","scs-telemetry.dll"})
                     if (new FileInfo(Path.Combine(root,bin,"plugins",file)).Length < 1024) return 1;
-                return File.ReadAllText(Path.Combine(data,"settings.ini")) == "custom" ? 0 : 1;
+                if (File.ReadAllText(Path.Combine(data,"settings.ini")) != "custom") return 1;
+                string first = Path.Combine(root,bin,"plugins","CoachAnnouncer.dll");
+                File.WriteAllText(first,"previous");
+                using (File.Open(Path.Combine(root,bin,"plugins","scs-telemetry.dll"),
+                                 FileMode.Open,FileAccess.Read,FileShare.None)) {
+                    try { Install(root,data); return 1; }
+                    catch (IOException) { return File.ReadAllText(first) == "previous" ? 0 : 1; }
+                }
             } finally { Directory.Delete(root,true); }
+            } catch (Exception e) { Console.Error.WriteLine(e); return 2; }
         }
         Application.EnableVisualStyles();
         try {

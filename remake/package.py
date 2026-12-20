@@ -1,6 +1,7 @@
 """Build the mod-manager notice and offline setup from the x64 binaries."""
 from pathlib import Path
-import json, os, subprocess, sys, zipfile, hashlib, wave
+import json, os, subprocess, sys, zipfile, hashlib
+import catalog
 
 root = Path(__file__).resolve().parent
 out = root / 'out'
@@ -47,17 +48,15 @@ with zipfile.ZipFile(payload,'w',zipfile.ZIP_DEFLATED) as z:
                  root/'../old/third_party/scs_sdk/sdk_license.txt', root/'../old/NOTICE-STATION-MAP.txt',
                  root/'../old/TRUCKDASH-LICENSE.txt',root/'../old/THIRD_PARTY_NOTICES.md']:
         z.write(path,'data/'+('RenCloud-LICENSE.txt' if path.name=='LICENSE' else path.name))
-    for pack in ['xiaolijun','xiaoyuan']:
-        for path in sorted((root/'audio'/pack).rglob('*.wav')):
-            with wave.open(str(path)) as w:
-                if w.getparams()[:3] != (1,2,22050) or not w.getnframes():
-                    raise ValueError(path)
-            z.write(path,'data/'+path.relative_to(root).as_posix())
+    for key, _, _ in catalog.build():
+        z.write(root/'audio'/(key+'.wav'),'data/audio/'+key+'.wav')
+    for name in ('catalog.js','editor.html','editor.js','default.bjp'):
+        z.write(root/'audio'/name,'data/audio/'+name)
 exe = dist/'BeijingBus-Setup.exe'
 csc = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 subprocess.run([csc,'/nologo','/target:winexe','/platform:x64','/optimize+',
                 '/r:System.IO.Compression.dll',f'/resource:{payload},payload',
                 f'/out:{exe}',root/'Setup.cs'],check=True)
-subprocess.run([exe,'--self-test'],check=True,timeout=120)
+subprocess.run([exe,'--self-test'],check=True,timeout=120,cwd=out)
 (dist/'SHA256SUMS.txt').write_text(''.join(
     hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in [exe,notice]),'ascii')

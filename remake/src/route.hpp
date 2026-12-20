@@ -30,6 +30,7 @@ public:
     };
 
     const std::optional<Leg>& leg() const { return leg_; }
+    std::string origin() const { return trip_ ? trip_->origin : finished_origin_; }
     bool active() const { return trip_.has_value(); }
     bool before_terminal_arrival() const { return trip_ && !trip_->final_arrived; }
 
@@ -41,6 +42,7 @@ public:
 private:
     struct Trip {
         std::string market;
+        std::string origin;
         std::string next;
         std::string terminal;
         bool final_arrived{};
@@ -51,6 +53,7 @@ private:
     void set_trip(Trip trip);
     void clear_finished();
 
+    std::string finished_origin_;
     std::optional<Trip> trip_;
     std::optional<Leg> leg_;
     std::optional<std::string> pending_terminal_;

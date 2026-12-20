@@ -471,13 +471,15 @@ std::optional<std::string> Announcer::tick() {
             state.settings.language,
             request.action,
             request.station,
-            state.route.station(Action::next, now).value_or(""),
+            state.target(Action::next, now, request.automatic).value_or(""),
             state.route.station(Action::welcome, now).value_or(""),
             state.settings.route_number,
             state.effective_doors(),
             {},
             state.settings.volume,
             before_terminal,
+            state.route.origin(),
+            state.route.leg() && state.route.leg()->terminal,
         };
         if (state.beijing_pack()
             && (request.action == Action::welcome || request.action == Action::next)
@@ -494,7 +496,7 @@ std::optional<std::string> Announcer::tick() {
         }
         const char* status = "missing_audio";
         auto outcome = panel::Outcome::missing_audio;
-        if (state.settings.volume == 0) {
+        if (state.settings.volume == 0 || clip.muted) {
             status = "muted";
             outcome = panel::Outcome::muted;
         } else if (!clip.samples.empty()) {
@@ -544,8 +546,4 @@ std::optional<std::string> Announcer::tick() {
 #else
     return {};
 #endif
-}
-
-Announcer::~Announcer() = default;
-
-} // namespace coach
+}

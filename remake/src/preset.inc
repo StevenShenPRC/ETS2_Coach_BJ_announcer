@@ -1,0 +1,64 @@
+// Included after the WAV helpers, inside the private namespace.
+// A missing or invalid scene falls back to the built-in announcement.
+std::optional<Clip> render_preset(const std::filesystem::path& root, const BroadcastRequest& r) {
+    std::ifstream input(root / "active.bjp", std::ios::binary);
+    if (!input) input.open(root / "default.bjp", std::ios::binary);
+    if (!input || input.seekg(0, std::ios::end).tellg() > 262144) return {};
+    input.seekg(0);
+    std::string line;
+    if (!std::getline(input, line) || trim_spaces(line) != "BJ-1") return {};
+    const auto key = std::string(action_names[static_cast<size_t>(r.action)]) + "=";
+    while (std::getline(input, line)) {
+        if (!line.starts_with(key)) continue;
+        std::istringstream tokens(line.substr(key.size()));
+        std::vector<Segment> segments;
+        size_t duration = 0;
+        const auto append = [&](std::vector<std::int16_t> samples, size_t gap) {
+            if (samples.empty()) return false;
+            duration += samples.size() + (segments.empty() ? 0 : gap);
+            if (duration > max_announcement_samples) return false;
+            segments.push_back({std::move(samples), gap});
+            return true;
+        };
+        std::string token;
+        const auto voice = root / std::string(r.voice_pack);
+        while (tokens >> token) {
+            const auto colon = token.find(':');
+            if (colon == std::string::npos) return {};
+            unsigned ms{};
+            const auto result = std::from_chars(token.data(), token.data()+colon, ms);
+            if (result.ec != std::errc{} || result.ptr != token.data()+colon || ms > 60000) return {};
+            size_t gap = ms * 22050 / 1000;
+            auto id = token.substr(colon+1);
+            std::vector<std::int16_t> pcm;
+            if (id == "@from") {
+                if (r.origin_station.empty() || !station_id_valid(r.origin_station)) continue;
+                pcm = wav(root / "xiaolijun/parts/carriers/welcome-04.wav", r.volume);
+            } else if (id == "@lastflag") {
+                if (!r.last_leg) continue;
+                pcm = wav(root / "xiaolijun/parts/carriers/next-02.wav", r.volume);
+            } else if (id == "@route") {
+                auto route = load_route_segments(voice / "parts", r.route_number, r.volume);
+                if (route.empty()) route = load_route_segments(root / "xiaoyuan/parts", r.route_number, r.volume);
+                if (route.empty()) return {};
+                for (auto& part : route) {
+                    if (!append(std::move(part), gap)) return {};
+                    gap = short_gap_samples;
+                }
+                continue;
+            } else if (id == "@slogan") {
+                if (r.slogan_path.empty()) continue;
+                pcm = wav(r.slogan_path, r.volume);
+            } else if (id == "@off" || id == "@on") {
+                pcm = load_door_audio(voice / "parts", r.doors, id == "@on", r.volume);
+            } else if (id == "@origin" || id == "@next" || id == "@station" || id == "@terminal") {
+                const auto& name = id == "@origin" ? r.origin_station :
+                                   id == "@next" ? r.next_station :
+                                   id == "@terminal" && r.action != Action::finish ? r.terminal_station : r.station;
+                if (name.empty()) continue;
+                pcm = load_station_wav(voice, "stations_zh", name, r.volume);
+                if (pcm.empty()) pcm = load_station_wav(root / "xiaolijun", "stations_zh", name, r.volume);
+            } else {
+                if (id.starts_with("@voice/")) id.replace(0,6,r.voice_pack);
+                if (id.empty() || id.front() == '/' || id.find("//") != std::string::npos ||
+                    id.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0

@@ -77,7 +77,7 @@ if(BUILD_TESTING)
     add_test(NAME sdk_callback_simulation
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../old/tests/verify.py"
             "$<TARGET_FILE:sdk_host>" "$<TARGET_FILE:CoachAnnouncer>")
-    add_executable(route_host ../old/tests/route_host.cpp src/capture.cpp src/route.cpp)
+    add_executable(route_host tests/route_host.cpp src/capture.cpp src/route.cpp)
     target_include_directories(route_host PRIVATE src)
     target_include_directories(route_host SYSTEM PRIVATE ../old/third_party/scs_sdk/include)
     target_compile_features(route_host PRIVATE cxx_std_20)
@@ -141,3 +141,9 @@ add_library(scs-telemetry SHARED
 target_include_directories(scs-telemetry PRIVATE ${REN}/inc vendor/scs_sdk/include)
 target_compile_definitions(scs-telemetry PRIVATE TELEMETRY_EXPORTS _CRT_SECURE_NO_WARNINGS)
 target_include_directories(CoachAnnouncer PRIVATE ${REN}/inc)
+target_compile_definitions(scs-telemetry PRIVATE UNICODE _UNICODE)
+if(BUILD_TESTING)
+    add_executable(telemetry_host tests/telemetry.cpp)
+    target_include_directories(telemetry_host PRIVATE src ${REN}/inc ../old/third_party/scs_sdk/include)
+    add_test(NAME shared_memory COMMAND telemetry_host)
+endif()
