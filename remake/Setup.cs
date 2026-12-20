@@ -1,0 +1,88 @@
+﻿using System;
+using System.IO;
+using System.IO.Compression;
+using System.Diagnostics;
+using System.Reflection;
+using System.Collections.Generic;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+class Setup {
+    static readonly string bin = @"bin\win_x64";
+    static bool Valid(string root) {
+        return !String.IsNullOrWhiteSpace(root) && File.Exists(Path.Combine(root, bin, "eurotrucks2.exe"));
+    }
+    static string Locate() {
+        foreach (var view in new[]{RegistryView.Registry64, RegistryView.Registry32})
+        using (var hive = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+        using (var key = hive.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 227300")) {
+            if (key == null) continue;
+            string path = key.GetValue("InstallLocation") as string;
+            if (Valid(path)) return path;
+        }
+        return "";
+    }
+    static void Install(string root, string data) {
+        if (!Valid(root)) throw new IOException("请选择包含 bin\\win_x64\\eurotrucks2.exe 的游戏根目录。");
+        string plugins = Path.Combine(root, bin, "plugins");
+        string backup = Path.Combine(data, "backup", Guid.NewGuid().ToString("N"));
+        var undo = new Stack<Action>();
+        using (var zip = new ZipArchive(Assembly.GetExecutingAssembly().GetManifestResourceStream("payload"))) {
+            try {
+                foreach (var item in zip.Entries) {
+                    bool dll = item.FullName.StartsWith("plugins/");
+                    string name = item.FullName.Substring(item.FullName.IndexOf('/')+1);
+                    if (Path.IsPathRooted(name) || name.Contains("..") || name.Contains(":")) throw new InvalidDataException();
+                    string target = Path.Combine(dll ? plugins : data, name);
+                    Directory.CreateDirectory(Path.GetDirectoryName(target));
+                    if (File.Exists(target)) {
+                        if (name == "settings.ini" || name == "vehicle-doors.tsv" || name.EndsWith(".tsv")) continue;
+                        string saved = Path.Combine(backup, item.FullName);
+                        Directory.CreateDirectory(Path.GetDirectoryName(saved));
+                        File.Copy(target, saved);
+                        undo.Push(delegate { File.Copy(saved, target, true); });
+                    } else undo.Push(delegate { File.Delete(target); });
+                    using (var input = item.Open())
+                    using (var output = File.Create(target)) input.CopyTo(output);
+                }
+            } catch {
+                bool failed = false;
+                while (undo.Count > 0) try { undo.Pop()(); } catch { failed = true; }
+                if (failed) throw new IOException("部分文件未能恢复，请检查备份 " + backup);
+                throw;
+            }
+        }
+    }
+    [STAThread]
+    static int Main(string[] args) {
+        if (args.Length == 1 && args[0] == "--self-test") {
+            string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(root,bin));
+            try {
+                File.WriteAllText(Path.Combine(root,bin,"eurotrucks2.exe"),"");
+                string data = Path.Combine(root,"data");
+                Install(root,data);
+                File.WriteAllText(Path.Combine(data,"settings.ini"),"custom");
+                Install(root,data);
+                foreach (string file in new[]{"CoachAnnouncer.dll","scs-telemetry.dll"})
+                    if (new FileInfo(Path.Combine(root,bin,"plugins",file)).Length < 1024) return 1;
+                return File.ReadAllText(Path.Combine(data,"settings.ini")) == "custom" ? 0 : 1;
+            } finally { Directory.Delete(root,true); }
+        }
+        Application.EnableVisualStyles();
+        try {
+            var path = Locate();
+            if (!Valid(path)) using (var folder = new FolderBrowserDialog()) {
+                folder.Description = "请选择 Euro Truck Simulator 2 根目录";
+                if (folder.ShowDialog()!=DialogResult.OK) return 0;
+                path = folder.SelectedPath;
+            }
+            if (MessageBox.Show("将安装北京公交报站和 RenCloud 遥测插件，备份并替换同名 DLL。\n"+path,
+                "北京公交报站",MessageBoxButtons.OKCancel)!=DialogResult.OK) return 0;
+            if (Process.GetProcessesByName("eurotrucks2").Length>0) throw new IOException("请先退出 ETS2。");
+            Install(path,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CoachAnnouncer"));
+            MessageBox.Show("安装完成。启动 ETS2 后允许 SDK 插件，使用小键盘 1、2、3、5 播报。");
+            return 0;
+        } catch(Exception e) { MessageBox.Show(e.Message,"安装失败"); return 1; }
+    }
+}
