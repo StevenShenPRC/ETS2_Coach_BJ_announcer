@@ -26,14 +26,14 @@ def verify(sessions):
     assert any(r.get("id") == "game.time" and r.get("result") == -4 for r in limits)
     assert any(r.get("id") == "truck.world.placement" and r.get("result") == 0 for r in trips)
     assert any(r.get("id") == "local.scale" and r.get("result") == 0 for r in trips)
-    if os.name != "nt":
-        assert next(r for r in trips if r["kind"] == "announcer")["station_map_points"] == 1
+    assert next(r for r in trips if r["kind"] == "announcer")["station_map_points"] == 1
     assert [r for r in trips if r["kind"] == "station_location"] == [
         {"kind": "station_location", "station_id": "ingolstadt", "status": "learned"}
     ]
     assert all("shutdown" == s[-1]["kind"] for s in (trips, limits, burst))
     assert trips[-1]["dropped_records"] == limits[-1]["dropped_records"] == 0
     assert all(r.get("id") != "truck" for r in trips)
+    assert any(r.get("kind") == "vehicle" and r.get("id") == "vehicle" for r in trips)
     nav = next(r for r in trips if r["kind"] == "navigation")
     assert {a["name"]: a["value"] for a in nav["attributes"]} == {
         "speed_mps": 12, "distance_m": 2100, "eta_s": 120, "map_scale": 19}
@@ -106,24 +106,19 @@ def main():
     host, dll = (Path(arg).resolve() for arg in sys.argv[1:3])
     with tempfile.TemporaryDirectory(prefix="coach-sdk-test-") as tmp:
         env = os.environ.copy()
-        if os.name == "nt":
-            directory = Path(os.environ["LOCALAPPDATA"]) / "CoachAnnouncer" / "logs"
-        else:
-            directory = Path(tmp) / "logs"
-            env["COACH_PROBE_TEST_DIR"] = str(directory)
-            (directory.parent / "station-map-ets2-1.62.tsv").write_text(
-                "# coach-stations-v1 ets2-1.62\nline\tduisburg\t-13047\t-6172\n", encoding="utf-8"
-            )
+        directory = Path(tmp) / "logs"
+        env["COACH_PROBE_TEST_DIR"] = str(directory)
+        (directory.parent / "station-map-ets2-1.62.tsv").write_text(
+            "# coach-stations-v1 ets2-1.62\nline\tduisburg\t-13047\t-6172\n", encoding="utf-8"
+        )
         command = [str(host), str(dll)]
-        old_files = set(directory.glob("CoachAnnouncer-*.jsonl"))
         run = subprocess.run(command, env=env, capture_output=True, text=True,
                              encoding="utf-8", errors="replace", timeout=55)
         print(run.stdout, end="")
         if run.returncode:
             raise RuntimeError(run.stderr)
         pid = next(line[4:] for line in run.stdout.splitlines() if line.startswith("PID="))
-        new_files = set(directory.glob("CoachAnnouncer-*.jsonl")) - old_files
-        verify(load_logs(new_files, pid))
+        verify(load_logs(directory.glob("CoachAnnouncer-*.jsonl"), pid))
 
 
 if __name__ == "__main__":

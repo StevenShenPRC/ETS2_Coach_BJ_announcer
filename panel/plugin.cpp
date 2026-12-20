@@ -55,6 +55,8 @@ struct Panel {
     bool editing_approach{};
     int binding{-1};
     char chord[40]{};
+    char route_number[64]{};
+    bool editing_route{};
 
     const char* label(const char* english, const char* chinese) const { return zh ? chinese : english; }
 };
@@ -128,6 +130,7 @@ void poll() {
         panel.binding = -1;
         panel.dragging_volume = false;
         panel.editing_approach = false;
+        panel.editing_route = false;
         panel.reset_confirm = false;
     } else if (pending()) {
         if (panel.view.ticket == panel.pending) {
@@ -485,26 +488,51 @@ void broadcast_tab() {
     }
     ui->UI_EndChild();
 
-    heading(Icon::gear, label("Language and volume", "语言与音量"));
-    const char* choices[]{label("All four languages", "四语顺播"), "Deutsch", "English", "普通话", "日本語"};
-    constexpr const char* voices[]{"Katja · Sonia · Xiaoxiao · Nanami", "de-DE-KatjaNeural",
-        "en-GB-SoniaNeural", "zh-CN-XiaoxiaoNeural", "ja-JP-NanamiNeural"};
-    int selected = 0;
-    for (int i = 0; i < 5; ++i) if (std::strcmp(a.language, languages[i]) == 0) selected = i;
+    heading(Icon::gear, label("Voice pack, language and volume", "语音包、语言与音量"));
+    const char* pack_choices[]{
+        label("Original (4 languages)", "原版（原项目四语）"),
+        label("Beijing Bus · Xiao Lijun", "北京公交 · 肖丽君"),
+        label("Beijing Bus · Xiao Yuan", "北京公交 · 小媛"),
+    };
+    int pack_selected = 0;
+    for (int i = 0; i < 3; ++i) {
+        if (std::strcmp(a.voice_pack, voice_packs[i]) == 0) pack_selected = i;
+    }
     ui->UI_BeginDisabled(pending());
+    ui->UI_SetNextItemWidth(-1);
+    if (ui->UI_Combo("##voice-pack", &pack_selected, pack_choices, 3)) {
+        send(Operation::voice_pack, pack_selected);
+    }
+
     const auto span = width();
     const auto unit = ui->UI_GetTextLineHeight();
     const bool columns = span > unit*24;
-    ui->UI_SetNextItemWidth(columns ? span*.54f : -1.0f);
-    if (ui->UI_Combo("##language", &selected, choices, 5)) send(Operation::language, selected);
-    if (columns) same();
+    int selected = 0;
+    const char* choices[]{label("All four languages", "四语顺播"), "Deutsch", "English", "普通话", "日本語"};
+    constexpr const char* voices[]{"Katja · Sonia · Xiaoxiao · Nanami", "de-DE-KatjaNeural",
+        "en-GB-SoniaNeural", "zh-CN-XiaoxiaoNeural", "ja-JP-NanamiNeural"};
+    if (pack_selected == 0) {
+        for (int i = 0; i < 5; ++i) if (std::strcmp(a.language, languages[i]) == 0) selected = i;
+        ui->UI_SetNextItemWidth(columns ? span*.54f : -1.0f);
+        if (ui->UI_Combo("##language", &selected, choices, 5)) send(Operation::language, selected);
+        if (columns) same();
+    }
     if (!panel.dragging_volume) panel.volume = static_cast<int>(a.volume);
     ui->UI_SetNextItemWidth(-1);
     const bool volume_changed = ui->UI_SliderInt("##volume", &panel.volume, 0, 100, "%d%%", SPF_SLIDER_FLAG_ALWAYS_CLAMP);
     const bool volume_finished = ui->UI_IsItemDeactivatedAfterEdit();
     panel.dragging_volume = ui->UI_IsItemActive();
     if (volume_finished || (volume_changed && !panel.dragging_volume)) send(Operation::volume, panel.volume);
-    if (selected >= 0 && selected < 5) colored(voices[selected], muted);
+    if (pack_selected == 0) {
+        if (selected >= 0 && selected < 5) colored(voices[selected], muted);
+    } else {
+        const auto* desc = pack_selected == 1
+            ? label("Beijing Bus Z73/Z74 · Xiao Lijun", "北京公交专73/74路 · 肖丽君音色")
+            : label("Beijing Bus C125/KZ87 · Xiao Yuan", "北京公交C125/KZ87路 · 科大讯飞小媛音色");
+        colored(std::string(desc) + "  ·  " + std::to_string(a.pack_stations[pack_selected])
+            + label(" stations", " 站") + "  ·  " + std::to_string(a.pack_slogans[pack_selected])
+            + label(" slogans", " 条宣传语"), muted);
+    }
     ui->UI_EndDisabled();
 }
 
@@ -547,6 +575,67 @@ void settings_tab() {
         }
     }
 
+    heading(Icon::coach, label("Beijing Bus broadcast", "北京公交报站设置"));
+    if (!panel.editing_route) {
+        std::snprintf(panel.route_number, sizeof(panel.route_number), "%s", a.route_number);
+    }
+    text(label("Custom route number", "自定义线路号"));
+    ui->UI_SetNextItemWidth(std::max(120.0f, width() * .50f));
+    if (ui->UI_InputTextWithHint("##route-number",
+            label("e.g. Z73 / blank = default coach", "例如：专73路（留空=本次客车）"),
+            panel.route_number, sizeof(panel.route_number), SPF_INPUT_TEXT_FLAG_NONE)) {
+        panel.editing_route = true;
+    }
+    if (ui->UI_IsItemActive()) panel.editing_route = true;
+    same();
+    if (ui->UI_Button(label("Save route", "保存线路"), 0, 0)
+        && send(Operation::route_number, 0, panel.route_number)) {
+        panel.editing_route = false;
+    }
+    same();
+    if (ui->UI_Button(label("Clear route", "清空线路"), 0, 0)) {
+        panel.route_number[0] = '\0';
+        if (send(Operation::route_number, 0, "")) panel.editing_route = false;
+    }
+    colored(std::string(label("Active line: ", "当前播报线路："))
+        + (a.route_number[0] ? a.route_number : label("Default coach (BenCiKeChe)", "本次客车（默认）")), muted);
+
+    text(label("Boarding / alighting door rule", "上下车门提示规则"));
+    const char* door_choices[]{
+        label("Auto-detect vehicle", "自动匹配车型（vehicle-doors.tsv）"),
+        label("2 doors (front on, rear off)", "2门车（前门上，后门下）"),
+        label("3 doors (mid on, front/rear off)", "3门车（中门上，前后门下）"),
+        label("4 doors (2-3 on, 1-4 off)", "4门车（二三门上，一四门下）"),
+    };
+    int door_selected = 0;
+    for (int i = 0; i < 4; ++i) {
+        if (std::strcmp(a.door_mode, door_modes[i]) == 0) door_selected = i;
+    }
+    ui->UI_SetNextItemWidth(-1);
+    if (ui->UI_Combo("##door-mode", &door_selected, door_choices, 4)) {
+        send(Operation::door_mode, door_selected);
+    }
+    const std::string vehicle_label = a.vehicle_name[0]
+        ? std::string(a.vehicle_name) + (a.vehicle_id[0] ? " (" + std::string(a.vehicle_id) + ")" : "")
+        : std::string(label("Not detected yet (default 2 doors)", "暂未识别到车型（默认按 2 门）"));
+    colored(std::string(label("Vehicle: ", "识别车型：")) + vehicle_label
+        + "  ·  " + std::to_string(a.effective_doors) + label(" doors active", " 门生效"), muted);
+
+    text(label("Public service slogan rotation", "发车尾部文明宣传语轮播"));
+    const char* slogan_choices[]{
+        label("Off", "关闭"),
+        label("Alternate departures", "隔站轮播（推荐）"),
+        label("Every departure", "每站轮播"),
+    };
+    int slogan_selected = 1;
+    for (int i = 0; i < 3; ++i) {
+        if (std::strcmp(a.slogan_mode, slogan_modes[i]) == 0) slogan_selected = i;
+    }
+    ui->UI_SetNextItemWidth(-1);
+    if (ui->UI_Combo("##slogan-mode", &slogan_selected, slogan_choices, 3)) {
+        send(Operation::slogan_mode, slogan_selected);
+    }
+
     heading(Icon::flag, label("Automatic announcements", "自动广播"));
     bool next = a.auto_next != 0, finish = a.auto_finish != 0, approach = a.approach_metres != 0;
     if (ui->UI_Checkbox(label("Next stop on departure", "发车后播报下一站"), &next)) send(Operation::auto_next, next);
@@ -567,7 +656,8 @@ void settings_tab() {
     heading(Icon::sound, label("Audio library", "音频资源"));
     const auto* assets = a.assets == Assets::present ? label("Folder found", "目录可用")
         : a.assets == Assets::missing ? label("Folder missing", "缺少目录") : label("Scan unavailable", "无法扫描目录");
-    text(std::string(assets) + "  ·  " + std::to_string(a.station_files) + " WAV");
+    text(std::string(assets) + "  ·  " + std::to_string(a.station_files) + label(" original WAV", " 原版 WAV")
+        + "  ·  " + std::to_string(a.pack_stations[1] + a.pack_stations[2]) + label(" BJ WAV", " 北京包 WAV"));
     if (ui->UI_Button(label("Rescan audio", "重新扫描音频"), 0, 0)) send(Operation::refresh_audio);
     if (v.audio_path[0]) {
         same();
@@ -581,7 +671,8 @@ void settings_tab() {
     if (!panel.reset_confirm) {
         if (ui->UI_Button(label("Restore broadcast defaults…", "恢复广播默认设置…"), 0, 0)) panel.reset_confirm = true;
     } else {
-        text(label("Restore language, volume, automatic settings and broadcast shortcuts?", "恢复语言、音量、自动广播和四个播报快捷键？"));
+        text(label("Restore voice pack, route, door rule, slogan, language, volume, automatic settings and shortcuts?",
+                   "恢复语音包、线路号、车门规则、宣传语、语言、音量、自动广播和四个播报快捷键？"));
         if (ui->UI_Button(label("Restore", "确认恢复"), 0, 0) && send(Operation::reset)) panel.reset_confirm = false;
         same();
         if (ui->UI_Button(label("Keep settings", "保留当前设置"), 0, 0)) panel.reset_confirm = false;

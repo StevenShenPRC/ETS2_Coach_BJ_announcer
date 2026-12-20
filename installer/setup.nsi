@@ -121,6 +121,7 @@ Section "CoachAnnouncer"
     SetOverwrite off
     File "${PAYLOAD}/02-LocalAppData/CoachAnnouncer/settings.ini"
     File "${PAYLOAD}/02-LocalAppData/CoachAnnouncer/station-map-ets2-1.62.tsv"
+    File "${PAYLOAD}/02-LocalAppData/CoachAnnouncer/vehicle-doors.tsv"
     SetOverwrite on
     File "${PAYLOAD}/NOTICE-STATION-MAP.txt"
     File "${PAYLOAD}/TRUCKDASH-LICENSE.txt"

@@ -1,0 +1,86 @@
+Start testing: Dec 14 22:11 中国标准时间
+----------------------------------------------------------
+1/5 Testing: sdk_callback_simulation
+1/5 Test: sdk_callback_simulation
+Command: "C:/Program Files/Python39/python.exe" "D:/Develop/ETS2Coach_BJ_announce/tests/verify.py" "D:/Develop/ETS2Coach_BJ_announce/build/sdk_host.exe" "D:/Develop/ETS2Coach_BJ_announce/build/CoachAnnouncer.dll"
+Directory: D:/Develop/ETS2Coach_BJ_announce/build
+"sdk_callback_simulation" start time: Dec 14 22:11 中国标准时间
+Output:
+----------------------------------------------------------
+PID=19192
+SDK [2] [CoachAnnouncer] Required SDK event registration failed.
+SDK [0] [CoachAnnouncer] 0.7.3 loaded. Logs: %LOCALAPPDATA%/CoachAnnouncer/logs
+SDK [0] [CoachAnnouncer] 0.7.3 loaded. Logs: %LOCALAPPDATA%/CoachAnnouncer/logs
+SDK [0] [CoachAnnouncer] 0.7.3 loaded. Logs: %LOCALAPPDATA%/CoachAnnouncer/logs
+PASS: SDK negotiation, callback registration and rollback, simulated company/tourist routes, cancellation/completion, unknown fields, reinit, truncation, and queue overflow.
+<end of output>
+Test time =   0.64 sec
+----------------------------------------------------------
+Test Passed.
+"sdk_callback_simulation" end time: Dec 14 22:11 中国标准时间
+"sdk_callback_simulation" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/5 Testing: announcement_route
+2/5 Test: announcement_route
+Command: "D:/Develop/ETS2Coach_BJ_announce/build/route_host.exe"
+Directory: D:/Develop/ETS2Coach_BJ_announce/build
+"announcement_route" start time: Dec 14 22:11 中国标准时间
+Output:
+----------------------------------------------------------
+PASS: real-route field sequence, terminal grace, cancellation, freight, reset and fallback
+<end of output>
+Test time =   0.03 sec
+----------------------------------------------------------
+Test Passed.
+"announcement_route" end time: Dec 14 22:11 中国标准时间
+"announcement_route" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/5 Testing: announcement_audio
+3/5 Test: announcement_audio
+Command: "C:/Program Files/Python39/python.exe" "D:/Develop/ETS2Coach_BJ_announce/tests/audio_fixture.py" "D:/Develop/ETS2Coach_BJ_announce/build/audio_host.exe" "D:/Develop/ETS2Coach_BJ_announce/02-LocalAppData/CoachAnnouncer/audio"
+Directory: D:/Develop/ETS2Coach_BJ_announce/build
+"announcement_audio" start time: Dec 14 22:11 中国标准时间
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.93 sec
+----------------------------------------------------------
+Test Passed.
+"announcement_audio" end time: Dec 14 22:11 中国标准时间
+"announcement_audio" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/5 Testing: vehicle_doors_matching
+4/5 Test: vehicle_doors_matching
+Command: "D:/Develop/ETS2Coach_BJ_announce/build/vehicle_doors_host.exe"
+Directory: D:/Develop/ETS2Coach_BJ_announce/build
+"vehicle_doors_matching" start time: Dec 14 22:11 中国标准时间
+Output:
+----------------------------------------------------------
+PASS: vehicle-doors.tsv matching verified.
+<end of output>
+Test time =   0.04 sec
+----------------------------------------------------------
+Test Passed.
+"vehicle_doors_matching" end time: Dec 14 22:11 中国标准时间
+"vehicle_doors_matching" time elapsed: 00:00:00
+----------------------------------------------------------
+
+5/5 Testing: automatic_trigger
+5/5 Test: automatic_trigger
+Command: "C:/Program Files/Python39/python.exe" "-c" "import subprocess, sys, tempfile; d = tempfile.TemporaryDirectory(); sys.exit(subprocess.call([sys.argv[1], d.name]))" "D:/Develop/ETS2Coach_BJ_announce/build/automatic_host.exe"
+Directory: D:/Develop/ETS2Coach_BJ_announce/build
+"automatic_trigger" start time: Dec 14 22:11 中国标准时间
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.29 sec
+----------------------------------------------------------
+Test Passed.
+"automatic_trigger" end time: Dec 14 22:11 中国标准时间
+"automatic_trigger" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 14 22:11 中国标准时间

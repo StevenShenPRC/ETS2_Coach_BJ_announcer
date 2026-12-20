@@ -21,6 +21,10 @@ struct Settings {
     bool auto_next{true};
     bool auto_finish{true};
     std::array<Chord, 4> keys{{{0x61, 0}, {0x62, 0}, {0x63, 0}, {0x65, 0}}};
+    std::string voice_pack{"original"};
+    std::string route_number;
+    std::string door_mode{"auto"};
+    std::string slogan_mode{"alternate"};
     unsigned invalid_entries{};
 };
 

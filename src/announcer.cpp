@@ -4,6 +4,7 @@
 #include "automatic.hpp"
 #include "panel_status.hpp"
 #include "settings.hpp"
+#include "vehicle_doors.hpp"
 
 #include <algorithm>
 #include <array>
@@ -108,7 +109,9 @@ private:
 struct Announcer::State {
     State(const std::filesystem::path& directory, bool use_station_map)
         : settings(read_settings(directory)), directory(directory), audio(directory / "audio"),
-          locations(directory, use_station_map) {}
+          locations(directory, use_station_map), vehicle_doors(directory) {
+        reload_pack_assets();
+    }
 
     struct Request { Action action; std::string station; bool automatic{}; bool preview{}; };
 
@@ -121,6 +124,11 @@ struct Announcer::State {
     std::uint32_t stage{panel::unknown};
     Automatic automatic;
     StationLocations locations;
+    VehicleDoors vehicle_doors;
+    VehicleInfo vehicle;
+    std::vector<std::filesystem::path> slogans;
+    std::size_t slogan_index{};
+    std::size_t departure_count{};
 #ifdef _WIN32
     Output output;
 #endif
@@ -135,6 +143,56 @@ struct Announcer::State {
     bool paused{true};
     bool previewing{};
     bool playing_automatic{};
+
+    bool beijing_pack() const {
+        return settings.voice_pack == "xiaolijun" || settings.voice_pack == "xiaoyuan";
+    }
+
+    void reload_pack_assets() {
+        slogans.clear();
+        if (!beijing_pack()) {
+            slogan_index = 0;
+            return;
+        }
+        std::error_code error;
+        const auto dir = audio / "packs" / settings.voice_pack / "parts" / "slogans";
+        std::filesystem::directory_iterator it(dir, error), end;
+        while (!error && it != end) {
+            if (it->path().extension() == ".wav" && it->is_regular_file(error)) {
+                slogans.push_back(it->path());
+            }
+            if (!error) {
+                it.increment(error);
+            }
+        }
+        std::ranges::sort(slogans, [](const auto& a, const auto& b) {
+            return a.filename().u8string() < b.filename().u8string();
+        });
+        slogan_index = slogans.empty() ? 0 : (slogan_index % slogans.size());
+    }
+
+    std::uint32_t effective_doors() const {
+        if (settings.door_mode == "2") return 2;
+        if (settings.door_mode == "3") return 3;
+        if (settings.door_mode == "4") return 4;
+        return vehicle_doors.match(vehicle);
+    }
+
+    std::string vehicle_key() const {
+        if (!vehicle.brand_id.empty() && !vehicle.id.empty()) {
+            return vehicle.brand_id + "." + vehicle.id;
+        }
+        return vehicle.id;
+    }
+
+    std::string vehicle_display() const {
+        if (!vehicle.brand.empty() && !vehicle.name.empty()) {
+            return vehicle.brand + " " + vehicle.name;
+        }
+        if (!vehicle.name.empty()) return vehicle.name;
+        if (!vehicle.id.empty()) return vehicle.id;
+        return {};
+    }
 
     std::optional<std::string> target(Action action, Route::Clock::time_point now, bool auto_trigger = false) const {
         if (!auto_trigger && override_stop && (action == Action::next || action == Action::approaching)) {
@@ -167,10 +225,15 @@ Announcer::Announcer(const std::filesystem::path& directory, bool use_station_ma
 std::string Announcer::status() const {
     const auto& config = state_->settings;
     return "\"language\":\"" + config.language + "\",\"volume\":" + std::to_string(config.volume)
+        + ",\"voice_pack\":\"" + config.voice_pack + "\""
+        + ",\"door_mode\":\"" + config.door_mode + "\""
+        + ",\"effective_doors\":" + std::to_string(state_->effective_doors())
+        + ",\"slogan_mode\":\"" + config.slogan_mode + "\""
         + ",\"auto_next\":" + (config.auto_next ? "true" : "false")
         + ",\"auto_finish\":" + (config.auto_finish ? "true" : "false")
         + ",\"auto_approach_m\":" + std::to_string(config.approach_metres)
         + ",\"station_map_points\":" + std::to_string(state_->locations.map_count())
+        + ",\"vehicle_door_rules\":" + std::to_string(state_->vehicle_doors.rule_count())
         + ",\"invalid_config_entries\":" + std::to_string(config.invalid_entries);
 }
 
@@ -178,6 +241,13 @@ void Announcer::panel_status(panel::Snapshot& view) const {
     const auto& state = *state_;
     auto& audio = view.audio;
     panel::copy_text(audio.language, state.settings.language);
+    panel::copy_text(audio.voice_pack, state.settings.voice_pack);
+    panel::copy_text(audio.route_number, state.settings.route_number);
+    panel::copy_text(audio.door_mode, state.settings.door_mode);
+    audio.effective_doors = state.effective_doors();
+    panel::copy_text(audio.slogan_mode, state.settings.slogan_mode);
+    panel::copy_text(audio.vehicle_id, state.vehicle_key());
+    panel::copy_text(audio.vehicle_name, state.vehicle_display());
     audio.volume = state.settings.volume;
     audio.auto_next = state.settings.auto_next;
     audio.auto_finish = state.settings.auto_finish;
@@ -207,6 +277,23 @@ std::optional<std::string> Announcer::accept(const Record& record) {
     const auto now = Route::Clock::now();
     std::optional<std::string> learning;
     bool keep_arrival_audio = false;
+    if (record.kind == Kind::vehicle) {
+        VehicleInfo info;
+        for (std::size_t i = 0; i < record.count; ++i) {
+            const auto& attr = record.attributes[i];
+            if (attr.value.type != SCS_VALUE_TYPE_string || !attr.string_value.present
+                || attr.string_value.shortened) {
+                continue;
+            }
+            const auto key = record.view(attr.name);
+            const auto val = record.view(attr.string_value);
+            if (key == "brand_id") info.brand_id = val;
+            else if (key == "brand") info.brand = val;
+            else if (key == "id") info.id = val;
+            else if (key == "name") info.name = val;
+        }
+        state.vehicle = std::move(info);
+    }
     if (record.kind == Kind::configuration && state.route.leg()) {
         const auto& leg = *state.route.leg();
         keep_arrival_audio = !record.paused && !state.previewing && state.playing
@@ -289,14 +376,22 @@ panel::Result Announcer::command(const panel::Command& request, const panel::Sna
             }
             return Result::invalid;
         case Operation::refresh_audio:
+            state.vehicle_doors.reload();
+            state.reload_pack_assets();
             return Result::applied;
         default: {
             const auto previous_distance = state.settings.approach_metres;
             const auto previous_keys = state.settings.keys;
+            const auto previous_pack = state.settings.voice_pack;
             const auto result = update_settings(state.settings, state.directory, request);
             if (result == Result::applied) {
                 if (previous_distance != state.settings.approach_metres) state.automatic.reset_motion();
                 if (previous_keys != state.settings.keys) state.focused = false;
+                if (previous_pack != state.settings.voice_pack) {
+                    state.slogan_index = 0;
+                    state.departure_count = 0;
+                    state.reload_pack_assets();
+                }
             }
             return result;
         }
@@ -371,10 +466,31 @@ std::optional<std::string> Announcer::tick() {
         }
         const bool before_terminal = request.action == Action::finish
             && (state.route.before_terminal_arrival() || (request.preview && !state.route.active()));
+        BroadcastRequest broadcast{
+            state.settings.voice_pack,
+            state.settings.language,
+            request.action,
+            request.station,
+            state.route.station(Action::next, now).value_or(""),
+            state.route.station(Action::welcome, now).value_or(""),
+            state.settings.route_number,
+            state.effective_doors(),
+            {},
+            state.settings.volume,
+            before_terminal,
+        };
+        if (state.beijing_pack()
+            && (request.action == Action::welcome || request.action == Action::next)
+            && !state.slogans.empty()) {
+            const bool play_slogan = state.settings.slogan_mode == "every_stop"
+                || (state.settings.slogan_mode == "alternate" && (state.departure_count % 2) == 0);
+            if (play_slogan) {
+                broadcast.slogan_path = state.slogans[state.slogan_index % state.slogans.size()];
+            }
+        }
         Clip clip;
         if (state.settings.volume > 0) {
-            clip = load_broadcast(state.audio, state.settings.language, request.action, request.station,
-                                  state.settings.volume, before_terminal);
+            clip = load_broadcast(state.audio, broadcast);
         }
         const char* status = "missing_audio";
         auto outcome = panel::Outcome::missing_audio;
@@ -386,6 +502,12 @@ std::optional<std::string> Announcer::tick() {
                 state.playing = request.action;
                 state.playing_automatic = request.automatic;
                 state.previewing = request.preview;
+                if (request.action == Action::welcome || request.action == Action::next) {
+                    ++state.departure_count;
+                    if (!broadcast.slogan_path.empty() && !state.slogans.empty()) {
+                        state.slogan_index = (state.slogan_index + 1) % state.slogans.size();
+                    }
+                }
                 switch (clip.kind) {
                     case ClipKind::named: status = "playing_named"; outcome = panel::Outcome::playing_named; break;
                     case ClipKind::assembled: status = "playing_assembled"; outcome = panel::Outcome::playing_assembled; break;

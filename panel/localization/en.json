@@ -1,6 +1,6 @@
 {
   "language": {"en": "English", "zh": "简体中文"},
-  "plugin": {"description": "In-game route, broadcast and audio controls."},
+  "plugin": {"description": "In-game voice pack, Beijing Bus route/door controls, preview player and broadcast settings."},
   "panel": {
     "language": "en",
     "title": "CoachAnnouncer Quick Settings",

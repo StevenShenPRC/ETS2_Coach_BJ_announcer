@@ -2,7 +2,10 @@
 
 #include "route.hpp"
 
+#include <cstdint>
 #include <filesystem>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace coach {
@@ -15,12 +18,28 @@ struct Clip {
     bool terminal_fallback{};
 };
 
+struct BroadcastRequest {
+    std::string_view voice_pack{"original"};
+    std::string_view language{"all"};
+    Action action{Action::welcome};
+    std::string station;
+    std::string next_station;
+    std::string terminal_station;
+    std::string route_number;
+    std::uint32_t doors{2};
+    std::filesystem::path slogan_path;
+    int volume{65};
+    bool terminal_before_arrival{};
+};
+
 Clip load_clip(const std::filesystem::path& directory, Action action,
                const std::string& station, int volume, bool terminal_before_arrival = false);
 
-// A sequence is rendered into one buffer so stop and queue semantics stay atomic.
+// 保持完整渲染到单一缓冲，确保停止与排队语义的原子性。
 Clip load_broadcast(const std::filesystem::path& audio_root, std::string_view language,
                     Action action, const std::string& station, int volume,
                     bool terminal_before_arrival = false);
+
+Clip load_broadcast(const std::filesystem::path& audio_root, const BroadcastRequest& request);
 
 } // namespace coach

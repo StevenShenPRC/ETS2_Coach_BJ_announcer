@@ -263,6 +263,14 @@ void simulated_trips() {
     gameplay("bus_job.future_event", empty);
     config("job", penalty);
     config("bus_job", nullptr);
+    const scs_named_value_t truck_info[]{
+        string_field("brand_id", "mercedes"),
+        string_field("brand", "Mercedes-Benz"),
+        string_field("id", "tourismo"),
+        string_field("name", "Tourismo"),
+        {}
+    };
+    config("truck", truck_info);
 }
 
 void limits_and_reload() {

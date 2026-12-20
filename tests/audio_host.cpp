@@ -68,6 +68,94 @@ int main(int argc, char** argv) {
     const auto terminal = coach::load_broadcast(assets, "all", Action::finish, "dover", 100, true);
     check(terminal.kind == ClipKind::multilingual && !terminal.terminal_fallback && terminal.samples.size() > 22050
         && terminal.samples.size() < 22050 * 50, "four-language terminal-approach audio must assemble");
+
+    // 北京公交语音包拼接、门数切换、自定义线路号、车外招揽与宣传语溢出口径验证
+    {
+        coach::BroadcastRequest req;
+        req.voice_pack = "xiaolijun";
+        req.action = Action::welcome;
+        req.station = "prague";
+        req.next_station = "berlin";
+        req.terminal_station = "prague";
+        req.route_number = "专73路";
+        req.doors = 3;
+        req.slogan_path = fixture / "packs/xiaolijun/parts/slogans/01.wav";
+        req.volume = 100;
+        const auto bj_welcome = coach::load_broadcast(fixture, req);
+        check(bj_welcome.kind == ClipKind::assembled && !bj_welcome.samples.empty(), "BJ welcome assemble failed");
+        check(bj_welcome.samples.front() == 700, "BJ pack should use pack-specific chime.wav");
+        check(bj_welcome.samples.back() == 5001, "BJ welcome should append trailing slogan");
+
+        // 若宣传语会突破 60 秒上限，自动剥离宣传语以保证核心报站完整
+        req.slogan_path = fixture / "packs/xiaolijun/parts/slogans/02.wav";
+        const auto bj_no_overflow = coach::load_broadcast(fixture, req);
+        check(bj_no_overflow.kind == ClipKind::assembled && bj_no_overflow.samples.back() != 5002,
+              "oversized slogan must be omitted safely");
+
+        // 到站播报应含对应门数的下车词及车外招揽上车词
+        req.action = Action::approaching;
+        req.station = "berlin";
+        req.doors = 4;
+        req.slogan_path.clear();
+        const auto bj_approach = coach::load_broadcast(fixture, req);
+        check(bj_approach.kind == ClipKind::assembled && !bj_approach.samples.empty(), "BJ approaching failed");
+        check(bj_approach.samples.back() == 3104, "BJ outer speaker must end with 4-door boarding instruction");
+        check(std::ranges::find(bj_approach.samples, 3004) != bj_approach.samples.end(),
+              "BJ arriving must include 4-door alighting instruction");
+        check(std::ranges::find(bj_approach.samples, 4070) != bj_approach.samples.end(),
+              "BJ outer speaker must include tokenized route prefix");
+
+        // 空线路号回退 default_coach（本次客车）
+        req.route_number.clear();
+        req.doors = 2;
+        const auto bj_default_route = coach::load_broadcast(fixture, req);
+        check(bj_default_route.samples.back() == 3102, "2-door boarding instruction missing");
+        check(std::ranges::find(bj_default_route.samples, 4000) != bj_default_route.samples.end(),
+              "blank route number must fall back to default_coach");
+    }
+    // 纯中文语音包（xiaoyuan，无 stations_en 与英文母句）在全部 4 类播报动作下均可完整组装
+    {
+        coach::BroadcastRequest xy_req;
+        xy_req.voice_pack = "xiaoyuan";
+        xy_req.station = "prague";
+        xy_req.next_station = "berlin";
+        xy_req.terminal_station = "prague";
+        xy_req.route_number.clear();
+        xy_req.doors = 2;
+        xy_req.slogan_path = fixture / "packs/xiaoyuan/parts/slogans/01.wav";
+        xy_req.volume = 100;
+
+        xy_req.action = Action::welcome;
+        const auto xy_welcome = coach::load_broadcast(fixture, xy_req);
+        check(xy_welcome.kind == ClipKind::assembled && xy_welcome.samples.front() == 710
+                  && xy_welcome.samples.back() == 5011,
+              "pure-ZH welcome must assemble with chime and trailing slogan");
+
+        xy_req.action = Action::next;
+        const auto xy_next = coach::load_broadcast(fixture, xy_req);
+        check(xy_next.kind == ClipKind::assembled && xy_next.samples.back() == 5011,
+              "pure-ZH next must assemble without English audio");
+
+        xy_req.action = Action::approaching;
+        xy_req.doors = 3;
+        xy_req.slogan_path.clear();
+        const auto xy_approach = coach::load_broadcast(fixture, xy_req);
+        check(xy_approach.kind == ClipKind::assembled && xy_approach.samples.back() == 3113
+                  && std::ranges::find(xy_approach.samples, 1490) != xy_approach.samples.end()
+                  && std::ranges::find(xy_approach.samples, 1690) != xy_approach.samples.end()
+                  && std::ranges::find(xy_approach.samples, 1710) != xy_approach.samples.end()
+                  && std::ranges::find(xy_approach.samples, 2310) != xy_approach.samples.end()
+                  && std::ranges::find(xy_approach.samples, 4001) != xy_approach.samples.end()
+                  && std::ranges::find(xy_approach.samples, 3013) != xy_approach.samples.end(),
+              "pure-ZH approaching without outer_dir must still assemble full outer broadcast");
+
+        xy_req.action = Action::finish;
+        xy_req.doors = 4;
+        const auto xy_finish = coach::load_broadcast(fixture, xy_req);
+        check(xy_finish.kind == ClipKind::assembled
+                  && std::ranges::find(xy_finish.samples, 3014) != xy_finish.samples.end(),
+              "pure-ZH finish must include 4-door alighting prompt");
+    }
     for (const auto* language : {"de", "en", "zh", "ja"}) {
         for (const auto action : {Action::welcome, Action::next, Action::approaching, Action::finish}) {
             for (const auto* station : {"helsinki", "tallinn", "parnu"}) {

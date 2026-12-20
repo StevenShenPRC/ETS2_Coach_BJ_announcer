@@ -26,6 +26,9 @@ namespace coach {
 namespace {
 
 std::filesystem::path log_directory() {
+    if (const char* override_dir = std::getenv("COACH_PROBE_TEST_DIR"); override_dir && *override_dir) {
+        return std::filesystem::path(override_dir);
+    }
 #ifdef _WIN32
     PWSTR path = nullptr;
     const HRESULT result = SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &path);
@@ -38,12 +41,7 @@ std::filesystem::path log_directory() {
     }
     return std::filesystem::path(owned_path.path) / "CoachAnnouncer" / "logs";
 #else
-    // Used only by the simulated host.
-    const char* root = std::getenv("COACH_PROBE_TEST_DIR");
-    if (!root || !*root) {
-        throw std::runtime_error("COACH_PROBE_TEST_DIR is required");
-    }
-    return std::filesystem::path(root);
+    throw std::runtime_error("COACH_PROBE_TEST_DIR is required");
 #endif
 }
 
@@ -218,6 +216,7 @@ std::string_view kind_name(Kind kind) {
         case Kind::started: return "started";
         case Kind::timer_restart: return "timer_restart";
         case Kind::navigation: return "navigation";
+        case Kind::vehicle: return "vehicle";
     }
     return "unknown";
 }
@@ -344,7 +343,7 @@ std::string event_line(const Record& record, std::optional<std::string>& previou
         << ",\"paused\":" << (record.paused ? "true" : "false") << ",\"game_minutes_last_seen\":";
     maybe_number(out, record.game_minutes);
 
-    if (record.kind == Kind::navigation) {
+    if (record.kind == Kind::navigation || record.kind == Kind::vehicle) {
         out << ",\"attributes\":" << raw_attributes(record);
     }
     const auto id = record.view(record.id);
@@ -463,9 +462,26 @@ void Journal::run() {
     const auto audio_directory = data_directory_ / "audio";
     const auto audio_path = audio_directory.u8string();
     panel::copy_text(view.audio_path, {reinterpret_cast<const char*>(audio_path.data()), audio_path.size()});
+    const auto count_wavs = [](const std::filesystem::path& dir, std::error_code& out_error) -> std::uint32_t {
+        std::error_code error;
+        std::uint32_t count = 0;
+        std::filesystem::directory_iterator files(dir, error), end;
+        while (!error && files != end) {
+            if (files->path().extension() == ".wav" && files->is_regular_file(error)) {
+                ++count;
+            }
+            if (!error) files.increment(error);
+        }
+        if (error && error != std::errc::no_such_file_or_directory) {
+            out_error = error;
+        }
+        return count;
+    };
     const auto scan_audio = [&] {
         std::error_code error;
         view.audio.station_files = 0;
+        for (auto& value : view.audio.pack_stations) value = 0;
+        for (auto& value : view.audio.pack_slogans) value = 0;
         if (!std::filesystem::is_directory(audio_directory, error)) {
             view.audio.assets = error && error != std::errc::no_such_file_or_directory
                 ? panel::Assets::inaccessible : panel::Assets::missing;
@@ -473,14 +489,17 @@ void Journal::run() {
         }
         view.audio.assets = panel::Assets::present;
         for (const auto* language : {"de", "en", "zh", "ja"}) {
-            std::filesystem::directory_iterator files(audio_directory / language / "stations", error), end;
-            while (!error && files != end) {
-                if (files->path().extension() == ".wav" && files->is_regular_file(error)) {
-                    ++view.audio.station_files;
-                }
-                if (!error) files.increment(error);
-            }
-            if (error && error != std::errc::no_such_file_or_directory) view.audio.assets = panel::Assets::inaccessible;
+            std::error_code sub_error;
+            view.audio.station_files += count_wavs(audio_directory / language / "stations", sub_error);
+            if (sub_error) view.audio.assets = panel::Assets::inaccessible;
+        }
+        view.audio.pack_stations[0] = view.audio.station_files;
+        for (std::size_t i = 1; i < std::size(panel::voice_packs); ++i) {
+            const auto pack_dir = audio_directory / "packs" / panel::voice_packs[i];
+            std::error_code sub_error;
+            view.audio.pack_stations[i] = count_wavs(pack_dir / "stations_zh", sub_error);
+            view.audio.pack_slogans[i] = count_wavs(pack_dir / "parts" / "slogans", sub_error);
+            if (sub_error) view.audio.assets = panel::Assets::inaccessible;
         }
     };
     scan_audio();

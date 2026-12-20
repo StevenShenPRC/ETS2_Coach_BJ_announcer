@@ -161,6 +161,23 @@ SCSAPI_VOID on_event(scs_event_t event, const void* info, scs_context_t context)
                         state.bus_active = false;
                     }
                     capture(state, Kind::configuration, cfg->id, cfg->attributes, true);
+                } else if (id == SCS_TELEMETRY_CONFIG_truck && cfg->attributes) {
+                    std::array<scs_named_value_t, 5> vehicle_fields{};
+                    std::size_t count = 0;
+                    for (const auto* attr = cfg->attributes; attr->name && count < 4; ++attr) {
+                        const std::string_view name(attr->name);
+                        if ((name == SCS_TELEMETRY_CONFIG_ATTRIBUTE_brand_id
+                             || name == SCS_TELEMETRY_CONFIG_ATTRIBUTE_brand
+                             || name == SCS_TELEMETRY_CONFIG_ATTRIBUTE_id
+                             || name == SCS_TELEMETRY_CONFIG_ATTRIBUTE_name)
+                            && attr->value.type == SCS_VALUE_TYPE_string
+                            && attr->value.value_string.value && attr->value.value_string.value[0]) {
+                            vehicle_fields[count++] = *attr;
+                        }
+                    }
+                    if (count > 0) {
+                        capture(state, Kind::vehicle, "vehicle", vehicle_fields.data(), true);
+                    }
                 }
             }
             break;
@@ -214,12 +231,12 @@ void rollback(const scs_telemetry_init_params_v101_t& sdk, const Session& state)
 
 } // namespace
 
-extern "C" COACH_EXPORT coach::panel::Read coach_announcer_panel_snapshot_v2(
+extern "C" COACH_EXPORT coach::panel::Read coach_announcer_panel_snapshot_v3(
     void* destination, std::uint32_t size) noexcept {
     return coach::panel::read(destination, size);
 }
 
-extern "C" COACH_EXPORT coach::panel::Result coach_announcer_panel_command_v2(
+extern "C" COACH_EXPORT coach::panel::Result coach_announcer_panel_command_v3(
     const void* source, std::uint32_t size) noexcept {
     return coach::panel::submit(source, size);
 }

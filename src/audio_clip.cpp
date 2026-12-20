@@ -1,19 +1,26 @@
 #include "audio_clip.hpp"
 
 #include <algorithm>
+#include <array>
 #include <fstream>
+#include <utility>
 
 namespace coach {
 namespace {
 
 constexpr std::size_t max_station_samples = 15 * 22050;
-constexpr std::size_t max_announcement_samples = 45 * 22050;
-constexpr std::size_t pause_samples = 2205;
+constexpr std::size_t max_announcement_samples = 60 * 22050;
+constexpr std::size_t pause_samples = 2205;      // 100 ms（原版通用间隔）
+constexpr std::size_t short_gap_samples = 1544;  // ~70 ms（同句词元短停顿）
+constexpr std::size_t clause_gap_samples = 3308; // ~150 ms（分句/宣传语停顿）
+constexpr std::size_t outer_gap_samples = 9923;  // ~450 ms（车内->车外招揽停顿）
 
-// Release assets use 22,050 Hz mono signed 16-bit PCM. Accept ordinary WAV
-// container chunks, with bounded file and clip sizes.
+// 资产采用 22,050 Hz 单声道 16-bit 有符号 PCM WAV，对尺寸和块边界做严格上限校验。
 std::vector<std::int16_t> wav(const std::filesystem::path& path, int volume,
                               std::size_t max_samples = max_announcement_samples) {
+    if (path.empty()) {
+        return {};
+    }
     std::ifstream input(path, std::ios::binary);
     if (!input) {
         return {};
@@ -28,8 +35,9 @@ std::vector<std::int16_t> wav(const std::filesystem::path& path, int volume,
     if (!input.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()))) {
         return {};
     }
-    const auto tag = [&](std::size_t pos) { return std::string_view(
-        reinterpret_cast<const char*>(bytes.data() + pos), 4); };
+    const auto tag = [&](std::size_t pos) {
+        return std::string_view(reinterpret_cast<const char*>(bytes.data() + pos), 4);
+    };
     const auto read16 = [&](std::size_t pos) -> unsigned {
         return bytes[pos] | (static_cast<unsigned>(bytes[pos + 1]) << 8);
     };
@@ -108,6 +116,382 @@ Clip load_family(const std::filesystem::path& directory, Action action,
     return {wav(directory / (name + ".wav"), volume), ClipKind::generic};
 }
 
+struct Segment {
+    std::vector<std::int16_t> samples;
+    std::size_t gap_before{};
+};
+
+std::string_view trim_spaces(std::string_view text) {
+    constexpr std::string_view ws{" \t\r\n"};
+    const auto first = text.find_first_not_of(ws);
+    return first == std::string_view::npos ? std::string_view{}
+        : text.substr(first, text.find_last_not_of(ws) - first + 1);
+}
+
+std::vector<std::int16_t> load_station_wav(const std::filesystem::path& pack_dir,
+                                           std::string_view subdir,
+                                           const std::string& station_id,
+                                           int volume) {
+    if (station_id.empty() || !station_id_valid(station_id)) {
+        return {};
+    }
+    return wav(pack_dir / subdir / (station_id + ".wav"), volume, max_station_samples);
+}
+
+std::vector<std::int16_t> load_part(const std::filesystem::path& parts_dir,
+                                    std::string_view subdir,
+                                    std::string_view stem,
+                                    int volume) {
+    std::string filename(stem);
+    filename += ".wav";
+    return wav(parts_dir / subdir / filename, volume);
+}
+
+struct TokenRule {
+    std::string_view literal;
+    std::string_view stem;
+};
+
+// 最长前缀匹配的北京公交线路号词元表（UTF-8）
+constexpr TokenRule route_token_rules[]{
+    {"快速直达专线", "kuai_su_zhi_da_zhuan_xian"},
+    {"快速公交", "kuai_su_gong_jiao"},
+    {"夜班", "ye_ban"},
+    {"快车", "kuai_che"},
+    {"区间", "qu_jian"},
+    {"专线", "zhuan_xian"},
+    {"公交", "gong_jiao"},
+    {"brt", "brt"},
+    {"BRT", "brt"},
+    {"专", "zhuan"},
+    {"夜", "ye"},
+    {"快", "kuai"},
+    {"特", "te"},
+    {"路", "lu"},
+    {"线", "xian"},
+    {"号", "hao"},
+    {"通", "tong"},
+    {"兴", "xing"},
+    {"昌", "chang"},
+    {"顺", "shun"},
+    {"密", "mi"},
+    {"怀", "huai"},
+    {"平", "ping"},
+    {"延", "yan"},
+    {"房", "fang"},
+    {"门", "men"},
+    {"东", "dong"},
+    {"西", "xi"},
+    {"南", "nan"},
+    {"北", "bei"},
+    {"内", "nei"},
+    {"外", "wai"},
+    {"环", "huan"},
+    {"临", "lin"},
+    {"微", "wei"},
+    {"大", "da"},
+    {"高", "gao"},
+    {"亦", "yi"},
+    {"副", "fu"},
+    {"支", "zhi"},
+    {"摆", "bai"},
+    {"渡", "du"},
+    {"０", "d0"}, {"１", "d1"}, {"２", "d2"}, {"３", "d3"}, {"４", "d4"},
+    {"５", "d5"}, {"６", "d6"}, {"７", "d7"}, {"８", "d8"}, {"９", "d9"},
+    {"0", "d0"}, {"1", "d1"}, {"2", "d2"}, {"3", "d3"}, {"4", "d4"},
+    {"5", "d5"}, {"6", "d6"}, {"7", "d7"}, {"8", "d8"}, {"9", "d9"},
+};
+
+std::optional<std::vector<std::string>> tokenize_route(std::string_view route) {
+    route = trim_spaces(route);
+    if (route.empty()) {
+        return std::vector<std::string>{};
+    }
+    std::vector<std::string> tokens;
+    std::size_t pos = 0;
+    while (pos < route.size()) {
+        const char ch = route[pos];
+        if (ch == ' ' || ch == '\t' || ch == '-' || ch == '_') {
+            ++pos;
+            continue;
+        }
+        std::string matched;
+        std::size_t consumed = 0;
+        for (const auto& rule : route_token_rules) {
+            if (route.substr(pos).starts_with(rule.literal)) {
+                matched = std::string(rule.stem);
+                consumed = rule.literal.size();
+                break;
+            }
+        }
+        if (consumed == 0 && ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z'))) {
+            const char lower = (ch >= 'A' && ch <= 'Z') ? static_cast<char>(ch - 'A' + 'a') : ch;
+            matched = std::string(1, lower);
+            consumed = 1;
+        }
+        if (consumed == 0) {
+            return std::nullopt;
+        }
+        tokens.push_back(std::move(matched));
+        pos += consumed;
+    }
+    return tokens;
+}
+
+std::string safe_ascii_slug(std::string_view text) {
+    std::string slug;
+    for (const unsigned char ch : text) {
+        if ((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || ch == '_' || ch == '-') {
+            slug.push_back(static_cast<char>(ch));
+        } else if (ch >= 'A' && ch <= 'Z') {
+            slug.push_back(static_cast<char>(ch - 'A' + 'a'));
+        } else {
+            return {};
+        }
+    }
+    return slug;
+}
+
+std::vector<std::vector<std::int16_t>> load_route_segments(const std::filesystem::path& parts_dir,
+                                                           std::string_view route_number,
+                                                           int volume) {
+    const auto trimmed = trim_spaces(route_number);
+    const auto fallback = [&]() -> std::vector<std::vector<std::int16_t>> {
+        auto coach_default = load_part(parts_dir, "route_tokens", "default_coach", volume);
+        if (coach_default.empty()) {
+            return {};
+        }
+        std::vector<std::vector<std::int16_t>> list;
+        list.push_back(std::move(coach_default));
+        return list;
+    };
+    if (trimmed.empty()) {
+        return fallback();
+    }
+    if (const auto slug = safe_ascii_slug(trimmed); !slug.empty()) {
+        if (auto exact = load_part(parts_dir, "route_tokens", "custom_" + slug, volume); !exact.empty()) {
+            std::vector<std::vector<std::int16_t>> list;
+            list.push_back(std::move(exact));
+            return list;
+        }
+    }
+    const auto stems = tokenize_route(trimmed);
+    if (!stems || stems->empty()) {
+        return fallback();
+    }
+    std::vector<std::vector<std::int16_t>> loaded;
+    loaded.reserve(stems->size());
+    for (const auto& stem : *stems) {
+        auto piece = load_part(parts_dir, "route_tokens", stem, volume);
+        if (piece.empty()) {
+            return fallback();
+        }
+        loaded.push_back(std::move(piece));
+    }
+    return loaded;
+}
+
+std::vector<std::int16_t> load_door_audio(const std::filesystem::path& parts_dir,
+                                          std::uint32_t doors,
+                                          bool boarding,
+                                          int volume) {
+    const std::uint32_t normalized = (doors == 3 || doors == 4) ? doors : 2;
+    const std::string prefix = boarding ? "door_on_" : "door_off_";
+    auto chosen = load_part(parts_dir, "doors", prefix + std::to_string(normalized), volume);
+    if (chosen.empty() && normalized != 2) {
+        chosen = load_part(parts_dir, "doors", prefix + "2", volume);
+    }
+    return chosen;
+}
+
+std::vector<std::int16_t> render_segments(const std::vector<Segment>& segments) {
+    std::size_t total = 0;
+    for (std::size_t i = 0; i < segments.size(); ++i) {
+        if (segments[i].samples.empty()) {
+            continue;
+        }
+        if (total > 0) {
+            total += segments[i].gap_before;
+        }
+        total += segments[i].samples.size();
+        if (total > max_announcement_samples) {
+            return {};
+        }
+    }
+    if (total == 0) {
+        return {};
+    }
+    std::vector<std::int16_t> output;
+    output.reserve(total);
+    for (const auto& seg : segments) {
+        if (seg.samples.empty()) {
+            continue;
+        }
+        if (!output.empty() && seg.gap_before) {
+            output.resize(output.size() + seg.gap_before, 0);
+        }
+        output.insert(output.end(), seg.samples.begin(), seg.samples.end());
+    }
+    return output;
+}
+
+Clip load_beijing_broadcast(const std::filesystem::path& audio_root,
+                            const BroadcastRequest& request) {
+    const auto pack_dir = audio_root / "packs" / std::string(request.voice_pack);
+    const auto parts_dir = pack_dir / "parts";
+
+    auto chime = wav(pack_dir / "chime.wav", request.volume);
+    if (chime.empty()) {
+        chime = wav(audio_root / "chime.wav", request.volume);
+    }
+
+    auto route_segs = load_route_segments(parts_dir, request.route_number, request.volume);
+    auto door_off = load_door_audio(parts_dir, request.doors, false, request.volume);
+    auto door_on = load_door_audio(parts_dir, request.doors, true, request.volume);
+
+    const auto push_seg = [](std::vector<Segment>& dst, std::vector<std::int16_t> pcm, std::size_t gap) {
+        if (!pcm.empty()) {
+            dst.push_back({std::move(pcm), gap});
+        }
+    };
+    const auto push_route = [&](std::vector<Segment>& dst, std::size_t first_gap) {
+        for (std::size_t i = 0; i < route_segs.size(); ++i) {
+            dst.push_back({route_segs[i], i == 0 ? first_gap : short_gap_samples});
+        }
+    };
+
+    std::vector<Segment> core;
+    if (!chime.empty()) {
+        core.push_back({std::move(chime), 0});
+    }
+    bool assembled = false;
+
+    const auto push_english = [&](std::string_view en_carrier, const std::string& station_id) {
+        auto en_place = load_station_wav(pack_dir, "stations_en", station_id, request.volume);
+        auto en_intro = load_part(parts_dir, "carriers", en_carrier, request.volume);
+        if (!en_place.empty() && !en_intro.empty()) {
+            push_seg(core, std::move(en_intro), clause_gap_samples);
+            push_seg(core, std::move(en_place), short_gap_samples);
+        }
+    };
+
+    if (request.action == Action::welcome) {
+        const auto& next_id = !request.next_station.empty() ? request.next_station : request.station;
+        const auto& term_id = !request.terminal_station.empty() ? request.terminal_station : request.station;
+        auto p1 = load_part(parts_dir, "carriers", "welcome_prefix", request.volume);
+        auto p2 = load_part(parts_dir, "carriers", "welcome_to", request.volume);
+        auto p3 = load_part(parts_dir, "carriers", "welcome_mid", request.volume);
+        auto term_zh = load_station_wav(pack_dir, "stations_zh", term_id, request.volume);
+        auto next_zh = load_station_wav(pack_dir, "stations_zh", next_id, request.volume);
+        if (!p1.empty() && !p2.empty() && !p3.empty() && !route_segs.empty()
+            && !term_zh.empty() && !next_zh.empty()) {
+            push_seg(core, std::move(p1), short_gap_samples);
+            push_route(core, short_gap_samples);
+            push_seg(core, std::move(p2), short_gap_samples);
+            push_seg(core, std::move(term_zh), short_gap_samples);
+            push_seg(core, std::move(p3), short_gap_samples);
+            push_seg(core, std::move(next_zh), short_gap_samples);
+            push_english("en_next", next_id);
+            assembled = true;
+        } else {
+            push_seg(core, load_part(parts_dir, "carriers", "generic_welcome", request.volume), short_gap_samples);
+        }
+    } else if (request.action == Action::next) {
+        auto prefix = load_part(parts_dir, "carriers", "next_prefix", request.volume);
+        auto st_zh = load_station_wav(pack_dir, "stations_zh", request.station, request.volume);
+        if (!prefix.empty() && !st_zh.empty()) {
+            push_seg(core, std::move(prefix), short_gap_samples);
+            push_seg(core, std::move(st_zh), short_gap_samples);
+            push_english("en_next", request.station);
+            assembled = true;
+        } else {
+            push_seg(core, load_part(parts_dir, "carriers", "generic_next", request.volume), short_gap_samples);
+        }
+    } else if (request.action == Action::approaching) {
+        auto st_zh = load_station_wav(pack_dir, "stations_zh", request.station, request.volume);
+        auto mid = load_part(parts_dir, "carriers", "arriving_mid", request.volume);
+        auto care = load_part(parts_dir, "carriers", "arriving_care", request.volume);
+        if (!st_zh.empty() && !mid.empty() && !care.empty()) {
+            if (auto prefix = load_part(parts_dir, "carriers", "arriving_prefix", request.volume); !prefix.empty()) {
+                push_seg(core, std::move(prefix), short_gap_samples);
+            }
+            push_seg(core, std::move(st_zh), short_gap_samples);
+            push_seg(core, std::move(mid), short_gap_samples);
+            push_seg(core, std::move(door_off), clause_gap_samples);
+            push_seg(core, std::move(care), clause_gap_samples);
+            push_english("en_arriving", request.station);
+            assembled = true;
+        } else {
+            push_seg(core, load_part(parts_dir, "carriers", "generic_approaching", request.volume), short_gap_samples);
+            push_seg(core, std::move(door_off), clause_gap_samples);
+        }
+
+        // 保留车外招揽上车播报：报本站与下车引导之后，播报可选进站安全前导、开往终点及可选“方向”与上车车门提示。
+        auto term_zh = load_station_wav(pack_dir, "stations_zh", request.terminal_station, request.volume);
+        auto outer_to = load_part(parts_dir, "carriers", "outer_to", request.volume);
+        auto outer_dir = load_part(parts_dir, "carriers", "outer_dir", request.volume);
+        auto outer_prefix = load_part(parts_dir, "carriers", "outer_prefix", request.volume);
+        if (!route_segs.empty() && !term_zh.empty() && !outer_to.empty()) {
+            const bool has_outer_prefix = !outer_prefix.empty();
+            if (has_outer_prefix) {
+                push_seg(core, std::move(outer_prefix), outer_gap_samples);
+            }
+            push_route(core, has_outer_prefix ? short_gap_samples : outer_gap_samples);
+            push_seg(core, std::move(outer_to), short_gap_samples);
+            push_seg(core, std::move(term_zh), short_gap_samples);
+            if (!outer_dir.empty()) {
+                push_seg(core, std::move(outer_dir), short_gap_samples);
+            }
+            push_seg(core, std::move(door_on), clause_gap_samples);
+        } else if (!door_on.empty()) {
+            if (!route_segs.empty()) {
+                push_route(core, outer_gap_samples);
+                push_seg(core, std::move(door_on), clause_gap_samples);
+            } else {
+                push_seg(core, std::move(door_on), outer_gap_samples);
+            }
+        }
+    } else if (request.action == Action::finish) {
+        const auto& term_id = !request.station.empty() ? request.station : request.terminal_station;
+        auto st_zh = load_station_wav(pack_dir, "stations_zh", term_id, request.volume);
+        auto p1 = load_part(parts_dir, "carriers", "finish_prefix", request.volume);
+        auto p2 = load_part(parts_dir, "carriers", "finish_mid", request.volume);
+        auto p3 = load_part(parts_dir, "carriers", "finish_thanks", request.volume);
+        auto p4 = load_part(parts_dir, "carriers", "finish_end", request.volume);
+        if (!st_zh.empty() && !p1.empty() && !p2.empty() && !p3.empty() && !p4.empty() && !route_segs.empty()) {
+            push_seg(core, std::move(p1), short_gap_samples);
+            push_seg(core, std::move(st_zh), short_gap_samples);
+            push_seg(core, std::move(p2), short_gap_samples);
+            push_seg(core, std::move(door_off), clause_gap_samples);
+            push_seg(core, std::move(p3), clause_gap_samples);
+            push_route(core, short_gap_samples);
+            push_seg(core, std::move(p4), clause_gap_samples);
+            assembled = true;
+        } else {
+            push_seg(core, load_part(parts_dir, "carriers", "generic_finish", request.volume), short_gap_samples);
+            push_seg(core, std::move(door_off), clause_gap_samples);
+        }
+    }
+
+    // 发车事件（welcome / next）末尾附加轮播宣传语；超长时自动回退无宣传语版本，保证核心播报完整。
+    if (!request.slogan_path.empty()
+        && (request.action == Action::welcome || request.action == Action::next)) {
+        if (auto slogan = wav(request.slogan_path, request.volume); !slogan.empty()) {
+            auto with_slogan = core;
+            with_slogan.push_back({std::move(slogan), clause_gap_samples});
+            if (auto rendered = render_segments(with_slogan); !rendered.empty()) {
+                return {std::move(rendered), assembled ? ClipKind::assembled : ClipKind::generic};
+            }
+        }
+    }
+
+    auto rendered = render_segments(core);
+    if (rendered.empty()) {
+        return {};
+    }
+    return {std::move(rendered), assembled ? ClipKind::assembled : ClipKind::generic};
+}
+
 } // namespace
 
 Clip load_clip(const std::filesystem::path& directory, Action action,
@@ -130,7 +514,7 @@ Clip load_broadcast(const std::filesystem::path& audio_root, std::string_view la
             return false;
         }
         speech.terminal_fallback |= part.terminal_fallback;
-        // Old whole-WAV overrides can already start with the original chime.
+        // 兼容旧整句覆盖文件开头可能自带的原始提示音。
         const auto begin = part.samples.size() > cue.size()
             && std::equal(cue.begin(), cue.end(), part.samples.begin())
             ? part.samples.begin() + cue.size() : part.samples.begin();
@@ -154,6 +538,14 @@ Clip load_broadcast(const std::filesystem::path& audio_root, std::string_view la
         gap = true;
     }
     return speech;
+}
+
+Clip load_broadcast(const std::filesystem::path& audio_root, const BroadcastRequest& request) {
+    if (request.voice_pack == "xiaolijun" || request.voice_pack == "xiaoyuan") {
+        return load_beijing_broadcast(audio_root, request);
+    }
+    return load_broadcast(audio_root, request.language, request.action, request.station,
+                          request.volume, request.terminal_before_arrival);
 }
 
 } // namespace coach

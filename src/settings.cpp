@@ -70,6 +70,28 @@ unsigned char key_code(std::string_view token) {
     return 0;
 }
 
+bool contains_any(std::string_view value, const auto& choices) {
+    for (const auto* choice : choices) {
+        if (value == choice) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::optional<std::string> clean_route_number(std::string_view text) {
+    const auto trimmed = trim(text);
+    if (trimmed.size() > 63) {
+        return std::nullopt;
+    }
+    for (const unsigned char ch : trimmed) {
+        if (ch < 0x20 || ch == 0x7f || ch == ';' || ch == '#') {
+            return std::nullopt;
+        }
+    }
+    return std::string(trimmed);
+}
+
 std::optional<Chord> parse_chord(std::string_view text) {
     Chord chord{};
     if (upper(trim(text)) == "OFF") {
@@ -130,8 +152,26 @@ Settings read_settings(const std::filesystem::path& directory) {
         if (split != std::string_view::npos) {
             const auto field = upper(trim(view.substr(0, split)));
             const auto value = trim(view.substr(split + 1));
-            if (field == "LANGUAGE" && (value == "all" || value == "de" || value == "en" || value == "zh" || value == "ja")) {
+            if (field == "LANGUAGE" && contains_any(value, panel::languages)) {
                 settings.language = value;
+                continue;
+            }
+            if (field == "VOICE_PACK" && contains_any(value, panel::voice_packs)) {
+                settings.voice_pack = value;
+                continue;
+            }
+            if (field == "ROUTE_NUMBER") {
+                if (const auto route = clean_route_number(value)) {
+                    settings.route_number = *route;
+                    continue;
+                }
+            }
+            if (field == "DOOR_MODE" && contains_any(value, panel::door_modes)) {
+                settings.door_mode = value;
+                continue;
+            }
+            if (field == "SLOGAN_MODE" && contains_any(value, panel::slogan_modes)) {
+                settings.slogan_mode = value;
                 continue;
             }
             if (field == "VOLUME") {
@@ -304,10 +344,30 @@ panel::Result update_settings(Settings& settings, const std::filesystem::path& d
             changes.push_back({action_names[value], chord_label(*chord)});
             break;
         }
+        case Operation::voice_pack:
+            if (value >= std::size(panel::voice_packs)) return Result::invalid;
+            changes.push_back({"voice_pack", panel::voice_packs[value]});
+            break;
+        case Operation::route_number: {
+            const auto route = clean_route_number(command.text);
+            if (!route) return Result::invalid;
+            changes.push_back({"route_number", *route});
+            break;
+        }
+        case Operation::door_mode:
+            if (value >= std::size(panel::door_modes)) return Result::invalid;
+            changes.push_back({"door_mode", panel::door_modes[value]});
+            break;
+        case Operation::slogan_mode:
+            if (value >= std::size(panel::slogan_modes)) return Result::invalid;
+            changes.push_back({"slogan_mode", panel::slogan_modes[value]});
+            break;
         case Operation::reset: {
             const Settings defaults;
             changes = {{"language", defaults.language}, {"volume", std::to_string(defaults.volume)},
-                       {"auto_next", "on"}, {"auto_finish", "on"}, {"auto_approach_m", "0"}};
+                       {"auto_next", "on"}, {"auto_finish", "on"}, {"auto_approach_m", "0"},
+                       {"voice_pack", defaults.voice_pack}, {"route_number", defaults.route_number},
+                       {"door_mode", defaults.door_mode}, {"slogan_mode", defaults.slogan_mode}};
             for (std::size_t i = 0; i < defaults.keys.size(); ++i) {
                 changes.push_back({action_names[i], chord_label(defaults.keys[i])});
             }

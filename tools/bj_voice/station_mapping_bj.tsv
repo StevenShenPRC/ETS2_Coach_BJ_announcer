@@ -1,0 +1,536 @@
+station_id	stop_class	base_zh	bj_zh_full	en_name	needs_review
+a_coruna	line	拉科鲁尼亚	拉科鲁尼亚公交场站	A Coruna Bus Terminal	0
+aalborg	line	奥尔堡	奥尔堡公交场站	Aalborg Bus Terminal	0
+aarhus	line	奥胡斯	奥胡斯公交场站	Aarhus Bus Terminal	0
+aberdeen	line	阿伯丁	阿伯丁公交场站	Aberdeen Bus Terminal	0
+ajaccio	line	阿雅克肖	阿雅克肖公交场站	Ajaccio Bus Terminal	0
+akureyri	line	阿克雷里	阿克雷里公交场站	Akureyri Bus Terminal	0
+albacete	line	阿尔瓦塞特	阿尔瓦塞特公交场站	Albacete Bus Terminal	0
+alban	line	圣阿尔班	圣阿尔班公交场站	Alban Bus Terminal	0
+alesund	line	奥勒松	奥勒松公交场站	Alesund Bus Terminal	0
+algeciras	line	阿尔赫西拉斯	阿尔赫西拉斯公交场站	Algeciras Bus Terminal	0
+almaraz	line	阿尔马拉兹	阿尔马拉兹公交场站	Almaraz Bus Terminal	0
+almeria	line	阿尔梅里亚	阿尔梅里亚公交场站	Almeria Bus Terminal	0
+alta	line	阿尔塔	阿尔塔公交场站	Alta Bus Terminal	0
+amsterdam	line	阿姆斯特丹	阿姆斯特丹公交场站	Amsterdam Bus Terminal	0
+ancona	line	安科纳	安科纳公交场站	Ancona Bus Terminal	0
+andenes	line	安德内斯	安德内斯公交场站	Andenes Bus Terminal	0
+antwerp	line	安特卫普	安特卫普公交场站	Antwerp Bus Terminal	0
+argostoli	line	阿尔戈斯托利	阿尔戈斯托利公交场站	Argostoli Bus Terminal	0
+artand	line	阿坦德	阿坦德公交场站	Artand Bus Terminal	0
+arvidsjaur	line	阿尔维斯尧尔	阿尔维斯尧尔公交场站	Arvidsjaur Bus Terminal	0
+atbrenner	viewpoint	Atbrenner	Atbrenner观景台	Atbrenner Viewpoint	1
+atgrossglock	viewpoint	Atgrossglock	Atgrossglock观景台	Atgrossglock Viewpoint	1
+athens	line	雅典	雅典公交场站	Athens Bus Terminal	0
+atlavantv	viewpoint	Atlavantv	Atlavantv观景台	Atlavantv Viewpoint	1
+atschonbrunn	viewpoint	Atschonbrunn	Atschonbrunn观景台	Atschonbrunn Viewpoint	1
+atworthersee	viewpoint	Atworthersee	Atworthersee观景台	Atworthersee Viewpoint	1
+bacau	line	巴克乌	巴克乌公交场站	Bacau Bus Terminal	0
+badajoz	line	巴达霍斯	巴达霍斯公交场站	Badajoz Bus Terminal	0
+bailen	line	拜伦	拜伦公交场站	Bailen Bus Terminal	0
+baltcastles	viewpoint	Baltcastles	Baltcastles观景台	Baltcastles Viewpoint	1
+baltconvent	viewpoint	Baltconvent	Baltconvent观景台	Baltconvent Viewpoint	1
+baltdaugavpi	viewpoint	Baltdaugavpi	Baltdaugavpi观景台	Baltdaugavpi Viewpoint	1
+balthelsinki	viewpoint	Balthelsinki	Balthelsinki观景台	Balthelsinki Viewpoint	1
+baltklaipeda	viewpoint	Baltklaipeda	Baltklaipeda观景台	Baltklaipeda Viewpoint	1
+baltlouise	viewpoint	Baltlouise	Baltlouise观景台	Baltlouise Viewpoint	1
+baltrigapp	viewpoint	Baltrigapp	Baltrigapp观景台	Baltrigapp Viewpoint	1
+balttallinn	viewpoint	Balttallinn	Balttallinn观景台	Balttallinn Viewpoint	1
+baltvalmiera	viewpoint	Baltvalmiera	Baltvalmiera观景台	Baltvalmiera Viewpoint	1
+baltventspil	viewpoint	Baltventspil	Baltventspil观景台	Baltventspil Viewpoint	1
+banja_luka	line	巴尼亚卢卡	巴尼亚卢卡公交场站	Banja Luka Bus Terminal	0
+barcelona	line	巴塞罗那	巴塞罗那公交场站	Barcelona Bus Terminal	0
+bari	line	巴里	巴里公交场站	Bari Bus Terminal	0
+bastia	line	巴斯蒂亚	巴斯蒂亚公交场站	Bastia Bus Terminal	0
+bayonne	line	巴约讷	巴约讷公交场站	Bayonne Bus Terminal	0
+beantwerp	viewpoint	Beantwerp	Beantwerp观景台	Beantwerp Viewpoint	1
+beardennes	viewpoint	Beardennes	Beardennes观景台	Beardennes Viewpoint	1
+beja	line	贝雅	贝雅公交场站	Beja Bus Terminal	0
+beograd	line	贝尔格莱德	贝尔格莱德公交场站	Beograd Bus Terminal	0
+bergen	line	卑尔根	卑尔根公交场站	Bergen Bus Terminal	0
+berlin	line	柏林	柏林公交场站	Berlin Bus Terminal	0
+bern	line	伯尔尼	伯尔尼公交场站	Bern Bus Terminal	0
+bialystok	line	比亚韦斯托克	比亚韦斯托克公交场站	Bialystok Bus Terminal	0
+bihac	tourist	比哈奇	比哈奇景区	Bihac Scenic Area	0
+bijelo_polje	line	比耶洛波列	比耶洛波列公交场站	Bijelo Polje Bus Terminal	0
+bilbao	line	毕尔巴鄂	毕尔巴鄂公交场站	Bilbao Bus Terminal	0
+birmingham	line	伯明翰	伯明翰公交场站	Birmingham Bus Terminal	0
+bitola	line	比托拉	比托拉公交场站	Bitola Bus Terminal	0
+blkeburgas	viewpoint	Blkeburgas	Blkeburgas观景台	Blkeburgas Viewpoint	1
+blkecernavod	viewpoint	Blkecernavod	Blkecernavod观景台	Blkecernavod Viewpoint	1
+blkeedirne	viewpoint	Blkeedirne	Blkeedirne观景台	Blkeedirne Viewpoint	1
+blkeistanbul	viewpoint	Blkeistanbul	Blkeistanbul观景台	Blkeistanbul Viewpoint	1
+blkeorsova	viewpoint	Blkeorsova	Blkeorsova观景台	Blkeorsova Viewpoint	1
+blkepernik	viewpoint	Blkepernik	Blkepernik观景台	Blkepernik Viewpoint	1
+blkepoianav	viewpoint	Blkepoianav	Blkepoianav观景台	Blkepoianav Viewpoint	1
+blker73	viewpoint	Blker73	Blker73观景台	Blker73 Viewpoint	1
+blkerovinari	viewpoint	Blkerovinari	Blkerovinari观景台	Blkerovinari Viewpoint	1
+blkeruse	viewpoint	Blkeruse	Blkeruse观景台	Blkeruse Viewpoint	1
+blkwbihac	viewpoint	Blkwbihac	Blkwbihac观景台	Blkwbihac Viewpoint	1
+blkwdubrovni	viewpoint	Blkwdubrovni	Blkwdubrovni观景台	Blkwdubrovni Viewpoint	1
+blkwdurdevic	viewpoint	Blkwdurdevic	Blkwdurdevic观景台	Blkwdurdevic Viewpoint	1
+blkwdurres	viewpoint	Blkwdurres	Blkwdurres观景台	Blkwdurres Viewpoint	1
+blkwfieroilf	viewpoint	Blkwfieroilf	Blkwfieroilf观景台	Blkwfieroilf Viewpoint	1
+blkwgostivar	viewpoint	Blkwgostivar	Blkwgostivar观景台	Blkwgostivar Viewpoint	1
+blkwkoper	viewpoint	Blkwkoper	Blkwkoper观景台	Blkwkoper Viewpoint	1
+blkwkovacica	viewpoint	Blkwkovacica	Blkwkovacica观景台	Blkwkovacica Viewpoint	1
+blkwljubljan	viewpoint	Blkwljubljan	Blkwljubljan观景台	Blkwljubljan Viewpoint	1
+blkwpristina	viewpoint	Blkwpristina	Blkwpristina观景台	Blkwpristina Viewpoint	1
+blkwprokuplj	viewpoint	Blkwprokuplj	Blkwprokuplj观景台	Blkwprokuplj Viewpoint	1
+blkwrijeka	viewpoint	Blkwrijeka	Blkwrijeka观景台	Blkwrijeka Viewpoint	1
+blkwsarajevo	viewpoint	Blkwsarajevo	Blkwsarajevo观景台	Blkwsarajevo Viewpoint	1
+blkwsplit	viewpoint	Blkwsplit	Blkwsplit观景台	Blkwsplit Viewpoint	1
+blkwtirana	viewpoint	Blkwtirana	Blkwtirana观景台	Blkwtirana Viewpoint	1
+blonduos	line	布伦迪欧斯	布伦迪欧斯公交场站	Blonduos Bus Terminal	0
+bodo	line	博德	博德公交场站	Bodo Bus Terminal	0
+bologna	line	博洛尼亚	博洛尼亚公交场站	Bologna Bus Terminal	0
+bonifacio	line	博尼法乔	博尼法乔公交场站	Bonifacio Bus Terminal	0
+bordeaux	line	波尔多	波尔多公交场站	Bordeaux Bus Terminal	0
+borgarnes	line	博尔加内斯	博尔加内斯公交场站	Borgarnes Bus Terminal	0
+borlange	line	博伦厄	博伦厄公交场站	Borlange Bus Terminal	0
+bourges	line	布尔日	布尔日公交场站	Bourges Bus Terminal	0
+brasov	line	布拉索夫	布拉索夫公交场站	Brasov Bus Terminal	0
+bratislava	line	布拉迪斯拉发	布拉迪斯拉发公交场站	Bratislava Bus Terminal	0
+bremen	line	不来梅	不来梅公交场站	Bremen Bus Terminal	0
+brest	line	布雷斯特	布雷斯特公交场站	Brest Bus Terminal	0
+brno	line	布尔诺	布尔诺公交场站	Brno Bus Terminal	0
+brussel	line	布鲁塞尔	布鲁塞尔公交场站	Brussel Bus Terminal	0
+bucuresti	line	布加勒斯特	布加勒斯特公交场站	Bucuresti Bus Terminal	0
+budapest	line	布达佩斯	布达佩斯公交场站	Budapest Bus Terminal	0
+burgas	line	布尔加斯	布尔加斯公交场站	Burgas Bus Terminal	0
+burgos	line	布尔戈斯	布尔戈斯公交场站	Burgos Bus Terminal	0
+bystrica	line	班斯卡-比斯特里察	班斯卡-比斯特里察公交场站	Bystrica Bus Terminal	0
+cagliari	line	卡利亚里	卡利亚里公交场站	Cagliari Bus Terminal	0
+calais	line	加来	加来公交场站	Calais Bus Terminal	0
+calarasi	line	克勒拉希	克勒拉希公交场站	Calarasi Bus Terminal	0
+calvi	line	卡尔维	卡尔维公交场站	Calvi Bus Terminal	0
+cambridge	line	剑桥	剑桥公交场站	Cambridge Bus Terminal	0
+cardiff	line	卡迪夫	卡迪夫公交场站	Cardiff Bus Terminal	0
+carlisle	line	卡莱尔	卡莱尔公交场站	Carlisle Bus Terminal	0
+cassino	line	卡西诺	卡西诺公交场站	Cassino Bus Terminal	0
+catania	line	卡塔尼亚	卡塔尼亚公交场站	Catania Bus Terminal	0
+catanzaro	line	卡坦扎罗	卡坦扎罗公交场站	Catanzaro Bus Terminal	0
+cernavoda	line	切尔纳沃德	切尔纳沃德公交场站	Cernavoda Bus Terminal	0
+chania	tourist	哈尼亚	哈尼亚景区	Chania Scenic Area	0
+chbernold	viewpoint	Chbernold	Chbernold观景台	Chbernold Viewpoint	1
+chfurka	viewpoint	Chfurka	Chfurka观景台	Chfurka Viewpoint	1
+chgeneve	viewpoint	Chgeneve	Chgeneve观景台	Chgeneve Viewpoint	1
+chios	line	希俄斯	希俄斯公交场站	Chios Bus Terminal	0
+chviamala	viewpoint	Chviamala	Chviamala观景台	Chviamala Viewpoint	1
+chzurichw	viewpoint	Chzurichw	Chzurichw观景台	Chzurichw Viewpoint	1
+ciudad_real	line	雷阿尔城	雷阿尔城公交场站	Ciudad Real Bus Terminal	0
+civaux	line	西沃	西沃公交场站	Civaux Bus Terminal	0
+clermont	line	克莱蒙费朗	克莱蒙费朗公交场站	Clermont Bus Terminal	0
+cluj_napoca	line	克卢日-纳波卡	克卢日-纳波卡公交场站	Cluj Napoca Bus Terminal	0
+coimbra	line	科英布拉	科英布拉公交场站	Coimbra Bus Terminal	0
+constanta	line	康斯坦察	康斯坦察公交场站	Constanta Bus Terminal	0
+cordoba	line	科尔多瓦	科尔多瓦公交场站	Cordoba Bus Terminal	0
+corticadas	line	科蒂卡达斯	科蒂卡达斯公交场站	Corticadas Bus Terminal	0
+craiova	line	克拉约瓦	克拉约瓦公交场站	Craiova Bus Terminal	0
+daugavpils	line	陶格夫匹尔斯	陶格夫匹尔斯公交场站	Daugavpils Bus Terminal	0
+deberlin	viewpoint	Deberlin	Deberlin观景台	Deberlin Viewpoint	1
+debrecen	line	德布勒森	德布勒森公交场站	Debrecen Bus Terminal	0
+dedresden	viewpoint	Dedresden	Dedresden观景台	Dedresden Viewpoint	1
+deduisburg	viewpoint	Deduisburg	Deduisburg观景台	Deduisburg Viewpoint	1
+deettal	viewpoint	Deettal	Deettal观景台	Deettal Viewpoint	1
+defrankfurt	viewpoint	Defrankfurt	Defrankfurt观景台	Defrankfurt Viewpoint	1
+dehannover	viewpoint	Dehannover	Dehannover观景台	Dehannover Viewpoint	1
+dekassel	viewpoint	Dekassel	Dekassel观景台	Dekassel Viewpoint	1
+denurnberg	viewpoint	Denurnberg	Denurnberg观景台	Denurnberg Viewpoint	1
+derostock	viewpoint	Derostock	Derostock观景台	Derostock Viewpoint	1
+destuttgart	viewpoint	Destuttgart	Destuttgart观景台	Destuttgart Viewpoint	1
+dijon	line	第戎	第戎公交场站	Dijon Bus Terminal	0
+dombas	line	东博斯	东博斯公交场站	Dombas Bus Terminal	0
+dortmund	line	多特蒙德	多特蒙德公交场站	Dortmund Bus Terminal	0
+dover	line	多佛尔	多佛尔公交场站	Dover Bus Terminal	0
+dresden	line	德累斯顿	德累斯顿公交场站	Dresden Bus Terminal	0
+duisburg	line	杜伊斯堡	杜伊斯堡公交场站	Duisburg Bus Terminal	0
+durres	line	都拉斯	都拉斯公交场站	Durres Bus Terminal	0
+dusseldorf	line	杜塞尔多夫	杜塞尔多夫公交场站	Dusseldorf Bus Terminal	0
+edinburgh	line	爱丁堡	爱丁堡公交场站	Edinburgh Bus Terminal	0
+edirne	line	埃迪尔内	埃迪尔内公交场站	Edirne Bus Terminal	0
+egilsstadir	line	埃伊尔斯塔济	埃伊尔斯塔济公交场站	Egilsstadir Bus Terminal	0
+eindhoven	tourist	埃因霍温	埃因霍温景区	Eindhoven Scenic Area	0
+el_ejido	tourist	埃尔埃希多	埃尔埃希多景区	El Ejido Scenic Area	0
+erfurt	line	埃尔福特	埃尔福特公交场站	Erfurt Bus Terminal	0
+esbjerg	line	埃斯比约	埃斯比约公交场站	Esbjerg Bus Terminal	0
+europoort	line	欧洲港	欧洲港公交场站	Europoort Bus Terminal	0
+evora	line	埃武拉	埃武拉公交场站	Evora Bus Terminal	0
+falun	line	法伦	法伦公交场站	Falun Bus Terminal	0
+faro	line	法鲁	法鲁公交场站	Faro Bus Terminal	0
+felixstowe	line	费利克斯托	费利克斯托公交场站	Felixstowe Bus Terminal	0
+fier	line	菲耶尔	菲耶尔公交场站	Fier Bus Terminal	0
+firenze	line	佛罗伦萨	佛罗伦萨公交场站	Firenze Bus Terminal	0
+frankfurt	line	法兰克福	法兰克福公交场站	Frankfurt Bus Terminal	0
+frbrest	viewpoint	Frbrest	Frbrest观景台	Frbrest Viewpoint	1
+frcivauxpp	viewpoint	Frcivauxpp	Frcivauxpp观景台	Frcivauxpp Viewpoint	1
+frederikshv	line	腓特烈港	腓特烈港公交场站	Frederikshv Bus Terminal	0
+frlacq	viewpoint	Frlacq	Frlacq观景台	Frlacq Viewpoint	1
+frmarseille	viewpoint	Frmarseille	Frmarseille观景台	Frmarseille Viewpoint	1
+frpeyrat	viewpoint	Frpeyrat	Frpeyrat观景台	Frpeyrat Viewpoint	1
+frrousse	viewpoint	Frrousse	Frrousse观景台	Frrousse Viewpoint	1
+frserre	viewpoint	Frserre	Frserre观景台	Frserre Viewpoint	1
+frusse	viewpoint	Frusse	Frusse观景台	Frusse Viewpoint	1
+galati	line	加拉茨	加拉茨公交场站	Galati Bus Terminal	0
+gavle	line	耶夫勒	耶夫勒公交场站	Gavle Bus Terminal	0
+gdansk	line	格但斯克	格但斯克公交场站	Gdansk Bus Terminal	0
+gdyne	line	格丁尼亚	格丁尼亚公交场站	Gdyne Bus Terminal	0
+gedser	line	盖瑟	盖瑟公交场站	Gedser Bus Terminal	0
+geneve	line	日内瓦	日内瓦公交场站	Geneve Bus Terminal	0
+genova	line	热那亚	热那亚公交场站	Genova Bus Terminal	0
+gijon	line	希洪	希洪公交场站	Gijon Bus Terminal	0
+giurgiu	line	久尔久	久尔久公交场站	Giurgiu Bus Terminal	0
+glasgow	line	格拉斯哥	格拉斯哥公交场站	Glasgow Bus Terminal	0
+golfech	line	戈尔费什	戈尔费什公交场站	Golfech Bus Terminal	0
+goteborg	line	哥德堡	哥德堡公交场站	Goteborg Bus Terminal	0
+granada	line	格拉纳达	格拉纳达公交场站	Granada Bus Terminal	0
+graz	line	格拉茨	格拉茨公交场站	Graz Bus Terminal	0
+grbeach	viewpoint	Grbeach	Grbeach观景台	Grbeach Viewpoint	1
+grcement	viewpoint	Grcement	Grcement观景台	Grcement Viewpoint	1
+grcorinth	viewpoint	Grcorinth	Grcorinth观景台	Grcorinth Viewpoint	1
+grhotel	viewpoint	Grhotel	Grhotel观景台	Grhotel Viewpoint	1
+grimsby	line	格里姆斯比	格里姆斯比公交场站	Grimsby Bus Terminal	0
+grkalabaka	viewpoint	Grkalabaka	Grkalabaka观景台	Grkalabaka Viewpoint	1
+grkavala	viewpoint	Grkavala	Grkavala观景台	Grkavala Viewpoint	1
+grlixouri	viewpoint	Grlixouri	Grlixouri观景台	Grlixouri Viewpoint	1
+grmonastery	viewpoint	Grmonastery	Grmonastery观景台	Grmonastery Viewpoint	1
+groningen	line	格罗宁根	格罗宁根公交场站	Groningen Bus Terminal	0
+grpiraeus	viewpoint	Grpiraeus	Grpiraeus观景台	Grpiraeus Viewpoint	1
+grpolyfytos	viewpoint	Grpolyfytos	Grpolyfytos观景台	Grpolyfytos Viewpoint	1
+grsouda	viewpoint	Grsouda	Grsouda观景台	Grsouda Viewpoint	1
+guarda	line	瓜尔达	瓜尔达公交场站	Guarda Bus Terminal	0
+hamar	line	哈马尔	哈马尔公交场站	Hamar Bus Terminal	0
+hamburg	line	汉堡	汉堡公交场站	Hamburg Bus Terminal	0
+hamzabeyli	line	哈姆扎贝利	哈姆扎贝利公交场站	Hamzabeyli Bus Terminal	0
+hannover	line	汉诺威	汉诺威公交场站	Hannover Bus Terminal	0
+haparanda	line	哈帕兰达	哈帕兰达公交场站	Haparanda Bus Terminal	0
+harwich	line	哈里奇	哈里奇公交场站	Harwich Bus Terminal	0
+helsingborg	line	赫尔辛堡	赫尔辛堡公交场站	Helsingborg Bus Terminal	0
+helsinki	line	赫尔辛基	赫尔辛基公交场站	Helsinki Bus Terminal	0
+heraklion	line	伊拉克利翁	伊拉克利翁公交场站	Heraklion Bus Terminal	0
+hirtshals	line	希茨海尔斯	希茨海尔斯公交场站	Hirtshals Bus Terminal	0
+hofn	line	赫本	赫本公交场站	Hofn Bus Terminal	0
+holmavik	line	霍尔马维克	霍尔马维克公交场站	Holmavik Bus Terminal	0
+honningsvag	line	霍宁斯沃格	霍宁斯沃格公交场站	Honningsvag Bus Terminal	0
+huelva	line	韦尔瓦	韦尔瓦公交场站	Huelva Bus Terminal	0
+hull	line	赫尔	赫尔公交场站	Hull Bus Terminal	0
+hunedoara	line	胡内多阿拉	胡内多阿拉公交场站	Hunedoara Bus Terminal	0
+husavik	line	胡萨维克	胡萨维克公交场站	Husavik Bus Terminal	0
+iasi	line	雅西	雅西公交场站	Iasi Bus Terminal	0
+ibeandasol	viewpoint	Ibeandasol	Ibeandasol观景台	Ibeandasol Viewpoint	1
+ibebarcelona	viewpoint	Ibebarcelona	Ibebarcelona观景台	Ibebarcelona Viewpoint	1
+ibeejido	viewpoint	Ibeejido	Ibeejido观景台	Ibeejido Viewpoint	1
+ibegemasolar	viewpoint	Ibegemasolar	Ibegemasolar观景台	Ibegemasolar Viewpoint	1
+ibeguadiana	viewpoint	Ibeguadiana	Ibeguadiana观景台	Ibeguadiana Viewpoint	1
+ibelisboa	viewpoint	Ibelisboa	Ibelisboa观景台	Ibelisboa Viewpoint	1
+ibeolhao	viewpoint	Ibeolhao	Ibeolhao观景台	Ibeolhao Viewpoint	1
+ibeporto	viewpoint	Ibeporto	Ibeporto观景台	Ibeporto Viewpoint	1
+ibepuertolla	viewpoint	Ibepuertolla	Ibepuertolla观景台	Ibepuertolla Viewpoint	1
+ibequarry	viewpoint	Ibequarry	Ibequarry观景台	Ibequarry Viewpoint	1
+ibereservoir	viewpoint	Ibereservoir	Ibereservoir观景台	Ibereservoir Viewpoint	1
+ibesantander	viewpoint	Ibesantander	Ibesantander观景台	Ibesantander Viewpoint	1
+ibesines	viewpoint	Ibesines	Ibesines观景台	Ibesines Viewpoint	1
+ibevalencia	viewpoint	Ibevalencia	Ibevalencia观景台	Ibevalencia Viewpoint	1
+ibezaragoza	viewpoint	Ibezaragoza	Ibezaragoza观景台	Ibezaragoza Viewpoint	1
+ijmuiden	line	艾默伊登	艾默伊登公交场站	Ijmuiden Bus Terminal	0
+innsbruck	line	因斯布鲁克	因斯布鲁克公交场站	Innsbruck Bus Terminal	0
+ioannina	line	约阿尼纳	约阿尼纳公交场站	Ioannina Bus Terminal	0
+isafjordur	line	伊萨菲厄泽	伊萨菲厄泽公交场站	Isafjordur Bus Terminal	0
+isbarthastra	viewpoint	Isbarthastra	Isbarthastra观景台	Isbarthastra Viewpoint	1
+iscanyon	viewpoint	Iscanyon	Iscanyon观景台	Iscanyon Viewpoint	1
+isgeyser	viewpoint	Isgeyser	Isgeyser观景台	Isgeyser Viewpoint	1
+isgothafoss	viewpoint	Isgothafoss	Isgothafoss观景台	Isgothafoss Viewpoint	1
+isgullfoss	viewpoint	Isgullfoss	Isgullfoss观景台	Isgullfoss Viewpoint	1
+isjoekul	viewpoint	Isjoekul	Isjoekul观景台	Isjoekul Viewpoint	1
+islagoon	viewpoint	Islagoon	Islagoon观景台	Islagoon Viewpoint	1
+ismetal	viewpoint	Ismetal	Ismetal观景台	Ismetal Viewpoint	1
+isselfoss	viewpoint	Isselfoss	Isselfoss观景台	Isselfoss Viewpoint	1
+isseljaland	viewpoint	Isseljaland	Isseljaland观景台	Isseljaland Viewpoint	1
+istanbul	line	伊斯坦布尔	伊斯坦布尔公交场站	Istanbul Bus Terminal	0
+isthingvelli	viewpoint	Isthingvelli	Isthingvelli观景台	Isthingvelli Viewpoint	1
+itbari	viewpoint	Itbari	Itbari观景台	Itbari Viewpoint	1
+itcarraraqr	viewpoint	Itcarraraqr	Itcarraraqr观景台	Itcarraraqr Viewpoint	1
+itetna	viewpoint	Itetna	Itetna观景台	Itetna Viewpoint	1
+itneapol	viewpoint	Itneapol	Itneapol观景台	Itneapol Viewpoint	1
+itsangiovann	viewpoint	Itsangiovann	Itsangiovann观景台	Itsangiovann Viewpoint	1
+itsassari	viewpoint	Itsassari	Itsassari观景台	Itsassari Viewpoint	1
+ittaranto	viewpoint	Ittaranto	Ittaranto观景台	Ittaranto Viewpoint	1
+ivalo	line	伊瓦洛	伊瓦洛公交场站	Ivalo Bus Terminal	0
+joensuu	line	约恩苏	约恩苏公交场站	Joensuu Bus Terminal	0
+jonkoping	line	延雪平	延雪平公交场站	Jonkoping Bus Terminal	0
+jyvaskyla	line	于韦斯屈莱	于韦斯屈莱公交场站	Jyvaskyla Bus Terminal	0
+kajaani	line	卡亚尼	卡亚尼公交场站	Kajaani Bus Terminal	0
+kalamata	line	卡拉马塔	卡拉马塔公交场站	Kalamata Bus Terminal	0
+kaliningrad	line	加里宁格勒	加里宁格勒公交场站	Kaliningrad Bus Terminal	0
+kalmar	tourist	卡尔马	卡尔马景区	Kalmar Scenic Area	0
+kapellskar	line	卡珀尔谢尔	卡珀尔谢尔公交场站	Kapellskar Bus Terminal	0
+kapikule	line	卡皮库勒	卡皮库勒公交场站	Kapikule Bus Terminal	0
+karakaj	line	卡拉凯	卡拉凯公交场站	Karakaj Bus Terminal	0
+karesuando	line	卡雷苏安多	卡雷苏安多公交场站	Karesuando Bus Terminal	0
+karlovo	line	卡尔洛沃	卡尔洛沃公交场站	Karlovo Bus Terminal	0
+karlskrona	line	卡尔斯克鲁纳	卡尔斯克鲁纳公交场站	Karlskrona Bus Terminal	0
+karlstad	line	卡尔斯塔德	卡尔斯塔德公交场站	Karlstad Bus Terminal	0
+kassel	line	卡塞尔	卡塞尔公交场站	Kassel Bus Terminal	0
+katowice	line	卡托维兹	卡托维兹公交场站	Katowice Bus Terminal	0
+kaunas	line	考纳斯	考纳斯公交场站	Kaunas Bus Terminal	0
+kavala	tourist	卡瓦拉	卡瓦拉景区	Kavala Scenic Area	0
+keflavik	line	凯夫拉维克	凯夫拉维克公交场站	Keflavik Bus Terminal	0
+kiel	line	基尔	基尔公交场站	Kiel Bus Terminal	0
+kiruna	line	基律纳	基律纳公交场站	Kiruna Bus Terminal	0
+klagenfurt	line	克拉根福	克拉根福公交场站	Klagenfurt Bus Terminal	0
+klaipeda	line	克莱佩达	克莱佩达公交场站	Klaipeda Bus Terminal	0
+kobenhavn	line	哥本哈根	哥本哈根公交场站	Kobenhavn Bus Terminal	0
+kokkola	line	科科拉	科科拉公交场站	Kokkola Bus Terminal	0
+koln	line	科隆	科隆公交场站	Koln Bus Terminal	0
+koper	line	科佩尔	科佩尔公交场站	Koper Bus Terminal	0
+kosice	line	科希策	科希策公交场站	Kosice Bus Terminal	0
+kotka	line	科特卡	科特卡公交场站	Kotka Bus Terminal	0
+kouvola	line	科沃拉	科沃拉公交场站	Kouvola Bus Terminal	0
+kozloduy	line	科兹洛杜伊	科兹洛杜伊公交场站	Kozloduy Bus Terminal	0
+kragujevac	line	克拉古耶瓦茨	克拉古耶瓦茨公交场站	Kragujevac Bus Terminal	0
+krakow	line	克拉科夫	克拉科夫公交场站	Krakow Bus Terminal	0
+kristiansand	line	克里斯蒂安桑	克里斯蒂安桑公交场站	Kristiansand Bus Terminal	0
+kristiansund	line	克里斯蒂安松	克里斯蒂安松公交场站	Kristiansund Bus Terminal	0
+kunda	line	昆达	昆达公交场站	Kunda Bus Terminal	0
+kuopio	line	库奥皮奥	库奥皮奥公交场站	Kuopio Bus Terminal	0
+kuusamo	line	库萨莫	库萨莫公交场站	Kuusamo Bus Terminal	0
+lacq	line	拉克	拉克公交场站	Lacq Bus Terminal	0
+lahti	line	拉赫蒂	拉赫蒂公交场站	Lahti Bus Terminal	0
+lamia	line	拉米亚	拉米亚公交场站	Lamia Bus Terminal	0
+lappeenranta	line	拉彭兰塔	拉彭兰塔公交场站	Lappeenranta Bus Terminal	0
+larissa	line	拉里萨	拉里萨公交场站	Larissa Bus Terminal	0
+larochelle	line	拉罗谢尔	拉罗谢尔公交场站	Larochelle Bus Terminal	0
+laurent	line	圣洛朗	圣洛朗公交场站	Laurent Bus Terminal	0
+lehavre	line	勒阿弗尔	勒阿弗尔公交场站	Lehavre Bus Terminal	0
+leipzig	line	莱比锡	莱比锡公交场站	Leipzig Bus Terminal	0
+lemans	line	勒芒	勒芒公交场站	Lemans Bus Terminal	0
+leon	line	莱昂	莱昂公交场站	Leon Bus Terminal	0
+liege	line	列日	列日公交场站	Liege Bus Terminal	0
+liepaja	line	利耶帕亚	利耶帕亚公交场站	Liepaja Bus Terminal	0
+lile_rousse	tourist	利勒鲁斯	利勒鲁斯景区	Lile Rousse Scenic Area	0
+lille	line	里尔	里尔公交场站	Lille Bus Terminal	0
+lillehammer	line	利勒哈默尔	利勒哈默尔公交场站	Lillehammer Bus Terminal	0
+limoges	line	利摩日	利摩日公交场站	Limoges Bus Terminal	0
+linkoping	line	林雪平	林雪平公交场站	Linkoping Bus Terminal	0
+linz	line	林茨	林茨公交场站	Linz Bus Terminal	0
+lisboa	line	里斯本	里斯本公交场站	Lisboa Bus Terminal	0
+liverpool	line	利物浦	利物浦公交场站	Liverpool Bus Terminal	0
+livorno	line	利沃诺	利沃诺公交场站	Livorno Bus Terminal	0
+ljubljana	line	卢布尔雅那	卢布尔雅那公交场站	Ljubljana Bus Terminal	0
+lleida	line	莱里达	莱里达公交场站	Lleida Bus Terminal	0
+lodz	line	罗兹	罗兹公交场站	Lodz Bus Terminal	0
+london	line	伦敦	伦敦公交场站	London Bus Terminal	0
+loviisa	line	洛维萨	洛维萨公交场站	Loviisa Bus Terminal	0
+lublin	line	卢布林	卢布林公交场站	Lublin Bus Terminal	0
+luga	line	卢加	卢加公交场站	Luga Bus Terminal	0
+lulea	tourist	吕勒奥	吕勒奥景区	Lulea Scenic Area	0
+luluxembourg	viewpoint	Luluxembourg	Luluxembourg观景台	Luluxembourg Viewpoint	1
+luxembourg	line	卢森堡	卢森堡公交场站	Luxembourg Bus Terminal	0
+lyon	line	里昂	里昂公交场站	Lyon Bus Terminal	0
+madrid	line	马德里	马德里公交场站	Madrid Bus Terminal	0
+magdeburg	line	马格德堡	马格德堡公交场站	Magdeburg Bus Terminal	0
+malaga	line	马拉加	马拉加公交场站	Malaga Bus Terminal	0
+malmo	line	马尔默	马尔默公交场站	Malmo Bus Terminal	0
+manchester	line	曼彻斯特	曼彻斯特公交场站	Manchester Bus Terminal	0
+mangalia	line	曼加利亚	曼加利亚公交场站	Mangalia Bus Terminal	0
+mannheim	line	曼海姆	曼海姆公交场站	Mannheim Bus Terminal	0
+maribor	line	马里博尔	马里博尔公交场站	Maribor Bus Terminal	0
+marseille	line	马赛	马赛公交场站	Marseille Bus Terminal	0
+mazeikiai	line	马热伊基艾	马热伊基艾公交场站	Mazeikiai Bus Terminal	0
+mengibar	line	门吉巴尔	门吉巴尔公交场站	Mengibar Bus Terminal	0
+messina	line	墨西拿	墨西拿公交场站	Messina Bus Terminal	0
+metz	line	梅斯	梅斯公交场站	Metz Bus Terminal	0
+mikkeli	line	米凯利	米凯利公交场站	Mikkeli Bus Terminal	0
+milano	line	米兰	米兰公交场站	Milano Bus Terminal	0
+mitilini	line	米蒂利尼	米蒂利尼公交场站	Mitilini Bus Terminal	0
+mo_i_rana	line	摩城	摩城公交场站	Mo I Rana Bus Terminal	0
+montpellier	line	蒙彼利埃	蒙彼利埃公交场站	Montpellier Bus Terminal	0
+mostar	line	莫斯塔尔	莫斯塔尔公交场站	Mostar Bus Terminal	0
+munchen	line	慕尼黑	慕尼黑公交场站	Munchen Bus Terminal	0
+murcia	line	穆尔西亚	穆尔西亚公交场站	Murcia Bus Terminal	0
+naantali	line	楠塔利	楠塔利公交场站	Naantali Bus Terminal	0
+nadlac	line	讷德拉克	讷德拉克公交场站	Nadlac Bus Terminal	0
+nantes	line	南特	南特公交场站	Nantes Bus Terminal	0
+napoli	line	那不勒斯	那不勒斯公交场站	Napoli Bus Terminal	0
+narva	tourist	纳尔瓦	纳尔瓦景区	Narva Scenic Area	0
+narvik	line	纳尔维克	纳尔维克公交场站	Narvik Bus Terminal	0
+navia	line	纳维亚	纳维亚公交场站	Navia Bus Terminal	0
+newcastle	line	纽卡斯尔	纽卡斯尔公交场站	Newcastle Bus Terminal	0
+nice	line	尼斯	尼斯公交场站	Nice Bus Terminal	0
+niksic	line	尼克希奇	尼克希奇公交场站	Niksic Bus Terminal	0
+nis	line	尼什	尼什公交场站	Nis Bus Terminal	0
+nlbrouwersda	viewpoint	Nlbrouwersda	Nlbrouwersda观景台	Nlbrouwersda Viewpoint	1
+nldevlieter	viewpoint	Nldevlieter	Nldevlieter观景台	Nldevlieter Viewpoint	1
+nleindhoven	viewpoint	Nleindhoven	Nleindhoven观景台	Nleindhoven Viewpoint	1
+nlgroningen	viewpoint	Nlgroningen	Nlgroningen观景台	Nlgroningen Viewpoint	1
+novi_sad	line	诺维萨德	诺维萨德公交场站	Novi Sad Bus Terminal	0
+novo_mesto	line	新梅斯托	新梅斯托公交场站	Novo Mesto Bus Terminal	0
+nurnberg	line	纽伦堡	纽伦堡公交场站	Nurnberg Bus Terminal	0
+nynashamn	line	尼奈斯港	尼奈斯港公交场站	Nynashamn Bus Terminal	0
+o_barco	line	奥巴尔科	奥巴尔科公交场站	O Barco Bus Terminal	0
+odense	line	欧登塞	欧登塞公交场站	Odense Bus Terminal	0
+olafsvik	line	奥拉夫斯维克	奥拉夫斯维克公交场站	Olafsvik Bus Terminal	0
+olbia	line	奥尔比亚	奥尔比亚公交场站	Olbia Bus Terminal	0
+olhao	line	奥良	奥良公交场站	Olhao Bus Terminal	0
+olkiluoto	line	奥尔基洛托	奥尔基洛托公交场站	Olkiluoto Bus Terminal	0
+olsztyn	line	奥尔什丁	奥尔什丁公交场站	Olsztyn Bus Terminal	0
+orebro	line	厄勒布鲁	厄勒布鲁公交场站	Orebro Bus Terminal	0
+ornskoldsvik	line	恩舍尔兹维克	恩舍尔兹维克公交场站	Ornskoldsvik Bus Terminal	0
+osijek	line	奥西耶克	奥西耶克公交场站	Osijek Bus Terminal	0
+oslo	line	奥斯陆	奥斯陆公交场站	Oslo Bus Terminal	0
+osnabruck	line	奥斯纳布吕克	奥斯纳布吕克公交场站	Osnabruck Bus Terminal	0
+ostersund	line	厄斯特松德	厄斯特松德公交场站	Ostersund Bus Terminal	0
+ostrava	line	俄斯特拉发	俄斯特拉发公交场站	Ostrava Bus Terminal	0
+oulu	line	奥卢	奥卢公交场站	Oulu Bus Terminal	0
+paldiski	line	帕尔迪斯基	帕尔迪斯基公交场站	Paldiski Bus Terminal	0
+palermo	line	巴勒莫	巴勒莫公交场站	Palermo Bus Terminal	0
+paluel	line	帕吕埃勒	帕吕埃勒公交场站	Paluel Bus Terminal	0
+pamplona	line	潘普洛纳	潘普洛纳公交场站	Pamplona Bus Terminal	0
+panevezys	line	帕内韦日斯	帕内韦日斯公交场站	Panevezys Bus Terminal	0
+paris	line	巴黎	巴黎公交场站	Paris Bus Terminal	0
+parma	line	帕尔马	帕尔马公交场站	Parma Bus Terminal	0
+parnu	line	派尔努	派尔努公交场站	Parnu Bus Terminal	0
+patras	line	帕特雷	帕特雷公交场站	Patras Bus Terminal	0
+patreksfjord	line	帕特雷克斯菲厄泽	帕特雷克斯菲厄泽公交场站	Patreksfjord Bus Terminal	0
+pecs	line	佩奇	佩奇公交场站	Pecs Bus Terminal	0
+pernik	tourist	佩尔尼克	佩尔尼克景区	Pernik Scenic Area	0
+pescara	line	佩斯卡拉	佩斯卡拉公交场站	Pescara Bus Terminal	0
+petersburg	line	圣彼得堡	圣彼得堡公交场站	Petersburg Bus Terminal	0
+pirdop	line	皮尔多普	皮尔多普公交场站	Pirdop Bus Terminal	0
+pitesti	line	皮特什蒂	皮特什蒂公交场站	Pitesti Bus Terminal	0
+pleven	line	普列文	普列文公交场站	Pleven Bus Terminal	0
+plovdiv	line	普罗夫迪夫	普罗夫迪夫公交场站	Plovdiv Bus Terminal	0
+plymouth	line	普利茅斯	普利茅斯公交场站	Plymouth Bus Terminal	0
+pocalesund	viewpoint	Pocalesund	Pocalesund观景台	Pocalesund Viewpoint	1
+pocbjornfjel	viewpoint	Pocbjornfjel	Pocbjornfjel观景台	Pocbjornfjel Viewpoint	1
+pocbodo	viewpoint	Pocbodo	Pocbodo观景台	Pocbodo Viewpoint	1
+pocfarm	viewpoint	Pocfarm	Pocfarm观景台	Pocfarm Viewpoint	1
+pocgavle	viewpoint	Pocgavle	Pocgavle观景台	Pocgavle Viewpoint	1
+pocheia	viewpoint	Pocheia	Pocheia观景台	Pocheia Viewpoint	1
+pockiruna	viewpoint	Pockiruna	Pockiruna观景台	Pockiruna Viewpoint	1
+poclalby	viewpoint	Poclalby	Poclalby观景台	Poclalby Viewpoint	1
+poclulea	viewpoint	Poclulea	Poclulea观景台	Poclulea Viewpoint	1
+pocmuotkatak	viewpoint	Pocmuotkatak	Pocmuotkatak观景台	Pocmuotkatak Viewpoint	1
+pocnordkapp	viewpoint	Pocnordkapp	Pocnordkapp观景台	Pocnordkapp Viewpoint	1
+pocporsanger	viewpoint	Pocporsanger	Pocporsanger观景台	Pocporsanger Viewpoint	1
+pocsanta	viewpoint	Pocsanta	Pocsanta观景台	Pocsanta Viewpoint	1
+pocsvolvaer	viewpoint	Pocsvolvaer	Pocsvolvaer观景台	Pocsvolvaer Viewpoint	1
+poctrondheim	viewpoint	Poctrondheim	Poctrondheim观景台	Poctrondheim Viewpoint	1
+pocumea	viewpoint	Pocumea	Pocumea观景台	Pocumea Viewpoint	1
+pocviitasaar	viewpoint	Pocviitasaar	Pocviitasaar观景台	Pocviitasaar Viewpoint	1
+podgorica	line	波德戈里察	波德戈里察公交场站	Podgorica Bus Terminal	0
+ponte_de_sor	line	蓬蒂迪索尔	蓬蒂迪索尔公交场站	Ponte De Sor Bus Terminal	0
+pori	line	波里	波里公交场站	Pori Bus Terminal	0
+port_sagunt	line	萨贡托港	萨贡托港公交场站	Port Sagunt Bus Terminal	0
+porto	line	波尔图	波尔图公交场站	Porto Bus Terminal	0
+porto_vecchi	line	波尔图	波尔图公交场站	Porto Vecchi Bus Terminal	0
+poznan	line	波兹南	波兹南公交场站	Poznan Bus Terminal	0
+prague	line	布拉格	布拉格公交场站	Prague Bus Terminal	0
+pristina	line	普里什蒂纳	普里什蒂纳公交场站	Pristina Bus Terminal	0
+pskov	line	普斯科夫	普斯科夫公交场站	Pskov Bus Terminal	0
+puertollano	line	普埃托利亚诺	普埃托利亚诺公交场站	Puertollano Bus Terminal	0
+reims	line	兰斯	兰斯公交场站	Reims Bus Terminal	0
+rennes	line	雷恩	雷恩公交场站	Rennes Bus Terminal	0
+resita	line	雷希察	雷希察公交场站	Resita Bus Terminal	0
+reykjavik	line	雷克雅未克	雷克雅未克公交场站	Reykjavik Bus Terminal	0
+rezekne	line	雷泽克内	雷泽克内公交场站	Rezekne Bus Terminal	0
+rhodes	line	罗得岛	罗得岛公交场站	Rhodes Bus Terminal	0
+riga	line	里加	里加公交场站	Riga Bus Terminal	0
+rijeka	line	里耶卡	里耶卡公交场站	Rijeka Bus Terminal	0
+roma	line	罗马	罗马公交场站	Roma Bus Terminal	0
+roscoff	line	罗斯科夫	罗斯科夫公交场站	Roscoff Bus Terminal	0
+rostock	line	罗斯托克	罗斯托克公交场站	Rostock Bus Terminal	0
+rotterdam	line	鹿特丹	鹿特丹公交场站	Rotterdam Bus Terminal	0
+rovaniemi	line	罗瓦涅米	罗瓦涅米公交场站	Rovaniemi Bus Terminal	0
+ruse	line	鲁塞	鲁塞公交场站	Ruse Bus Terminal	0
+salamanca	line	萨拉曼卡	萨拉曼卡公交场站	Salamanca Bus Terminal	0
+salzburg	line	萨尔茨堡	萨尔茨堡公交场站	Salzburg Bus Terminal	0
+sangiovanni	line	圣乔瓦尼镇	圣乔瓦尼镇公交场站	Sangiovanni Bus Terminal	0
+santander	tourist	桑坦德	桑坦德景区	Santander Scenic Area	0
+sarajevo	line	萨拉热窝	萨拉热窝公交场站	Sarajevo Bus Terminal	0
+sassari	tourist	萨萨里	萨萨里景区	Sassari Scenic Area	0
+scaarhus	viewpoint	Scaarhus	Scaarhus观景台	Scaarhus Viewpoint	1
+sccopenhagen	viewpoint	Sccopenhagen	Sccopenhagen观景台	Sccopenhagen Viewpoint	1
+sckalmar	viewpoint	Sckalmar	Sckalmar观景台	Sckalmar Viewpoint	1
+scmabodalen	viewpoint	Scmabodalen	Scmabodalen观景台	Scmabodalen Viewpoint	1
+scoddesund	viewpoint	Scoddesund	Scoddesund观景台	Scoddesund Viewpoint	1
+scstockholm	viewpoint	Scstockholm	Scstockholm观景台	Scstockholm Viewpoint	1
+selfoss	tourist	塞尔福斯	塞尔福斯景区	Selfoss Scenic Area	0
+setubal	line	塞图巴尔	塞图巴尔公交场站	Setubal Bus Terminal	0
+sevilla	line	塞维利亚	塞维利亚公交场站	Sevilla Bus Terminal	0
+sheffield	line	谢菲尔德	谢菲尔德公交场站	Sheffield Bus Terminal	0
+siauliai	line	希奥利艾	希奥利艾公交场站	Siauliai Bus Terminal	0
+sines	line	锡尼什	锡尼什公交场站	Sines Bus Terminal	0
+skelleftea	line	谢莱夫特奥	谢莱夫特奥公交场站	Skelleftea Bus Terminal	0
+skopje	line	斯科普里	斯科普里公交场站	Skopje Bus Terminal	0
+sodertalje	line	南泰利耶	南泰利耶公交场站	Sodertalje Bus Terminal	0
+sofia	line	索非亚	索非亚公交场站	Sofia Bus Terminal	0
+soria	line	索里亚	索里亚公交场站	Soria Bus Terminal	0
+sosnovy_bor	line	索斯诺维博尔	索斯诺维博尔公交场站	Sosnovy Bor Bus Terminal	0
+southampton	line	南安普顿	南安普顿公交场站	Southampton Bus Terminal	0
+split	line	斯普利特	斯普利特公交场站	Split Bus Terminal	0
+stavanger	line	斯塔万格	斯塔万格公交场站	Stavanger Bus Terminal	0
+steinkjer	line	斯泰恩谢尔	斯泰恩谢尔公交场站	Steinkjer Bus Terminal	0
+stockholm	line	斯德哥尔摩	斯德哥尔摩公交场站	Stockholm Bus Terminal	0
+strasbourg	line	斯特拉斯堡	斯特拉斯堡公交场站	Strasbourg Bus Terminal	0
+stuttgart	line	斯图加特	斯图加特公交场站	Stuttgart Bus Terminal	0
+sundsvall	line	松兹瓦尔	松兹瓦尔公交场站	Sundsvall Bus Terminal	0
+suzzara	line	苏扎拉	苏扎拉公交场站	Suzzara Bus Terminal	0
+svolvaer	tourist	斯沃尔韦尔	斯沃尔韦尔景区	Svolvaer Scenic Area	0
+swansea	line	斯旺西	斯旺西公交场站	Swansea Bus Terminal	0
+szczecin	line	什切青	什切青公交场站	Szczecin Bus Terminal	0
+szeged	line	塞格德	塞格德公交场站	Szeged Bus Terminal	0
+tallinn	line	塔林	塔林公交场站	Tallinn Bus Terminal	0
+tampere	line	坦佩雷	坦佩雷公交场站	Tampere Bus Terminal	0
+taranto	tourist	塔兰托	塔兰托景区	Taranto Scenic Area	0
+targu_mures	line	特尔古穆列什	特尔古穆列什公交场站	Targu Mures Bus Terminal	0
+tarragona	line	塔拉戈纳	塔拉戈纳公交场站	Tarragona Bus Terminal	0
+tartu	line	塔尔图	塔尔图公交场站	Tartu Bus Terminal	0
+tekirdag	line	泰基尔达	泰基尔达公交场站	Tekirdag Bus Terminal	0
+terni	line	特尔尼	特尔尼公交场站	Terni Bus Terminal	0
+teruel	line	特鲁埃尔	特鲁埃尔公交场站	Teruel Bus Terminal	0
+thessaloniki	line	塞萨洛尼基	塞萨洛尼基公交场站	Thessaloniki Bus Terminal	0
+thorshofn	line	托尔斯港	托尔斯港公交场站	Thorshofn Bus Terminal	0
+timisoara	line	蒂米什瓦拉	蒂米什瓦拉公交场站	Timisoara Bus Terminal	0
+tirana	line	地拉那	地拉那公交场站	Tirana Bus Terminal	0
+torino	line	都灵	都灵公交场站	Torino Bus Terminal	0
+tornio	line	托尔尼奥	托尔尼奥公交场站	Tornio Bus Terminal	0
+toulouse	line	图卢兹	图卢兹公交场站	Toulouse Bus Terminal	0
+travemunde	line	特拉弗明德	特拉弗明德公交场站	Travemunde Bus Terminal	0
+trelleborg	line	特雷勒堡	特雷勒堡公交场站	Trelleborg Bus Terminal	0
+trieste	line	的里雅斯特	的里雅斯特公交场站	Trieste Bus Terminal	0
+trikala	line	特里卡拉	特里卡拉公交场站	Trikala Bus Terminal	0
+tromso	line	特罗姆瑟	特罗姆瑟公交场站	Tromso Bus Terminal	0
+trondheim	line	特隆赫姆	特隆赫姆公交场站	Trondheim Bus Terminal	0
+turku	line	图尔库	图尔库公交场站	Turku Bus Terminal	0
+tuzla	line	图兹拉	图兹拉公交场站	Tuzla Bus Terminal	0
+umea	line	于默奥	于默奥公交场站	Umea Bus Terminal	0
+uppsala	line	乌普萨拉	乌普萨拉公交场站	Uppsala Bus Terminal	0
+utena	line	乌田纳	乌田纳公交场站	Utena Bus Terminal	0
+vaasa	line	瓦萨	瓦萨公交场站	Vaasa Bus Terminal	0
+valencia	line	瓦伦西亚	瓦伦西亚公交场站	Valencia Bus Terminal	0
+valladolid	line	巴利亚多利德	巴利亚多利德公交场站	Valladolid Bus Terminal	0
+valmiera	line	瓦尔米耶拉	瓦尔米耶拉公交场站	Valmiera Bus Terminal	0
+vandellos	line	万德略斯	万德略斯公交场站	Vandellos Bus Terminal	0
+varna	line	瓦尔纳	瓦尔纳公交场站	Varna Bus Terminal	0
+vasteraas	line	韦斯特罗斯	韦斯特罗斯公交场站	Vasteraas Bus Terminal	0
+vaxjo	line	韦克舍	韦克舍公交场站	Vaxjo Bus Terminal	0
+veli_tarnovo	line	大特尔诺沃	大特尔诺沃公交场站	Veli Tarnovo Bus Terminal	0
+venezia	line	威尼斯	威尼斯公交场站	Venezia Bus Terminal	0
+ventspils	line	文茨皮尔斯	文茨皮尔斯公交场站	Ventspils Bus Terminal	0
+verona	line	维罗纳	维罗纳公交场站	Verona Bus Terminal	0
+vigo	line	维戈	维戈公交场站	Vigo Bus Terminal	0
+villarreal	line	比利亚雷亚尔	比利亚雷亚尔公交场站	Villarreal Bus Terminal	0
+vilnius	line	维尔纽斯	维尔纽斯公交场站	Vilnius Bus Terminal	0
+vlore	line	发罗拉	发罗拉公交场站	Vlore Bus Terminal	0
+vyborg	line	维堡	维堡公交场站	Vyborg Bus Terminal	0
+warszawa	line	华沙	华沙公交场站	Warszawa Bus Terminal	0
+werlte	line	韦尔特	韦尔特公交场站	Werlte Bus Terminal	0
+wien	line	维也纳	维也纳公交场站	Wien Bus Terminal	0
+winsen	line	温森	温森公交场站	Winsen Bus Terminal	0
+wroclaw	line	弗罗茨瓦夫	弗罗茨瓦夫公交场站	Wroclaw Bus Terminal	0
+zadar	line	扎达尔	扎达尔公交场站	Zadar Bus Terminal	0
+zagreb	line	萨格勒布	萨格勒布公交场站	Zagreb Bus Terminal	0
+zaragoza	line	萨拉戈萨	萨拉戈萨公交场站	Zaragoza Bus Terminal	0
+zenica	line	泽尼察	泽尼察公交场站	Zenica Bus Terminal	0
+zurich	line	苏黎世	苏黎世公交场站	Zurich Bus Terminal	0

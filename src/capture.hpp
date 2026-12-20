@@ -29,7 +29,7 @@ struct Attribute {
     scs_value_t value;
 };
 
-enum class Kind { configuration, gameplay, paused, started, timer_restart, navigation };
+enum class Kind { configuration, gameplay, paused, started, timer_restart, navigation, vehicle };
 
 struct Frame {
     std::uint64_t number{};

@@ -171,6 +171,7 @@ SPF_UI_API mock_ui() {
         return true;
     };
     ui.UI_SliderInt = [](const char*, int*, int, int, const char*, SPF_SliderFlags) { return false; };
+    ui.UI_InputTextWithHint = [](const char*, const char*, char*, size_t, SPF_InputTextFlags) { return false; };
     ui.UI_IsItemActive = [] { return false; };
     ui.UI_IsItemDeactivatedAfterEdit = [] { return false; };
     return ui;
@@ -256,6 +257,17 @@ int main(int argc, char** argv) {
             check(init(SCS_TELEMETRY_VERSION_1_01, &params) == SCS_RESULT_ok, "SCS init failed");
 
             set_stop(0);
+            {
+                const scs_named_value_t truck[]{
+                    str("brand_id", "mercedes"),
+                    str("brand", "Mercedes-Benz"),
+                    str("id", "citaro_g"),
+                    str("name", "Citaro G"),
+                    {}
+                };
+                const scs_telemetry_configuration_t cfg{"truck", truck};
+                sdk.events[SCS_TELEMETRY_EVENT_configuration](SCS_TELEMETRY_EVENT_configuration, &cfg, sdk.context);
+            }
             rendered(ui, "Next stop\n塔林");
             check(spf.rendered.find("Terminal\n派尔努") != std::string::npos
                && spf.rendered.find("赫尔辛基") != std::string::npos
@@ -271,10 +283,42 @@ int main(int argc, char** argv) {
                 std::this_thread::sleep_for(20ms);
             } while (std::chrono::steady_clock::now() < deadline);
             check(!snapshot.audio.auto_next, "checkbox did not update worker settings");
+            check(std::strcmp(snapshot.audio.vehicle_name, "Mercedes-Benz Citaro G") == 0,
+                  "truck configuration did not update vehicle snapshot");
+            const auto send_sync = [&](Operation op, unsigned val, const char* txt = "") {
+                Command cmd{snapshot.session, ++snapshot.ticket + 100, snapshot.route_revision, op, val, {}};
+                if (txt && *txt) std::snprintf(cmd.text, sizeof(cmd.text), "%s", txt);
+                auto st = send(&cmd, sizeof(cmd));
+                for (unsigned i = 0; st == Result::busy && i < 25; ++i) {
+                    std::this_thread::sleep_for(20ms);
+                    st = send(&cmd, sizeof(cmd));
+                }
+                check(st == Result::accepted, "command submit failed");
+                const auto wait_end = std::chrono::steady_clock::now() + 2s;
+                while (std::chrono::steady_clock::now() < wait_end) {
+                    if (read(&snapshot, sizeof(snapshot)) == Read::ready && snapshot.ticket == cmd.ticket) {
+                        check(snapshot.command_result == Result::applied, "command was not applied");
+                        return;
+                    }
+                    std::this_thread::sleep_for(20ms);
+                }
+                throw std::runtime_error("command ack timed out");
+            };
+            send_sync(Operation::voice_pack, 1);
+            send_sync(Operation::route_number, 0, "专73路");
+            send_sync(Operation::door_mode, 3);
+            send_sync(Operation::slogan_mode, 2);
+            check(snapshot.audio.effective_doors == 4, "manual 4-door mode did not apply");
+            rendered(ui, "4 doors active");
             const auto directory = std::filesystem::path(std::getenv("COACH_PROBE_TEST_DIR")).parent_path();
             std::ifstream saved(directory / "settings.ini");
             std::string ini((std::istreambuf_iterator<char>(saved)), {});
-            check(ini.find("auto_next=off") != std::string::npos, "checkbox settings were not persisted");
+            check(ini.find("auto_next=off") != std::string::npos
+                  && ini.find("voice_pack=xiaolijun") != std::string::npos
+                  && ini.find("route_number=专73路") != std::string::npos
+                  && ini.find("door_mode=4") != std::string::npos
+                  && ini.find("slogan_mode=every_stop") != std::string::npos,
+                  "new settings were not persisted");
             const auto route_revision = snapshot.route_revision;
             rendered(ui, "Audio engine unavailable");
             set_stop(1);
