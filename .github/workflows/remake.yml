@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: cmake -S remake -B remake/out -A x64
+      - run: cmake -S remake -B remake/out -A x64 --fresh
       - run: cmake --build remake/out --config Release --parallel 4
       - run: ctest --test-dir remake/out -C Release --output-on-failure
       - run: python remake/package.py
