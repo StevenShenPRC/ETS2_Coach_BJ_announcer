@@ -1,0 +1,89 @@
+# ==============================================================================
+# CoachAnnouncer 车型与车门数量映射清单 (vehicle-doors.tsv)
+# ==============================================================================
+# 格式：<匹配模式>\t<门数>
+#   - 匹配模式不区分大小写，支持通配符 '*'；按从上到下顺序匹配，命中第一条即生效。
+#   - 门数仅支持 2、3、4：
+#       2门车：前门上车，后门下车
+#       3门车：中门上车，前后门下车
+#       4门车：二三门上车，一四门下车
+#   - 未匹配到任何规则时，默认按 2 门车处理。
+#   - 游戏中若安装了第三方客车 Mod，可在面板「设置」页或日志中的 kind="vehicle"
+#     查看实际上报的 brand_id / id / name，并按规则格式追加到本文件顶部或对应分类。
+# ==============================================================================
+
+# --- 4 门车（铰接城市客车 / 双铰接 / 18m+ 城郊 BRT / 4门地铁接驳车）---
+*capacity*	4
+*articulated*	4
+*bendy*	4
+*18m*	4
+*21m*	4
+*25m*	4
+*citaro_g*	4
+*citaro*g*	4
+*lion*city*g*	4
+*urbino*18*	4
+*7900a*	4
+*9900*4d*	4
+*4door*	4
+*4_door*	4
+*4doors*	4
+
+# --- 3 门车（标准城市公交 / 12m 低地板城市客车 / 3门款）---
+*citaro*	3
+*conect*	3
+*lion*city*	3
+*urbino*	3
+*crossway*le*	3
+*urbanway*	3
+*citywide*	3
+*7900*	3
+*8900*	3
+*s415le*	3
+*s418le*	3
+*byd*k9*	3
+*byd*b10*	3
+*byd*b12*	3
+*yutong*e10*	3
+*yutong*e12*	3
+*yutong*zk612*	3
+*kinglong*city*	3
+*foton*bj612*	3
+*higer*city*	3
+*3door*	3
+*3_door*	3
+*3doors*	3
+
+# --- 2 门车（常见长途公路客车 / 旅游大巴，ETS2 Coaches DLC 及主流 Mod 默认）---
+*touring*	2
+*tourismo*	2
+*travego*	2
+*intouro*	2
+*s415hd*	2
+*s515*	2
+*s516*	2
+*s517*	2
+*s531*	2
+*topclass*	2
+*comfortclass*	2
+*lion*coach*	2
+*9700*	2
+*9900*	2
+*tourliner*	2
+*skyliner*	2
+*starliner*	2
+*cityliner*	2
+*crossway*	2
+*evadys*	2
+*magelys*	2
+*i6*	2
+*i8*	2
+*pb*	2
+*century*	2
+*zk6122*	2
+*zk614*	2
+*xmq*	2
+*klq*	2
+*2door*	2
+*2_door*	2
+*2doors*	2

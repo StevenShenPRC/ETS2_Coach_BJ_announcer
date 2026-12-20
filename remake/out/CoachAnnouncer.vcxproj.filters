@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\plugin.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\capture.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\journal.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\route.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\automatic.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\station_locations.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\announcer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\audio_clip.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\panel_status.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\settings.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\vehicle_doors.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="D:\Develop\ETS2Coach_BJ_announce\remake\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="D:\Develop\ETS2Coach_BJ_announce\remake\src\CoachAnnouncer.def">
+      <Filter>Source Files</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{08C3A29B-03CA-3920-8D9E-FBE6FDF6631E}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
