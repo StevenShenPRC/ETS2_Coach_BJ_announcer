@@ -203,10 +203,13 @@ int main(int argc, char** argv) {
     copy_sample("parts/suffix/line.wav","parts/tickets/normal.wav");
     copy_sample("parts/suffix/tourist.wav","parts/tickets/semi.wav");
     std::ofstream(active) << "BJ-1\nnext=0:@next\n";
+    check(coach::load_broadcast(fixture,real).samples==two, "suffix off by default");
+    real.suffix_line=true;
     check(coach::load_broadcast(fixture,real).samples.size()==2*two.size(), "line suffix");
     real.suffix_line=false;
     check(coach::load_broadcast(fixture,real).samples==two, "suffix off");
     real.tourist_job=true;
+    real.suffix_tourist=true;
     check(coach::load_broadcast(fixture,real).samples.size()==two.size()+three.size(), "tourist suffix");
     std::ofstream(active) << "BJ-1\nnext=0:@voice/parts/carriers/next-01 500:@voice/parts/carriers/next-01\n";
     auto repeat = coach::load_broadcast(fixture,real);

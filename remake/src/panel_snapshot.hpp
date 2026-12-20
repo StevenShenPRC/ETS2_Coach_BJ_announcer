@@ -6,8 +6,8 @@
 namespace coach::panel {
 
 // Versioned byte-copy contract between two independently loaded x64 DLLs.
-inline constexpr char export_name[] = "coach_announcer_panel_snapshot_v3";
-inline constexpr char command_export[] = "coach_announcer_panel_command_v3";
+inline constexpr char export_name[] = "coach_announcer_panel_snapshot_v4";
+inline constexpr char command_export[] = "coach_announcer_panel_command_v4";
 inline constexpr std::uint32_t max_stages = 128;
 inline constexpr std::uint32_t unknown = UINT32_MAX;
 
@@ -20,17 +20,18 @@ enum class Outcome : std::uint32_t {
 };
 enum class Assets : std::uint32_t { unknown, present, missing, inaccessible };
 enum class Operation : std::uint32_t {
-    preview, stop, language, volume, auto_next, auto_finish, approach, binding,
+    preview, stop, volume, auto_next, auto_finish, approach, binding,
     override_stop, clear_override, refresh_audio,
     voice_pack, route_number, door_mode, slogan_mode,
+    ticket_mode, suffix_line, suffix_tourist, suffix_viewpoint,
     reset
 };
 enum class Result : std::uint32_t {
     accepted, busy, inactive, invalid, stale, applied, write_failed, unavailable
 };
-inline constexpr const char* languages[]{"all", "de", "en", "zh", "ja"};
-inline constexpr const char* voice_packs[]{"original", "xiaolijun", "xiaoyuan"};
+inline constexpr const char* voice_packs[]{"xiaolijun", "xiaoyuan"};
 inline constexpr const char* door_modes[]{"auto", "2", "3", "4"};
+inline constexpr const char* ticket_modes[]{"auto", "normal", "semi"};
 inline constexpr const char* slogan_modes[]{"off", "alternate", "every_stop"};
 
 struct Command {
@@ -54,11 +55,10 @@ struct Stage {
 };
 
 struct Audio {
-    char language[4]{};
     std::uint32_t volume{};
-    std::uint32_t auto_next{};
-    std::uint32_t auto_finish{};
-    std::uint32_t approach_metres{};
+    std::uint32_t auto_next{1};
+    std::uint32_t auto_finish{1};
+    std::uint32_t approach_metres{1000};
     std::uint32_t invalid_config_entries{};
     std::uint32_t available{};
     Assets assets{};
@@ -70,16 +70,20 @@ struct Audio {
     char last_target[97]{};
     char bindings[4][40]{};
     std::uint32_t previewing{};
-    std::uint32_t station_files{};
     char voice_pack[16]{};
     char route_number[64]{};
     char door_mode[8]{};
     std::uint32_t effective_doors{2};
     char slogan_mode[16]{};
-    std::uint32_t pack_stations[3]{};
-    std::uint32_t pack_slogans[3]{};
+    std::uint32_t pack_stations[2]{};
+    std::uint32_t pack_slogans[2]{};
     char vehicle_id[97]{};
     char vehicle_name[128]{};
+    char ticket_mode[8]{};
+    std::uint32_t suffix_line{0};
+    std::uint32_t suffix_tourist{0};
+    std::uint32_t suffix_viewpoint{0};
+    std::uint32_t active_preset{};
 };
 
 struct Snapshot {

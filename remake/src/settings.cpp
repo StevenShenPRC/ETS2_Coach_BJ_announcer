@@ -152,13 +152,18 @@ Settings read_settings(const std::filesystem::path& directory) {
         if (split != std::string_view::npos) {
             const auto field = upper(trim(view.substr(0, split)));
             const auto value = trim(view.substr(split + 1));
-            if (field == "LANGUAGE" && contains_any(value, panel::languages)) {
-                settings.language = value;
-                continue;
+            if (field == "LANGUAGE") {
+                continue; // Legacy key ignored silently.
             }
-            if (field == "VOICE_PACK" && contains_any(value, panel::voice_packs)) {
-                settings.voice_pack = value;
-                continue;
+            if (field == "VOICE_PACK") {
+                if (value == "original") {
+                    settings.voice_pack = "xiaolijun";
+                    continue;
+                }
+                if (contains_any(value, panel::voice_packs)) {
+                    settings.voice_pack = value;
+                    continue;
+                }
             }
             if (field == "ROUTE_NUMBER") {
                 if (const auto route = clean_route_number(value)) {
@@ -324,10 +329,6 @@ panel::Result update_settings(Settings& settings, const std::filesystem::path& d
     std::vector<Change> changes;
     const auto value = command.value;
     switch (command.operation) {
-        case Operation::language:
-            if (value >= std::size(panel::languages)) return Result::invalid;
-            changes.push_back({"language", panel::languages[value]});
-            break;
         case Operation::volume:
             if (value > 100) return Result::invalid;
             changes.push_back({"volume", std::to_string(value)});
@@ -371,13 +372,33 @@ panel::Result update_settings(Settings& settings, const std::filesystem::path& d
             if (value >= std::size(panel::slogan_modes)) return Result::invalid;
             changes.push_back({"slogan_mode", panel::slogan_modes[value]});
             break;
+        case Operation::ticket_mode:
+            if (value >= std::size(panel::ticket_modes)) return Result::invalid;
+            changes.push_back({"ticket_mode", panel::ticket_modes[value]});
+            break;
+        case Operation::suffix_line:
+            if (value > 1) return Result::invalid;
+            changes.push_back({"suffix_line", value ? "on" : "off"});
+            break;
+        case Operation::suffix_tourist:
+            if (value > 1) return Result::invalid;
+            changes.push_back({"suffix_tourist", value ? "on" : "off"});
+            break;
+        case Operation::suffix_viewpoint:
+            if (value > 1) return Result::invalid;
+            changes.push_back({"suffix_viewpoint", value ? "on" : "off"});
+            break;
         case Operation::reset: {
             const Settings defaults;
-            changes = {{"language", defaults.language}, {"volume", std::to_string(defaults.volume)},
-                       {"auto_next", "on"}, {"auto_finish", "on"}, {"auto_approach_m", "0"},
+            changes = {{"volume", std::to_string(defaults.volume)},
+                       {"auto_next", defaults.auto_next ? "on" : "off"},
+                       {"auto_finish", defaults.auto_finish ? "on" : "off"},
+                       {"auto_approach_m", std::to_string(defaults.approach_metres)},
                        {"voice_pack", defaults.voice_pack}, {"route_number", defaults.route_number},
                        {"door_mode", defaults.door_mode}, {"ticket_mode", defaults.ticket_mode},
-                       {"suffix_line", "on"}, {"suffix_tourist", "on"}, {"suffix_viewpoint", "on"},
+                       {"suffix_line", defaults.suffix_line ? "on" : "off"},
+                       {"suffix_tourist", defaults.suffix_tourist ? "on" : "off"},
+                       {"suffix_viewpoint", defaults.suffix_viewpoint ? "on" : "off"},
                        {"slogan_mode", defaults.slogan_mode}};
             for (std::size_t i = 0; i < defaults.keys.size(); ++i) {
                 changes.push_back({action_names[i], chord_label(defaults.keys[i])});

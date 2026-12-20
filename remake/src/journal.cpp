@@ -479,7 +479,7 @@ void Journal::run() {
     };
     const auto scan_audio = [&] {
         std::error_code error;
-        view.audio.station_files = 0;
+        view.audio.active_preset = 0;
         for (auto& value : view.audio.pack_stations) value = 0;
         for (auto& value : view.audio.pack_slogans) value = 0;
         if (!std::filesystem::is_directory(audio_directory, error)) {
@@ -488,16 +488,23 @@ void Journal::run() {
             return;
         }
         view.audio.assets = panel::Assets::present;
-        for (const auto* language : {"de", "en", "zh", "ja"}) {
-            std::error_code sub_error;
-            view.audio.station_files += count_wavs(audio_directory / language / "stations", sub_error);
-            if (sub_error) view.audio.assets = panel::Assets::inaccessible;
+        error.clear();
+        if (std::filesystem::is_regular_file(audio_directory / "active.bjp", error)) {
+            view.audio.active_preset = 1;
         }
-        view.audio.pack_stations[0] = view.audio.station_files;
-        for (std::size_t i = 1; i < std::size(panel::voice_packs); ++i) {
-            const auto pack_dir = audio_directory / "packs" / panel::voice_packs[i];
+        for (std::size_t i = 0; i < std::size(panel::voice_packs); ++i) {
             std::error_code sub_error;
-            view.audio.pack_stations[i] = count_wavs(pack_dir / "stations_zh", sub_error);
+            auto pack_dir = audio_directory / panel::voice_packs[i];
+            if (!std::filesystem::is_directory(pack_dir, sub_error)) {
+                sub_error.clear();
+                pack_dir = audio_directory / "packs" / panel::voice_packs[i];
+            }
+            sub_error.clear();
+            auto stations = count_wavs(pack_dir / "stations_base", sub_error);
+            if (!stations) {
+                stations = count_wavs(pack_dir / "stations_zh", sub_error);
+            }
+            view.audio.pack_stations[i] = stations;
             view.audio.pack_slogans[i] = count_wavs(pack_dir / "parts" / "slogans", sub_error);
             if (sub_error) view.audio.assets = panel::Assets::inaccessible;
         }

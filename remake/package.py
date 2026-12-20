@@ -22,10 +22,23 @@ with zipfile.ZipFile(payload,'w',zipfile.ZIP_DEFLATED) as z:
     z.write(settings,'data/'+settings.name)
     for name in ['CoachAnnouncer.dll','scs-telemetry.dll']:
         z.write(binary/name, 'plugins/'+name)
-    for path in [table,root/'settings.ini',root/'vehicle-doors.tsv',root/'vendor/LICENSE',
+    z.write(binary/'CoachAnnouncerPanel.dll',
+            'plugins/spfPlugins/CoachAnnouncerPanel/CoachAnnouncerPanel.dll')
+    for lang in ('en.json','zh.json'):
+        z.write(root/'panel/localization'/lang,
+                'plugins/spfPlugins/CoachAnnouncerPanel/localization/'+lang)
+    for path in [table,root/'settings.ini',root/'vehicle-doors.tsv',
+                 root/'vendor/scs-sdk-plugin/LICENSE',
+                 root/'../old/third_party/spf/LICENSE',
                  root/'../old/third_party/scs_sdk/sdk_license.txt', root/'../old/NOTICE-STATION-MAP.txt',
                  root/'../old/TRUCKDASH-LICENSE.txt',root/'../old/THIRD_PARTY_NOTICES.md']:
-        z.write(path,'data/'+('RenCloud-LICENSE.txt' if path.name=='LICENSE' else path.name))
+        if path.name == 'LICENSE' and 'scs-sdk-plugin' in path.parts:
+            arc = 'data/RenCloud-LICENSE.txt'
+        elif path.name == 'LICENSE' and 'spf' in path.parts:
+            arc = 'data/SPF-LICENSE.txt'
+        else:
+            arc = 'data/' + path.name
+        z.write(path, arc)
     for key, _, _ in catalog.build():
         z.write(root/'audio'/(key+'.wav'),'data/audio/'+key+'.wav')
     for name in ('catalog.js','editor.html','editor.js','default.bjp'):

@@ -20,7 +20,7 @@ struct Clip {
 };
 
 struct BroadcastRequest {
-    std::string_view voice_pack{"original"};
+    std::string_view voice_pack{"xiaolijun"};
     std::string_view language{"all"};
     Action action{Action::welcome};
     std::string station;
@@ -34,7 +34,7 @@ struct BroadcastRequest {
     std::string origin_station;
     bool last_leg{};
     std::string ticket_mode{"auto"};
-    bool suffix_line{true}, suffix_tourist{true}, suffix_viewpoint{true};
+    bool suffix_line{false}, suffix_tourist{false}, suffix_viewpoint{false};
     bool tourist_job{};
     std::string viewpoint_id{};
 };

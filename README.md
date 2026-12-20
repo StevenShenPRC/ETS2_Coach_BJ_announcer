@@ -4,7 +4,7 @@
 
 本项目于2026年12月20日重制。 [remake 重制版](remake/README.md)。适配目标为 Windows x64、ETS2 1.62.x 和已启用的官方 Coaches DLC。安装包包含报站与 RenCloud 遥测两个 DLL、语音资源和离线编辑器。无需另外安装 Python、SPF 或遥测插件。
 
-**第一次使用建议先完成手动试播，再开启自动到站。** 默认开启发车后的“下一站”，默认关闭到站和终点预报。
+**默认已启用全部自动播报（发车后下一站、接近中途站与终点 1000 米预报），并默认禁用三类站名后缀。** 首次使用建议先完成手动试播确认音量和按键。
 
 [安装与试播](#install) · [自动报站](#auto) · [编辑器](#editor) · [编排示例](#examples) · [预设管理](#presets) · [全部设置](#settings) · [故障排查](#help) · [升级与卸载](#upgrade) · [扩展与构建](#build)
 
@@ -30,6 +30,7 @@
 | 位置 | 应看到的内容 |
 | --- | --- |
 | 游戏根目录下的 `bin\win_x64\plugins\` | `CoachAnnouncer.dll`、`scs-telemetry.dll` |
+| 游戏根目录下的 `bin\win_x64\plugins\spfPlugins\CoachAnnouncerPanel\` | `CoachAnnouncerPanel.dll`、`localization\en.json`、`localization\zh.json` |
 | `%LOCALAPPDATA%\CoachAnnouncer\` | `settings.ini`、`vehicle-doors.tsv`、`station-map-ets2-1.62.tsv` |
 | `%LOCALAPPDATA%\CoachAnnouncer\audio\` | `editor.html`、`editor.js`、`catalog.js`、`default.bjp` 和各语音目录 |
 | `%LOCALAPPDATA%\CoachAnnouncer\logs\` | 插件运行后生成的 `.jsonl` 日志 |
@@ -54,8 +55,8 @@
 
 | 使用方式 | `auto_next` | `auto_finish` | `auto_approach_m` |
 | --- | --- | --- | --- |
-| 出厂设置，只自动报下一站 | `on` | `on` | `0` |
-| 发车报下一站，接近中途站和终点时预报 | `on` | `on` | `1000` |
+| 出厂设置，启用全部自动播报（1000 米预报） | `on` | `on` | `1000` |
+| 只自动报下一站，关闭距离预报 | `on` | `on` | `0` |
 | 全部手动 | `off` | `off` | `0` |
 
 `1000` 是便于试车的起始值，单位为米。感觉太早可调小，太晚可调大。可用范围为 `300` 至 `25000`，填 `0` 会同时关闭中途站与终点预报。单独设置 `auto_finish=on` 无法开启距离触发。
@@ -163,7 +164,6 @@
 
 ```ini
 voice_pack=xiaolijun
-language=all
 volume=65
 welcome=Num1
 next=Num2
@@ -171,25 +171,28 @@ approaching=Num3
 finish=Num5
 route_number=
 door_mode=auto
+ticket_mode=auto
+suffix_line=off
+suffix_tourist=off
+suffix_viewpoint=off
 slogan_mode=alternate
 auto_next=on
 auto_finish=on
-auto_approach_m=0
+auto_approach_m=1000
 ```
 
 | 设置 | 可用值及说明 |
 | --- | --- |
 | `voice_pack` | `xiaolijun` 肖丽君，`xiaoyuan` 小媛。两版均有独立站名 |
-| `language` | 留给旧版 `original` 四语包。重制安装包未附带原四语资源。北京公交模式的英文由预设片段控制 |
 | `volume` | `0`–`100`，`0` 为静音 |
 | `welcome`、`next`、`approaching`、`finish` | 四个场景的快捷键，可用 `Num0`–`Num9`、`F1`–`F24` 及 Ctrl、Shift、Alt 组合键。避免与游戏或其他插件冲突 |
 | `route_number` | 手动填写，例如 `专74路`。留空使用默认客车称呼。只有现有语音片段能完整组合的号码才会播出 |
 | `ticket_mode` | `auto` 双门无人售票，三、四门准无人售票。`normal` 和 `semi` 可强制指定 |
-| `suffix_line`、`suffix_tourist`、`suffix_viewpoint` | 普通站、景区站和观景台后缀，分别设置 `on` 或 `off` |
+| `suffix_line`、`suffix_tourist`、`suffix_viewpoint` | 普通站、景区站和观景台后缀，分别设置 `on` 或 `off`（默认全部 `off`） |
 | `door_mode` | `auto`、`2`、`3`、`4`。自动模式读取 `vehicle-doors.tsv`，按顺序取第一条匹配规则，无匹配时按双门处理 |
 | `slogan_mode` | `off` 关闭轮播，`alternate` 隔次轮播，`every_stop` 每次轮播。需在发车场景中保留轮播字段，手动插入的固定标语不受此开关影响 |
-| `auto_next`、`auto_finish` | `on` 或 `off`，分别控制自动下一站与终点提示 |
-| `auto_approach_m` | `0` 或 `300`–`25000`，单位为米。详细逻辑见[自动报站](#auto) |
+| `auto_next`、`auto_finish` | `on` 或 `off`，分别控制自动下一站与终点提示（默认全部 `on`） |
+| `auto_approach_m` | `0` 或 `300`–`25000`，单位为米（默认 `1000`）。详细逻辑见[自动报站](#auto) |
 
 例如，笔记本没有小键盘，车辆是三门车，想用组合键并开启提前约 1 km 的到站预报，可修改下列行。
 
@@ -210,7 +213,7 @@ auto_approach_m=1000
 | --- | --- |
 | 在模组管理器启用了 SCS，游戏没有声音 | 运行 EXE，核对两个 DLL 的目录，重启游戏并允许 SDK 插件 |
 | 编辑器能播，游戏按键无反应 | 确认正在执行客运合同，游戏在前台且未暂停。打开 Num Lock，检查按键冲突、音量和 Windows 音量混合器 |
-| 只报下一站，不报到站 | 默认 `auto_approach_m=0`。改成 `1000` 后重启，在新行程测试。地图模组或缺少坐标时先用手动键 |
+| 只报下一站，不报到站 | 检查 `auto_approach_m` 是否被设为 `0`（默认 `1000`）。地图模组或缺少坐标时先用手动键 |
 | 报错站或重复站名 | 检查是否拖入固定站名，核对合同是否已推进。移除英文提示时同时移除重复站名 |
 | 编辑器显示默认预设，游戏却在播自定义内容 | 导入安装目录的 `active.bjp`。浏览器预设列表与游戏配置分别保存 |
 | 应用后还是旧内容 | 确认写入当前 Windows 账户的 `audio\active.bjp`，不是源码副本。检查音色是否为北京公交包、素材是否缺失、单场景是否超过 60 秒。无效场景可能回退到内置拼接 |
@@ -218,7 +221,7 @@ auto_approach_m=1000
 | 没播指定线路号 | 检查预设是否含“线路号”，再检查 `route_number` 和线路词元。素材不全时会使用默认称呼，不能自动合成任意路线 |
 | 门位不正确 | 临时指定 `door_mode=2`、`3` 或 `4` 验证，再检查 `vehicle-doors.tsv` 的规则顺序 |
 | 安装失败或提示 DLL 被占用 | 退出游戏，确认目录包含 `bin\win_x64\eurotrucks2.exe` 且当前账户可写。若已有其他插件提供同名遥测 DLL，先确认依赖与备份 |
-| 旧版面板快捷键无响应 | 本版安装包不含 SPF 面板。使用离线编辑器编排，使用独立设置程序或 INI 修改游戏设置 |
+| 面板快捷键无响应或 SPF 显示 i18n 键名 | 面板需先安装 SPF Framework 1.2.6+ 并在插件管理中启用 `CoachAnnouncerPanel`（默认左 Ctrl + 左 Shift + F8）。若界面显示原始 i18n 键名，请确认 `bin\win_x64\plugins\spfAssets\localization\`（SPF 框架本体语言包）与 `bin\win_x64\plugins\spfPlugins\CoachAnnouncerPanel\localization\`（`en.json`、`zh.json`）均存在且未缺失。未安装 SPF 时可使用独立设置程序或 INI 修改设置 |
 
 ### 需要进一步排查时
 
@@ -240,7 +243,7 @@ if ($log) { Get-Content -LiteralPath $log.FullName -Tail 80 -Encoding UTF8 }
 
 1. **升级前**退出游戏，备份 `%LOCALAPPDATA%\CoachAnnouncer` 和原有的两个 DLL，尤其是自定义 WAV、`settings.ini` 和 `audio\active.bjp`。
 2. **覆盖安装**新版 EXE。安装器保留已有 INI 和 TSV，替换同名 DLL 与随包资源前将旧文件备份到 `%LOCALAPPDATA%\CoachAnnouncer\backup` 下的独立目录。升级后若希望使用更新的站点或车门表，先比较保留的旧表。
-3. **旧版迁移**时检查 `voice_pack`。如果原来是 `original` 且没有原四语素材，改为 `xiaolijun` 或 `xiaoyuan`。引用旧文件名的自制方案需要重新选择编号后的片段。
+3. **旧版迁移**时若旧 `settings.ini` 含 `voice_pack=original` 或 `language=...`，插件会自动回退至 `xiaolijun` 并忽略旧语言字段。引用旧文件名的自制方案需要重新选择编号后的片段。
 4. **回滚**时退出游戏，从对应备份中将 `plugins` 下的旧 DLL 放回游戏插件目录，把 `data` 下需要的文件放回用户数据目录。备份仅包含被替换的文件。
 5. **卸载**时移除本次新增的 `CoachAnnouncer.dll`。若其他程序依赖 `scs-telemetry.dll`，保留或恢复原版本。按需移除提示包并保留个人预设。停用 SCS 不会卸载 DLL。
 

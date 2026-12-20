@@ -42,9 +42,9 @@ else()
     target_compile_options(CoachAnnouncer PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-option(COACH_BUILD_SPF_PANEL "Build the separate SPF in-game panel" OFF)
+option(COACH_BUILD_SPF_PANEL "Build the separate SPF in-game panel" ON)
 if(COACH_BUILD_SPF_PANEL)
-    add_library(CoachAnnouncerPanel SHARED ../old/panel/plugin.cpp)
+    add_library(CoachAnnouncerPanel SHARED panel/plugin.cpp)
     target_include_directories(CoachAnnouncerPanel PRIVATE src)
     target_include_directories(CoachAnnouncerPanel SYSTEM PRIVATE ../old/third_party/spf)
     target_compile_features(CoachAnnouncerPanel PRIVATE cxx_std_20)
@@ -60,6 +60,13 @@ if(COACH_BUILD_SPF_PANEL)
     if(MINGW)
         target_link_options(CoachAnnouncerPanel PRIVATE -static)
     endif()
+    add_custom_command(TARGET CoachAnnouncerPanel POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:CoachAnnouncerPanel>/localization"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/panel/localization/en.json"
+            "${CMAKE_CURRENT_SOURCE_DIR}/panel/localization/zh.json"
+            "$<TARGET_FILE_DIR:CoachAnnouncerPanel>/localization"
+    )
 endif()
 
 if(BUILD_TESTING)
@@ -120,11 +127,14 @@ if(BUILD_TESTING)
             "import subprocess, sys, tempfile; d = tempfile.TemporaryDirectory(); sys.exit(subprocess.call([sys.argv[1], d.name]))"
             "$<TARGET_FILE:automatic_host>")
 
-    if(COACH_BUILD_SPF_PANEL AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        add_executable(panel_host ../old/tests/panel_host.cpp)
+    if(COACH_BUILD_SPF_PANEL)
+        add_executable(panel_host tests/panel_host.cpp)
         target_include_directories(panel_host PRIVATE src)
         target_include_directories(panel_host SYSTEM PRIVATE ../old/third_party/spf ../old/third_party/scs_sdk/include)
         target_compile_features(panel_host PRIVATE cxx_std_20)
+        if(MSVC)
+            target_compile_options(panel_host PRIVATE /utf-8)
+        endif()
         target_link_libraries(panel_host PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
         add_test(NAME spf_panel_bridge
             COMMAND "${Python3_EXECUTABLE}" -c
@@ -133,12 +143,16 @@ if(BUILD_TESTING)
     endif()
 endif()
 
-set(REN vendor/scs-telemetry)
+set(REN_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/vendor/scs-sdk-plugin")
+if(NOT EXISTS "${REN_ROOT}/scs-telemetry/src/scs_telemetry.cpp")
+    message(FATAL_ERROR "Missing submodule remake/vendor/scs-sdk-plugin. Run: git submodule update --init --recursive")
+endif()
+set(REN "${REN_ROOT}/scs-telemetry")
 add_library(scs-telemetry SHARED
     ${REN}/src/scs_telemetry.cpp ${REN}/src/scs_gameplay_event_handlers.cpp
     ${REN}/src/scs_config_handlers.cpp ${REN}/src/log.cpp
     ${REN}/src/sharedmemory.cpp ${REN}/vs2012/scs-telemetry.def)
-target_include_directories(scs-telemetry PRIVATE ${REN}/inc vendor/scs_sdk/include)
+target_include_directories(scs-telemetry PRIVATE ${REN}/inc "${REN_ROOT}/scs_sdk/include")
 target_compile_definitions(scs-telemetry PRIVATE TELEMETRY_EXPORTS _CRT_SECURE_NO_WARNINGS)
 target_include_directories(CoachAnnouncer PRIVATE ${REN}/inc)
 target_compile_definitions(scs-telemetry PRIVATE UNICODE _UNICODE)

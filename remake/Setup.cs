@@ -65,8 +65,18 @@ class Setup {
                 Install(root,data);
                 File.WriteAllText(Path.Combine(data,"settings.ini"),"custom");
                 Install(root,data);
-                foreach (string file in new[]{"CoachAnnouncer.dll","scs-telemetry.dll"})
+                foreach (string file in new[]{
+                    "CoachAnnouncer.dll",
+                    "scs-telemetry.dll",
+                    @"spfPlugins\CoachAnnouncerPanel\CoachAnnouncerPanel.dll"
+                })
                     if (new FileInfo(Path.Combine(root,bin,"plugins",file)).Length < 1024) return 1;
+                foreach (string lang in new[]{"en.json","zh.json"}) {
+                    string loc = Path.Combine(root,bin,"plugins",@"spfPlugins\CoachAnnouncerPanel\localization",lang);
+                    if (!File.Exists(loc)) return 1;
+                    string text = File.ReadAllText(loc);
+                    if (!text.Contains("\"QuickSettings\"") || !text.Contains("\"settings_window\"") || !text.Contains("\"setting\"")) return 1;
+                }
                 if (File.ReadAllText(Path.Combine(data,"settings.ini")) != "custom") return 1;
                 foreach (string item in new[]{"editor.html","editor.js","catalog.js","default.bjp","bj-en/beijing-en-arriving.wav"})
                     if (!File.Exists(Path.Combine(data,"audio",item))) return 1;
@@ -92,7 +102,13 @@ class Setup {
                 "北京公交报站",MessageBoxButtons.OKCancel)!=DialogResult.OK) return 0;
             if (Process.GetProcessesByName("eurotrucks2").Length>0) throw new IOException("请先退出 ETS2。");
             Install(path,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CoachAnnouncer"));
-            MessageBox.Show("安装完成。启动 ETS2 后允许 SDK 插件，使用小键盘 1、2、3、5 播报。\n设置和音频编排请打开 %LOCALAPPDATA%\\CoachAnnouncer\\BeijingBus-Settings.exe。");
+            string spfNote = "";
+            string spfDll = Path.Combine(path, bin, "plugins", "spf-framework.dll");
+            string spfLocDir = Path.Combine(path, bin, "plugins", "spfAssets", "localization");
+            if (File.Exists(spfDll) && !Directory.Exists(spfLocDir)) {
+                spfNote = "\n\n【提示】检测到已安装 spf-framework.dll，但缺少 spfAssets\\localization 目录，这会导致 SPF 框架界面显示 i18n 键名。请从 SPF Framework 官方完整包补齐 spfAssets 目录。";
+            }
+            MessageBox.Show("安装完成。启动 ETS2 后允许 SDK 插件，使用小键盘 1、2、3、5 播报。\n已同时安装 SPF 游戏内面板（左 Ctrl + 左 Shift + F8，需已安装 SPF Framework 1.2.6+ 并在插件管理中启用 CoachAnnouncerPanel）。\n独立设置和音频编排请打开 %LOCALAPPDATA%\\CoachAnnouncer\\BeijingBus-Settings.exe。" + spfNote);
             return 0;
         } catch(Exception e) { MessageBox.Show(e.Message,"安装失败"); return 1; }
     }

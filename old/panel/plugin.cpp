@@ -730,7 +730,7 @@ void build_manifest(SPF_Manifest_Builder_Handle* builder, const SPF_Manifest_Bui
     api->Policy_SetAllowUserConfig(builder, true);
     api->Policy_AddConfigurableSystem(builder, "ui");
     api->Policy_AddConfigurableSystem(builder, "localization");
-    api->Defaults_SetLocalization(builder, "en");
+    api->Defaults_SetLocalization(builder, "zh");
     api->Defaults_AddWindow(builder, window_id, false, true, 110, 110, 650, 560, false, false);
     api->Defaults_AddKeybind(builder, "Panel", "toggle", "chord",
         "keyboard:KEY_LCONTROL+keyboard:KEY_LSHIFT+keyboard:KEY_F8", "always");

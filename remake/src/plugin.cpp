@@ -244,12 +244,12 @@ void rollback(const scs_telemetry_init_params_v101_t& sdk, const Session& state)
 
 } // namespace
 
-extern "C" COACH_EXPORT coach::panel::Read coach_announcer_panel_snapshot_v3(
+extern "C" COACH_EXPORT coach::panel::Read coach_announcer_panel_snapshot_v4(
     void* destination, std::uint32_t size) noexcept {
     return coach::panel::read(destination, size);
 }
 
-extern "C" COACH_EXPORT coach::panel::Result coach_announcer_panel_command_v3(
+extern "C" COACH_EXPORT coach::panel::Result coach_announcer_panel_command_v4(
     const void* source, std::uint32_t size) noexcept {
     return coach::panel::submit(source, size);
 }

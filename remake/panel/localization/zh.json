@@ -1,0 +1,165 @@
+{
+  "language": {
+    "en": "English",
+    "zh": "简体中文"
+  },
+  "plugin": {
+    "description": "在游戏内控制北京公交语音包、线路号、车门与售票规则、站名后缀、试听及广播设置。"
+  },
+  "QuickSettings": {
+    "title": "CoachAnnouncer 快捷设置"
+  },
+  "panel": {
+    "language": "zh",
+    "title": "CoachAnnouncer 快捷设置",
+    "description": "客运线路、广播试听、售票/后缀规则与设置。"
+  },
+  "shortcut": {
+    "title": "打开或关闭 CoachAnnouncer 面板",
+    "description": "显示或隐藏 CoachAnnouncer 窗口。"
+  },
+  "settings_window": {
+    "title": "设置",
+    "system_titles": {
+      "logging": "日志记录",
+      "localization": "本地化",
+      "ui": "用户界面",
+      "settings": "通用设置"
+    },
+    "setting_names": {
+      "localization": {
+        "language": {
+          "title": "语言",
+          "description": "设置此组件的界面语言。"
+        },
+        "sync_plugin_languages": {
+          "title": "同步插件语言",
+          "description": "自动将插件语言与框架语言同步（如果插件支持）。"
+        }
+      },
+      "ui": {
+        "windows": {
+          "title": "窗口"
+        },
+        "properties": {
+          "is_visible": {
+            "title": "可见",
+            "description": "切换窗口的可见性。"
+          },
+          "is_interactive": {
+            "title": "可交互",
+            "description": "切换窗口是否可以交互。"
+          },
+          "pos_x": {
+            "title": "位置 X",
+            "description": "窗口位置的 X 坐标。"
+          },
+          "pos_y": {
+            "title": "位置 Y",
+            "description": "窗口位置的 Y 坐标。"
+          },
+          "size_w": {
+            "title": "宽度",
+            "description": "窗口的宽度。"
+          },
+          "size_h": {
+            "title": "高度",
+            "description": "窗口的高度。"
+          },
+          "is_collapsed": {
+            "title": "已折叠",
+            "description": "切换窗口的折叠状态。"
+          },
+          "is_docked": {
+            "title": "已停靠",
+            "description": "切换窗口的停靠状态。"
+          },
+          "dock_priority": {
+            "title": "停靠优先级",
+            "description": "停靠时窗口的优先级。"
+          },
+          "allow_undocking": {
+            "title": "允许取消停靠",
+            "description": "切换窗口是否可以取消停靠。"
+          },
+          "auto_scroll": {
+            "title": "自动滚动",
+            "description": "切换窗口是否自动滚动到底部。"
+          }
+        }
+      }
+    }
+  },
+  "setting": {
+    "voice_pack": {
+      "title": "播报音色",
+      "description": "选择当前使用的报站语音包。"
+    },
+    "volume": {
+      "title": "播报音量",
+      "description": "调整报站播放音量（0–100%）。"
+    },
+    "route_number": {
+      "title": "自定义线路号",
+      "description": "填写北京公交线路号（如：专73路），留空播报默认“本次客车”。"
+    },
+    "door_mode": {
+      "title": "上下车门规则",
+      "description": "自动匹配车型（vehicle-doors.tsv）或强制指定 2 / 3 / 4 门。"
+    },
+    "ticket_mode": {
+      "title": "售票类型",
+      "description": "跟随有效门数（双门无人、三四门准无人）或手动覆盖。"
+    },
+    "suffix_line": {
+      "title": "公交场站后缀",
+      "description": "为纯站名包（stations_base）追加公交场站后缀。"
+    },
+    "suffix_tourist": {
+      "title": "景区站后缀",
+      "description": "为纯站名包（stations_base）追加景区站后缀。"
+    },
+    "suffix_viewpoint": {
+      "title": "观景台后缀",
+      "description": "为纯站名包（stations_base）追加观景台后缀。"
+    },
+    "slogan_mode": {
+      "title": "文明宣传语轮播",
+      "description": "控制发车尾部文明宣传语关闭、隔站轮播或每站轮播。"
+    },
+    "auto_next": {
+      "title": "发车后自动播报下一站",
+      "description": "发车起步后自动触发下一站播报。"
+    },
+    "auto_finish": {
+      "title": "抵达前播报终点",
+      "description": "启用到站距离触发时，在终点前使用终到提示话术。"
+    },
+    "auto_approach_m": {
+      "title": "到站前触发距离（米）",
+      "description": "0 表示关闭距离触发；启用时有效范围为 300–25000 米。"
+    }
+  },
+  "options": {
+    "voice_pack": {
+      "xiaolijun": "北京公交 · 肖丽君",
+      "xiaoyuan": "北京公交 · 小媛"
+    },
+    "door_mode": {
+      "auto": "自动匹配车型",
+      "d2": "2门车（前门上，后门下）",
+      "d3": "3门车（中门上，前后门下）",
+      "d4": "4门车（二三门上，一四门下）"
+    },
+    "ticket_mode": {
+      "auto": "自动跟随门数",
+      "normal": "无人售票车",
+      "semi": "准无人售票车"
+    },
+    "slogan_mode": {
+      "off": "关闭",
+      "alternate": "隔站轮播（推荐）",
+      "every_stop": "每站轮播"
+    }
+  }
+}

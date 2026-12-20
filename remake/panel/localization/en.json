@@ -1,0 +1,165 @@
+{
+  "language": {
+    "en": "English",
+    "zh": "简体中文"
+  },
+  "plugin": {
+    "description": "In-game Beijing Bus and CoachAnnouncer route, preview player, ticket/suffix controls and broadcast settings."
+  },
+  "QuickSettings": {
+    "title": "CoachAnnouncer Quick Settings"
+  },
+  "panel": {
+    "language": "en",
+    "title": "CoachAnnouncer Quick Settings",
+    "description": "Coach route, preview player, ticket/suffix rules and broadcast settings."
+  },
+  "shortcut": {
+    "title": "Toggle CoachAnnouncer panel",
+    "description": "Show or hide the CoachAnnouncer window."
+  },
+  "settings_window": {
+    "title": "Settings",
+    "system_titles": {
+      "logging": "Logging",
+      "localization": "Localization",
+      "ui": "User Interface",
+      "settings": "General Settings"
+    },
+    "setting_names": {
+      "localization": {
+        "language": {
+          "title": "Language",
+          "description": "Sets the interface language for this component."
+        },
+        "sync_plugin_languages": {
+          "title": "Sync Plugin Languages",
+          "description": "Automatically synchronize plugin languages with the framework's language (if supported by the plugin)."
+        }
+      },
+      "ui": {
+        "windows": {
+          "title": "Windows"
+        },
+        "properties": {
+          "is_visible": {
+            "title": "Is Visible",
+            "description": "Toggles the visibility of the window."
+          },
+          "is_interactive": {
+            "title": "Is Interactive",
+            "description": "Toggles whether the window can be interacted with."
+          },
+          "pos_x": {
+            "title": "Position X",
+            "description": "The X coordinate of the window's position."
+          },
+          "pos_y": {
+            "title": "Position Y",
+            "description": "The Y coordinate of the window's position."
+          },
+          "size_w": {
+            "title": "Width",
+            "description": "The width of the window."
+          },
+          "size_h": {
+            "title": "Height",
+            "description": "The height of the window."
+          },
+          "is_collapsed": {
+            "title": "Is Collapsed",
+            "description": "Toggles the collapsed state of the window."
+          },
+          "is_docked": {
+            "title": "Is Docked",
+            "description": "Toggles the docked state of the window."
+          },
+          "dock_priority": {
+            "title": "Dock Priority",
+            "description": "The priority of the window when docking."
+          },
+          "allow_undocking": {
+            "title": "Allow Undocking",
+            "description": "Toggles whether the window can be undocked."
+          },
+          "auto_scroll": {
+            "title": "Auto Scroll",
+            "description": "Toggles automatic scrolling to the bottom of the window."
+          }
+        }
+      }
+    }
+  },
+  "setting": {
+    "voice_pack": {
+      "title": "Voice pack",
+      "description": "Select the active announcement voice pack."
+    },
+    "volume": {
+      "title": "Broadcast volume",
+      "description": "Announcement playback volume (0-100%)."
+    },
+    "route_number": {
+      "title": "Custom route number",
+      "description": "Custom Beijing Bus route label (e.g. Z73). Leave blank to use the default coach phrase."
+    },
+    "door_mode": {
+      "title": "Door rule",
+      "description": "Boarding and alighting prompt rule: auto-detect vehicle or force 2/3/4 doors."
+    },
+    "ticket_mode": {
+      "title": "Ticket type",
+      "description": "Follow door count (2 = unmanned, 3/4 = semi-unmanned) or override manually."
+    },
+    "suffix_line": {
+      "title": "Bus depot suffix",
+      "description": "Append the regular bus depot suffix for pure-name stations_base packs."
+    },
+    "suffix_tourist": {
+      "title": "Tourist stop suffix",
+      "description": "Append the tourist stop suffix for pure-name stations_base packs."
+    },
+    "suffix_viewpoint": {
+      "title": "Viewpoint suffix",
+      "description": "Append the viewpoint suffix for pure-name stations_base packs."
+    },
+    "slogan_mode": {
+      "title": "Slogan rotation",
+      "description": "Play public service slogans off, on alternate departures, or on every departure."
+    },
+    "auto_next": {
+      "title": "Auto next stop",
+      "description": "Automatically announce the next stop after departure."
+    },
+    "auto_finish": {
+      "title": "Auto terminal preview",
+      "description": "Use terminal pre-arrival wording when approaching the final stop."
+    },
+    "auto_approach_m": {
+      "title": "Pre-arrival distance (m)",
+      "description": "0 disables distance trigger; valid active range is 300-25000 meters."
+    }
+  },
+  "options": {
+    "voice_pack": {
+      "xiaolijun": "Beijing Bus · Xiao Lijun",
+      "xiaoyuan": "Beijing Bus · Xiao Yuan"
+    },
+    "door_mode": {
+      "auto": "Auto-detect vehicle",
+      "d2": "2 doors (front on, rear off)",
+      "d3": "3 doors (mid on, front/rear off)",
+      "d4": "4 doors (2-3 on, 1-4 off)"
+    },
+    "ticket_mode": {
+      "auto": "Follow door count",
+      "normal": "Unmanned ticketing",
+      "semi": "Semi-unmanned ticketing"
+    },
+    "slogan_mode": {
+      "off": "Off",
+      "alternate": "Alternate departures",
+      "every_stop": "Every departure"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+[submodule "remake/vendor/scs-sdk-plugin"]
+	path = remake/vendor/scs-sdk-plugin
+	url = https://github.com/RenCloud/scs-sdk-plugin.git
+	branch = master

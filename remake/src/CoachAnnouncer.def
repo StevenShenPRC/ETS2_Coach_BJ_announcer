@@ -1,5 +1,5 @@
 EXPORTS
     scs_telemetry_init
     scs_telemetry_shutdown
-    coach_announcer_panel_snapshot_v3
-    coach_announcer_panel_command_v3
+    coach_announcer_panel_snapshot_v4
+    coach_announcer_panel_command_v4

@@ -224,10 +224,14 @@ Announcer::Announcer(const std::filesystem::path& directory, bool use_station_ma
 
 std::string Announcer::status() const {
     const auto& config = state_->settings;
-    return "\"language\":\"" + config.language + "\",\"volume\":" + std::to_string(config.volume)
+    return "\"volume\":" + std::to_string(config.volume)
         + ",\"voice_pack\":\"" + config.voice_pack + "\""
         + ",\"door_mode\":\"" + config.door_mode + "\""
         + ",\"effective_doors\":" + std::to_string(state_->effective_doors())
+        + ",\"ticket_mode\":\"" + config.ticket_mode + "\""
+        + ",\"suffix_line\":" + (config.suffix_line ? "true" : "false")
+        + ",\"suffix_tourist\":" + (config.suffix_tourist ? "true" : "false")
+        + ",\"suffix_viewpoint\":" + (config.suffix_viewpoint ? "true" : "false")
         + ",\"slogan_mode\":\"" + config.slogan_mode + "\""
         + ",\"auto_next\":" + (config.auto_next ? "true" : "false")
         + ",\"auto_finish\":" + (config.auto_finish ? "true" : "false")
@@ -240,11 +244,14 @@ std::string Announcer::status() const {
 void Announcer::panel_status(panel::Snapshot& view) const {
     const auto& state = *state_;
     auto& audio = view.audio;
-    panel::copy_text(audio.language, state.settings.language);
     panel::copy_text(audio.voice_pack, state.settings.voice_pack);
     panel::copy_text(audio.route_number, state.settings.route_number);
     panel::copy_text(audio.door_mode, state.settings.door_mode);
     audio.effective_doors = state.effective_doors();
+    panel::copy_text(audio.ticket_mode, state.settings.ticket_mode);
+    audio.suffix_line = state.settings.suffix_line;
+    audio.suffix_tourist = state.settings.suffix_tourist;
+    audio.suffix_viewpoint = state.settings.suffix_viewpoint;
     panel::copy_text(audio.slogan_mode, state.settings.slogan_mode);
     panel::copy_text(audio.vehicle_id, state.vehicle_key());
     panel::copy_text(audio.vehicle_name, state.vehicle_display());
@@ -468,7 +475,7 @@ std::optional<std::string> Announcer::tick() {
             && (state.route.before_terminal_arrival() || (request.preview && !state.route.active()));
         BroadcastRequest broadcast{
             state.settings.voice_pack,
-            state.settings.language,
+            "",
             request.action,
             request.station,
             state.target(Action::next, now, request.automatic).value_or(""),
