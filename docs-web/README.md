@@ -15,5 +15,4 @@
 本地已有同一份文件且大小和 SHA-256 均一致时不重复下载。脚本先校验新文件，再依次替换安装包和 metadata.json。最后仅清理符合正式版命名的旧包。校验失败时保留原清单和原安装包。脚本自身不自动替换。可通过 ETS2_DEST 指定其他绝对路径用于测试。
 
 发布前可在 Linux 仓库根目录执行 `bash remake/tests/mirror.sh`，使用模拟下载测试部署和损坏文件回退，另需 jq。
-
 GitHub 正式版附件为 BeijingBus-Setup-vX.Y.Z.exe，脚本下载并校验后在服务器保存为 BeijingBus-Setup-latest-vX.Y.Z.exe。metadata.json 原样同步，其中 filename 与 url 指向 GitHub 原始附件，mirrors 指向自建站的 latest 文件。
