@@ -37,13 +37,14 @@ new=version(v)
 old=pathlib.Path('metadata.json')
 if old.exists() and version(json.loads(old.read_text())['version'])>new:
     raise ValueError('refusing downgrade')
-name='BeijingBus-Setup-latest-v'+v+'.exe'
+name='BeijingBus-Setup-v'+v+'.exe'
+local_name='BeijingBus-Setup-latest-v'+v+'.exe'
 url='https://github.com/'+sys.argv[2]+'/releases/download/release-v'+v+'/'+name
 if data['filename']!=name or data['url']!=url or not re.fullmatch('[a-f0-9]{64}',data['sha256']):
     raise ValueError('invalid asset')
 if type(data['size']) is not int or not 0<data['size']<1073741824:
     raise ValueError('invalid size')
-print(name,url,data['size'],data['sha256'])
+print(local_name,url,data['size'],data['sha256'])
 PY
 read -r file url size hash <"$tmp/fields"
 verify() {

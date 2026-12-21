@@ -55,12 +55,13 @@
 <script>
 const $=id=>document.getElementById(id);
 fetch('metadata.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{
+ const asset='BeijingBus-Setup-v'+m.version+'.exe';
  const file='BeijingBus-Setup-latest-v'+m.version+'.exe';
- if(!/^\d+\.\d+\.\d+$/.test(m.version)||m.filename!==file||!/^[0-9a-f]{64}$/.test(m.sha256)||!Number.isSafeInteger(m.size)||m.size<=0)throw Error();
+ if(!/^\d+\.\d+\.\d+$/.test(m.version)||m.filename!==asset||!/^[0-9a-f]{64}$/.test(m.sha256)||!Number.isSafeInteger(m.size)||m.size<=0)throw Error();
  $('version').textContent='v'+m.version+' · '+(m.size/1048576).toFixed(1)+' MiB · EXE';
  $('cn').href='https://www.stevenshen.cn/ETS2-BJ/'+file;
  $('jp').href='https://tokyo.stevenshen.top/ETS2-BJ/'+file;
- $('gh').href='https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases/download/release-v'+m.version+'/'+file;
+ $('gh').href='https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases/download/release-v'+m.version+'/'+asset;
  $('check').hidden=false;$('hash').textContent=m.sha256;
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(m.sha256);$('copy').textContent='已复制'}catch{$('copy').textContent='请选中并复制'}};
 }).catch(()=>{

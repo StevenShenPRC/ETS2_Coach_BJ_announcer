@@ -21,7 +21,7 @@ tag = ref.removeprefix('refs/tags/release-v')
 version = tag if ref.startswith('refs/tags/release-v') else (root/'VERSION').read_text().strip()
 if not re.fullmatch(r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:alpha|beta|rc)(?:\.\d+)?)?',version):
     raise ValueError(version)
-filename = 'BeijingBus-Setup-'+('' if '-' in version else 'latest-')+'v'+version+'.exe'
+filename = 'BeijingBus-Setup-v'+version+'.exe'
 info = out/'BuildInfo.cs'
 info.write_text(f'using System.Reflection;\n[assembly: AssemblyInformationalVersion("{version}")]\nstatic class BuildInfo {{ public const string Version="{version}"; }}\n')
 updater=out/'BeijingBus-Update.exe'

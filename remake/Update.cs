@@ -20,7 +20,8 @@ class Update {
         public string version {get;set;}
         public string sha256 {get;set;}
         public long size {get;set;}
-        public string Name {get {return "BeijingBus-Setup-latest-v"+version+".exe";}}
+        public string Name {get {return "BeijingBus-Setup-v"+version+".exe";}}
+        public string MirrorName {get {return "BeijingBus-Setup-latest-v"+version+".exe";}}
         public bool Valid() {
             Version v;
             return Version.TryParse(version,out v) && v.ToString()==version && v.Build>=0 && v.Revision<0 &&
@@ -63,9 +64,9 @@ class Update {
     static void Download(Release r,string file) {
         var tmp=file+".part";
         var github="https://github.com/"+Repo+"/releases/download/release-v"+r.version+"/";
-        foreach(var site in new[]{CN,Tokyo,github}) {
+        foreach(var url in new[]{CN+r.MirrorName,Tokyo+r.MirrorName,github+r.Name}) {
             try {
-                using(var res=Open(site+r.Name,30000))
+                using(var res=Open(url,30000))
                 using(var input=res.GetResponseStream())
                 using(var output=File.Create(tmp)) {
                     var buf=new byte[131072]; int n;
@@ -114,7 +115,7 @@ class Update {
     static int Main(string[] args) {
         if(args.Contains("--self-test")) {
             var r=new Release{version="1.2.1",sha256=new string('a',64),size=100};
-            return r.Valid() && Choose(null,r,null)==null && Choose(null,r,r)==r &&
+            return r.Valid() && r.Name=="BeijingBus-Setup-v1.2.1.exe" && r.MirrorName=="BeijingBus-Setup-latest-v1.2.1.exe" && Choose(null,r,null)==null && Choose(null,r,r)==r &&
                 Newer("1.10.0","1.9.9") && Newer("1.2.1","1.2.1-beta.1") &&
                 !Newer("1.2.1","1.2.1") && !Newer("1.2.0","1.2.1") ? 0:1;
         }

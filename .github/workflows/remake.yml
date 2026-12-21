@@ -40,9 +40,14 @@ jobs:
           archive: false
           path: remake/dist/${{ steps.package.outputs.filename }}
           if-no-files-found: error
+      - name: Explain release trigger
+        if: "!startsWith(github.ref, 'refs/tags/release-v')"
+        shell: pwsh
+        run: |
+          "Build only. Ref: $env:GITHUB_REF. Push a release-vX.Y.Z tag to publish." >> $env:GITHUB_STEP_SUMMARY
   release:
     needs: [build, mirror-test]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/release-v')
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/tags/release-v')
     permissions:
       contents: write
     concurrency:
@@ -97,7 +102,7 @@ jobs:
           jq -n --arg version "$v" --arg filename "$FILE" --arg sha256 "$sha" \
             --argjson size "$size" --arg url "$url" --arg commit "$GITHUB_SHA" \
             '{version:$version,filename:$filename,sha256:$sha256,size:$size,url:$url,commit:$commit,
-              mirrors:[("https://www.stevenshen.cn/ETS2-BJ/"+$filename),("https://tokyo.stevenshen.top/ETS2-BJ/"+$filename)]}' >docs-web/metadata.json
+              mirrors:[("https://www.stevenshen.cn/ETS2-BJ/BeijingBus-Setup-latest-v"+$version+".exe"),("https://tokyo.stevenshen.top/ETS2-BJ/BeijingBus-Setup-latest-v"+$version+".exe")]}' >docs-web/metadata.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add docs-web/metadata.json
