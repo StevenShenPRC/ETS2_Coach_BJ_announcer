@@ -44,7 +44,7 @@ ctest --test-dir remake/out -C Release --output-on-failure
 python remake/package.py
 ~~~
 
-.github/workflows/remake.yml 在分支推送、PR 和手动触发时测试（手动选择 release-v 标签时也发布）并上传带版本号的独立 EXE。推送 release-v1.2.1-beta.1 这类标签创建预发布，纯版本标签创建正式 Release。预发布附件示例为 BeijingBus-Setup-v1.2.1-beta.1.exe，正式版附件为 BeijingBus-Setup-v1.2.1.exe。安装器未签名。发布前确认素材及旧代码分发权限，并在实际游戏验证模组详情、两个 SDK 初始化、发车、到站、终点及升级。
+.github/workflows/remake.yml 在~~分支推送、~~PR 和手动触发时测试（手动选择 release-v 标签时也发布）并上传带版本号的独立 EXE。推送 release-v1.2.1-beta.1 这类标签创建预发布，纯版本标签创建正式 Release。预发布附件示例为 BeijingBus-Setup-v1.2.1-beta.1.exe，正式版附件为 BeijingBus-Setup-v1.2.1.exe。安装器未签名。发布前确认素材及旧代码分发权限，并在实际游戏验证模组详情、两个 SDK 初始化、发车、到站、终点及升级。
 
 ## 自定义报站
 
