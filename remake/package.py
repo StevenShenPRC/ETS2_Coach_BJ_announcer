@@ -16,9 +16,18 @@ for row in json.loads((root/'ETS2-1.62.3-stop-map.json').read_text('utf8'))['row
         raise ValueError(row)
 csc = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 settings = out/'BeijingBus-Settings.exe'
-subprocess.run([csc,'/nologo','/target:winexe','/platform:x64',f'/out:{settings}',root/'Settings.cs'],check=True)
+sdk = Path(os.environ.get('NUGET_PACKAGES',Path.home()/'.nuget/packages'))/'microsoft.web.webview2/1.0.2903.40'
+refs = [sdk/'lib/net462'/f'Microsoft.Web.WebView2.{part}.dll' for part in ('Core','WinForms')]
+import shutil
+for dll in [*refs,sdk/'runtimes/win-x64/native/WebView2Loader.dll']:
+    shutil.copy2(dll,out/dll.name)
+subprocess.run([csc,'/nologo','/target:winexe','/platform:x64',*[f'/r:{dll}' for dll in refs],
+                f'/out:{settings}',root/'Settings.cs'],check=True)
 payload = out / 'payload.zip'
 with zipfile.ZipFile(payload,'w',zipfile.ZIP_DEFLATED) as z:
+    for dll in [*refs,out/'WebView2Loader.dll']:
+        z.write(dll,'data/'+dll.name)
+    z.write(root.parent/'LICENSE','data/LICENSE')
     z.write(settings,'data/'+settings.name)
     for name in ['CoachAnnouncer.dll','scs-telemetry.dll']:
         z.write(binary/name, 'plugins/'+name)
@@ -49,3 +58,7 @@ subprocess.run([csc,'/nologo','/target:winexe','/platform:x64','/optimize+',
                 '/r:System.IO.Compression.dll',f'/resource:{payload},payload',
                 f'/out:{exe}',root/'Setup.cs'],check=True)
 subprocess.run([exe,'--self-test'],check=True,timeout=120,cwd=out)
+import hashlib
+(dist/'SHA256SUMS.txt').write_text(''.join(
+    hashlib.sha256(file.read_bytes()).hexdigest()+'  '+file.name+'\n'
+    for file in (exe,dist/'BeijingBus.scs') if file.is_file()),encoding='ascii')

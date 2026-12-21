@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <cstdio>
 #include <stdexcept>
 #include <string_view>
 
@@ -10,6 +11,7 @@ using coach::ClipKind;
 
 void check(bool good, const char* message) {
     if (!good) {
+        std::fprintf(stderr, "%s\n", message);
         throw std::runtime_error(message);
     }
 }
@@ -181,6 +183,45 @@ int main(int argc, char** argv) {
     check(last.samples.size() > normal.samples.size() + 16000, "last-leg prompt missing");
     real.origin_station.clear();
     auto active = fixture / "active.bjp";
+    std::ofstream(active) << "BJ-1\nnext=0:@route\n";
+    const auto route_samples = [&](const char* number) {
+        auto req = real;
+        req.volume = 100;
+        req.route_number = number;
+        auto samples = coach::load_broadcast(fixture, req).samples;
+        std::erase(samples, 0);
+        return samples;
+    };
+    using Pcm = std::vector<std::int16_t>;
+    check(route_samples("工人先锋号线路300路") == Pcm{6601,6300}, "worker_bj");
+    check(route_samples("青年文明号线路300路") == Pcm{6602,6300}, "youth_bj");
+    check(route_samples("全国青年文明号线路300路") == Pcm{6603,6300}, "youth_cn");
+    check(route_samples("敬老爱老示范线路300路") == Pcm{6604,6300}, "senior_bj");
+    check(route_samples("全国敬老文明号线路300路") == Pcm{6605,6300}, "senior_cn");
+    check(route_samples("全国工人先锋号线路 300路外环") == Pcm{6600,6300,4102,4103}, "honor and loop");
+    std::ofstream(active) << "BJ-1\nnext=0:@route 0:@ticket\n";
+    check(route_samples("全国工人先锋号线路快速公交1线车") == Pcm{6600,6701}, "honored BRT skips ticket");
+    check(route_samples("BRT2") == Pcm{6702} && route_samples("快速公交３线") == Pcm{6703}
+          && route_samples("brt4") == Pcm{6704}, "BRT variants");
+
+    std::ofstream(active) << "BJ-1\nnext=0:@route\n";
+    check(route_samples("专73路") == Pcm{4070,6073}, "whole number between route words");
+    check(route_samples("专７3路") == Pcm{4070,6073}, "mixed width digits");
+    check(route_samples("专73") == Pcm{4070,6073}, "recorded suffix for bare number");
+    check(route_samples("专73路区间") == Pcm{4070,6073,4090}, "keep text after suffix");
+    check(route_samples("73区间") == Pcm{4007,4003,4090}, "no extra suffix inside a route");
+    check(route_samples("37路") == Pcm{4003,4007,4080}, "fallback retains suffix");
+    check(route_samples("300") == Pcm{6300} && route_samples("300路") == Pcm{6300}, "no implicit direction");
+    check(route_samples("300路内环") == Pcm{6300,4101,4103}, "inner loop suffix");
+    check(route_samples("300路外环") == Pcm{6300,4102,4103}, "outer loop suffix");
+    check(route_samples("300内环") == Pcm{6300,4101,4103}, "implicit lu before loop suffix");
+    check(route_samples("73") == Pcm{5073}, "custom recording takes priority");
+    check(route_samples("1") == Pcm{6001} && route_samples("999") == Pcm{6999}, "number bounds");
+    check(route_samples("37") == Pcm{4003,4007,4080}, "missing number retains implicit lu");
+    check(route_samples("37内环") == Pcm{4003,4007,4080,4101,4103}, "fallback before loop suffix");
+    check(route_samples("073") == Pcm{4010,4007,4003}, "leading zero");
+    check(route_samples("7373") == Pcm{4007,4003,4007,4003}, "four digits");
+    check(route_samples("7-3") == Pcm{4007,4003}, "separator breaks number");
     auto copy_sample = [&](const char* dst, const char* src) {
         auto file = fixture / "xiaolijun" / dst;
         std::filesystem::create_directories(file.parent_path());
@@ -189,8 +230,11 @@ int main(int argc, char** argv) {
     copy_sample("parts/tickets/normal.wav","parts/tickets/normal.wav");
     copy_sample("parts/tickets/semi.wav","parts/tickets/semi.wav");
     std::ofstream(active) << "BJ-1\nnext=0:@route 0:@ticket\n";
+    check(route_samples("1路").size() > 1, "ordinary route keeps ticket");
+    check(route_samples("BRT1") == Pcm{6701}, "BRT suppresses normal");
     const auto two = coach::load_broadcast(fixture,real).samples;
     real.doors = 3;
+    check(route_samples("快速公交1线车") == Pcm{6701}, "BRT suppresses semi");
     const auto three = coach::load_broadcast(fixture,real).samples;
     check(!two.empty() && !three.empty() && two != three, "automatic ticket");
     real.doors = 4;

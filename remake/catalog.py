@@ -1,5 +1,6 @@
 """Build a local, file:// compatible clip index from RIFF INFO and ID3."""
 from pathlib import Path
+from route_numbers import number_text, SPECIAL, SHORT
 import csv, json, re, struct, wave
 
 audio = Path(__file__).resolve().parent / 'audio'
@@ -48,6 +49,12 @@ def build():
         key = path.relative_to(audio).with_suffix('').as_posix()
         if not re.fullmatch(r'[a-zA-Z0-9_./-]+',key):
             raise ValueError(key)
+        if path.parent.name == 'route_numbers' and path.stem.isdecimal():
+            titles[key] = number_text(int(path.stem))
+        if path.parent.name == 'route_tokens' and path.stem in SPECIAL:
+            titles[key] = SPECIAL[path.stem]
+        if path.parent.name == "route_tokens" and path.stem in SHORT:
+            titles[key] = SHORT[path.stem]
         with wave.open(str(path)) as wav:
             if wav.getparams()[:2] != (1,2) or wav.getframerate() not in (22050,44100,48000) or not wav.getnframes():
                 raise ValueError(path)

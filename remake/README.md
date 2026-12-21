@@ -1,5 +1,7 @@
 # 北京公交报站 · ETS2 Coaches 重制版
 
+项目代码许可为 [AGPL-3.0-only](../LICENSE)，适用范围及上游授权情况见[许可与来源说明](../old/THIRD_PARTY_NOTICES.md#主项目许可)。
+
 适用 Windows x64、ETS2 1.62.x 和官方 Coaches DLC。首次使用可直接下载 [BeijingBus-Setup.exe 所在发布页](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases)。首次发布前该地址可能没有对应文件。
 
 ## 安装与卸载
@@ -49,7 +51,7 @@ python remake/package.py
 双击 audio/editor.html。安装版位于 %LOCALAPPDATA%\CoachAnnouncer\audio。使用 Edge 或 Chrome，无需联网。左侧按类型、音色、台词搜索，拖到右侧插入；每个场景可清空、重复片段或只放固定语句。站名块的下拉框切换目标，停顿单位为毫秒，首段忽略。单场景渲染上限 60 秒，实际时长随站名和线路号变化。
 
 - “另存预设”保存在当前浏览器。导出得到 active.bjp，包含四个场景的编排与停顿，引用本机 WAV。导入后可继续编辑。
-- “保存到游戏”可复制路径，然后选择已安装的 CoachAnnouncer\audio 目录，写入 active.bjp。也可手动放入导出文件。下次播放读取新配置，移走 active.bjp 恢复 default.bjp。设置中需选择 xiaolijun 或 xiaoyuan。
+- 在设置 EXE 中打开编排会载入已有 active.bjp，点击应用直接写入，无需选择目录。单独打开 HTML 时，“保存到游戏”可复制路径，然后选择已安装的 CoachAnnouncer\audio 目录，写入 active.bjp。也可手动放入导出文件。下次播放读取新配置，移走 active.bjp 恢复 default.bjp。设置中需选择 xiaolijun 或 xiaoyuan。
 - 试听使用塔林、多佛尔、赫尔辛基和默认线路称呼。动态轮播演示第一条标语，游戏中按发车轮播设置执行。固定标语可插入任意位置。首站读第零段起点，末站读最后一段终点。预报到站时的“本次到站”和“下一站”通常指向同一目标。“本车由”与“终点站提示”可按条件省略。
 - 编排格式为 BJ-1，每行使用场景名、等号和空格分隔的“前停顿毫秒:素材标识”。空场景静音。文件内的 @voice 跟随游戏音色，其他路径相对于 audio，不含扩展名。站名和线路等动态标识由 src/preset.inc 解析。无效配置回退到内置拼接。
 - 新片段可使用 welcome-05.wav 等编号放入相应音色的 parts/carriers，路径使用英文字母、数字、下划线、短横线。单声道 PCM16，采样率 22050、44100 或 48000。运行 python remake/catalog.py 并刷新编辑器。打包时自动重建索引。
@@ -71,5 +73,35 @@ python remake/package.py
 
 1. `python prepare_colab.py` 根据重制版实际文件、旧词元清单、站名映射生成 `colab/comparison.tsv`、两份合成表及独立的观景台表，并将这些表和原始训练集打进 `dist/Colab-Drive.zip`。需保留 `old/tools/bj_voice/work` 下原始训练集。请在导入合成包前生成清单。
 2. 将 ZIP 解压到 Google Drive 的 `MyDrive/BJ_Announce_TTS/remake`，保留两份内层 `dataset_*.zip`。上传 `BJ_Announce_GPTSoVITS_Colab.ipynb` 到 Colab，选 T4。首次依次执行 0–5，每次一个音色。已有匹配权重可运行 0、1、5。标注如需纠错，将修订的 `<音色>_train.list` 另存为 `<音色>_train.list.edited` 后重跑第 2 格。
-3. 先试听下车句和售票提示。第 5 格 `PREVIEW_ONLY_N=0` 才会全量合成并打包。观景台表默认关闭，需校对占位译名并把 `needs_review` 改为 0 才能选入。
+3. 第 5 格选 base 试听下车句和售票提示。第 5 格 `PREVIEW_ONLY_N=0` 才会全量合成并打包。观景台表默认关闭，需校对占位译名并把 `needs_review` 改为 0 才能选入。
 4. 备份后，把两份 `packs_synthesized_*.zip` 直接解压覆盖到 `%LOCALAPPDATA%\CoachAnnouncer\audio`。压缩包已包含音色目录。若在源码中更新，解压到 `remake/audio`，然后执行 `python catalog.py` 刷新网页静态素材索引。仅覆盖安装目录的 WAV 时游戏可直接读取，网页静态目录仍是安装时的版本。
+
+### 线路数字整段补合成
+
+两套音色共用 [synthesis_manifest_numbers.tsv](colab/synthesis_manifest_numbers.tsv)。每套 1057 条（999 个号码、6 个荣誉前缀、4 条快速公交、48 个线路短词），数字和“路”一次合成，方向和其他前后缀分别拼接。项目采用以下读法，允许根据实录修订。
+
+| 输入 | 播报组成 |
+|---|---|
+| 专73路 | 专 + 七十三路 |
+| 昌125路 | 昌 + 幺二五路 |
+| 300 或 300路 | 三百路 |
+| 300路内环 | 三百路 + 内 + 环 |
+| 300路外环 | 三百路 + 外 + 环 |
+
+一至两位数按数值读，整百读一百路、二百路等，其他三位数逐位读，1 读幺。当前肖丽君已收录全部 999 条，小媛暂用同音色逐字拼接，实际读法可能与整段录音不同。现有自定义整条录音优先；缺少数字整段、带前导零或超出范围时沿用旧的逐字拼接。
+
+将共用清单放在 Colab 的 DRIVE_ROOT，选择音色，已有权重和参考音频包时运行 0、1、5。第 5 格选 numbers，抽样 4 条依次为 73路、全国工人先锋号线路、快速公交一线车、300路。试听后设置 PREVIEW_ONLY_N=0 全量运行。两份 route_numbers_<音色>.zip 解压到 audio，路径形如 audio/xiaolijun/parts/route_numbers/300.wav。执行 python catalog.py 刷新索引。编辑器中搜索号码或选“线路数字”查看，默认列表不展开这些片段。运行 python route_numbers.py 可独立重建清单。
+
+### 荣誉线路和快速公交
+
+在设置 EXE 的线路号框中选择前缀后补全号码，例如“全国工人先锋号线路5路”。也可以输入“工人先锋号线路300路内环”“青年文明号线路专73路”或“敬老爱老示范线路1路”。这些是可选示例，不代表具体线路获奖。另支持“全国青年文明号线路”和“全国敬老文明号线路”。未安装前缀音频时保留基础线路。
+
+快速公交1线车至4线车可输入 BRT1、快速公交1线、快速公交1线车等。整句播放，跳过动态 @ticket，包括手动指定的售票类型。固定插入的音频仍按编排播放。第 5 格选择 special 和 PREVIEW_ONLY_N=0 可只补这 10 条，两个音色各运行一次，把 route_special_音色.zip 解压到 audio，再运行 python catalog.py。
+
+在 remake 目录执行 dotnet restore WebView2.csproj 后再运行 python package.py。设置工具沿用 WinForms，打开编排窗口时才加载 WebView2，需安装 Microsoft Edge WebView2 Runtime。编辑器和音频共用安装目录下的 audio 文件夹。单独复制设置 EXE 缺少依赖，请使用安装包。
+
+### Colab 线路短词
+
+第 5 格默认 short，从 synthesis_manifest_numbers.tsv 选取 48 个 is_short=1 的词。清单只写原文。推理时用 cut0 一次合成“测试，专……结束。”，按原采样率定长裁掉首尾，再处理静音和响度。base 同样遵循标记。numbers 包含号码、荣誉称号和快速公交，共 1009 条，不含 short。
+
+先用 PREVIEW_ONLY_N=4 试听专、昌、内、环。SHORT_HEAD_MS 和 SHORT_TAIL_MS 初值 800 和 1000 毫秒，仅供试调。两者设 0 可听完整包裹句。按音色调整后设 PREVIEW_ONLY_N=0 批量生成 route_short_音色.zip。修改裁剪参数自动切换缓存。小媛已有部分原录音，覆盖前请备份。保留原录音时用 base 中标记的缺失词。训练集分布见 [统计](../old/tools/bj_voice/training_distribution.md)。

@@ -1,4 +1,7 @@
 auto ticket_audio(const std::filesystem::path& root, const BroadcastRequest& r) {
+    const auto tokens = tokenize_route(r.route_number);
+    if (tokens) for (const auto& token : *tokens)
+        if (token.size() == 4 && token.starts_with("brt")) return std::vector<std::int16_t>{};
     const bool semi = r.ticket_mode == "semi" || (r.ticket_mode == "auto" && (r.doors == 3 || r.doors == 4));
     const auto file = semi ? "parts/tickets/semi.wav" : "parts/tickets/normal.wav";
     auto pcm = wav(root / r.voice_pack / file, r.volume);

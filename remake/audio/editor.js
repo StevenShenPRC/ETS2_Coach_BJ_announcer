@@ -18,7 +18,7 @@ function message(text, error=false) {
   $('status').className = error ? 'err' : '';
 }
 const scenes = {welcome:'发车欢迎语', next:'下一站提示', approaching:'到站提示', finish:'终点站提示'};
-const labels = {...scenes,arriving:'到站提示',outer:'车外广播',generic:'通用提示',slogans:'文明标语',doors:'车门提示',route_tokens:'线路号',tickets:'售票类型',suffix:'站名后缀',stations_base:'纯站名',stations_zh:'旧版站名',chime:'提示音'};
+const labels = {...scenes,arriving:'到站提示',outer:'车外广播',generic:'通用提示',slogans:'文明标语',doors:'车门提示',route_tokens:'线路号',route_numbers:'线路数字',tickets:'售票类型',suffix:'站名后缀',stations_base:'纯站名',stations_zh:'旧版站名',chime:'提示音'};
 const vars = {
   '@route':['线路号','读取线路设置，未指定时使用默认客车称呼'],
   '@from':['本车由','有首站时播放'],
@@ -64,7 +64,12 @@ function info(id) {
   return id.startsWith('@voice/') ? {...c,speaker:'跟随音色'} : c;
 }
 const bank = [...Object.keys(vars), ...[...clips.keys()].filter(x=>x.startsWith('xiaolijun/parts/carriers/')&&clips.has(x.replace('xiaolijun','xiaoyuan'))).map(x=>x.replace('xiaolijun','@voice')),
-    ...[...clips.keys()].sort((a,b)=>Number(a.includes('stations_'))-Number(b.includes('stations_')))];
+    ...[...clips.keys()].sort((a,b)=>{
+      const parts=a.split('/'), other=b.split('/');
+      if (parts[0]===other[0] && parts[2]==='route_numbers' && other[2]==='route_numbers')
+        return Number(parts.at(-1))-Number(other.at(-1));
+      return Number(a.includes('stations_'))-Number(b.includes('stations_'));
+    })];
 const types = new Set(['动态字段',...Object.values(scenes),'文明标语',...bank.map(id=>info(id).type)]);
 $('category').add(new Option('全部类型',''));
 for (const type of types) $('category').add(new Option(type,type));
@@ -180,9 +185,10 @@ $('list').ondrop=e=>{e.preventDefault();insert(data[scene].length);};
 function filter() {
   const q=$('search').value.trim().toLowerCase();
   const ids=bank.filter(id=>{
+    if (!q && !$('category').value && id.includes('/route_numbers/')) return false;
     const c=info(id);
     return (!$('category').value||c.type===$('category').value)&&(!$('speaker').value||c.speaker===$('speaker').value)
-      &&[id,c.text,c.type,c.name].join(' ').toLowerCase().includes(q);
+      &&[id,c.text,c.type,c.name,id.includes('/route_numbers/')?c.name+'路':''].join(' ').toLowerCase().includes(q);
   });
   $('count').textContent=ids.length+' 项';
   $('bank').replaceChildren(...ids.map(id=>row(id)));
@@ -264,7 +270,27 @@ $('file').onchange=async()=>{
   } catch(e){message(e.message,true);}
   $('file').value='';
 };
-$('apply').onclick=()=>{ $('copyResult').textContent=''; $('install').showModal(); };
+const host = location.origin==='https://editor.invalid' && window.chrome?.webview;
+if (host) {
+  $('apply').disabled=true;
+  host.addEventListener('message',({data:msg})=>{
+    $('apply').disabled=false;
+    try {
+      if (msg.startsWith('load:')) {
+        data=parse(msg.slice(5)); draw(); message('已载入游戏当前编排。');
+      } else if (msg==='saved') message('已写入 audio/active.bjp，下次广播生效。');
+      else if (msg.startsWith('error:')) throw Error(msg.slice(6));
+    } catch(e) {message('无法读写游戏预设，'+e.message,true);}
+  });
+  host.postMessage('load');
+}
+$('apply').onclick=()=>{
+  if (host) {
+    try {host.postMessage('save:'+encode());$('apply').disabled=true;}
+    catch(e){message(e.message,true);}
+    return;
+  }
+  $('copyResult').textContent=''; $('install').showModal(); };
 $('dismiss').onclick=()=>$('install').close();
 $('copyPath').onclick=async()=>{
   const input=$('targetPath');

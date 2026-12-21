@@ -20,6 +20,8 @@ jobs:
       - run: cmake -S remake -B remake/out -A x64 --fresh
       - run: cmake --build remake/out --config Release --parallel 4
       - run: ctest --test-dir remake/out -C Release --output-on-failure
+      - name: Restore WebView2 for the settings editor
+        run: dotnet restore remake/WebView2.csproj
       - run: python remake/package.py
       - uses: actions/upload-artifact@v4
         with:
@@ -53,4 +55,4 @@ jobs:
             exit 1
           fi
           gh release create "$tag" dist/BeijingBus-Setup.exe --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --title "北京公交报站 ${tag#remake-}" --generate-notes "${flags[@]}"
+            --verify-tag --title "北京公交报站 ${tag#remake-}" --notes "对应版本源码见 [源代码](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA)，许可范围见 [许可声明](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/old/THIRD_PARTY_NOTICES.md)。" --generate-notes "${flags[@]}"

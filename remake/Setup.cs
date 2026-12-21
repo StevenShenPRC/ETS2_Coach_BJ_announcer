@@ -63,6 +63,8 @@ class Setup {
                 File.WriteAllText(Path.Combine(root,bin,"eurotrucks2.exe"),"");
                 string data = Path.Combine(root,"data");
                 Install(root,data);
+                if (!File.ReadAllText(Path.Combine(data,"LICENSE")).Contains("GNU AFFERO GENERAL PUBLIC LICENSE") ||
+                    !File.ReadAllText(Path.Combine(data,"THIRD_PARTY_NOTICES.md")).Contains("AGPL-3.0-only")) return 1;
                 File.WriteAllText(Path.Combine(data,"settings.ini"),"custom");
                 Install(root,data);
                 foreach (string file in new[]{

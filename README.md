@@ -4,6 +4,10 @@
 
 本项目于2026年12月20日重制。 [remake 重制版](remake/README.md)。适配目标为 Windows x64、ETS2 1.62.x 和已启用的官方 Coaches DLC。安装包包含报站与 RenCloud 遥测两个 DLL、语音资源和离线编辑器。无需另外安装 Python、SPF 或遥测插件。
 
+本项目由`YSLier`的[ETS2-CoachAnnouncer](https://github.com/YSLier/ETS2-CoachAnnouncer)魔改而来。感谢他的灵感和框架。
+
+本项目维护者有权授权的代码采用 [GNU Affero General Public License v3.0](LICENSE)（`AGPL-3.0-only`），不提供任何担保。上游代码、第三方组件、地图数据、录音和模型权重的授权范围见[许可与来源说明](old/THIRD_PARTY_NOTICES.md#主项目许可)。
+
 **默认已启用全部自动播报（发车后下一站、接近中途站与终点 1000 米预报），并默认禁用三类站名后缀。** 首次使用建议先完成手动试播确认音量和按键。
 
 [安装与试播](#install) · [自动报站](#auto) · [编辑器](#editor) · [编排示例](#examples) · [预设管理](#presets) · [全部设置](#settings) · [故障排查](#help) · [升级与卸载](#upgrade) · [扩展与构建](#build)
@@ -186,7 +190,7 @@ auto_approach_m=1000
 | `voice_pack` | `xiaolijun` 肖丽君，`xiaoyuan` 小媛。两版均有独立站名 |
 | `volume` | `0`–`100`，`0` 为静音 |
 | `welcome`、`next`、`approaching`、`finish` | 四个场景的快捷键，可用 `Num0`–`Num9`、`F1`–`F24` 及 Ctrl、Shift、Alt 组合键。避免与游戏或其他插件冲突 |
-| `route_number` | 手动填写，例如 `专74路`。留空使用默认客车称呼。只有现有语音片段能完整组合的号码才会播出 |
+| `route_number` | 手动填写，例如 `专74路`。留空使用默认客车称呼。肖丽君支持 1～999 路整段录音，小媛使用同音色逐字拼接。两套均支持荣誉前缀、内外环后缀和 BRT1～4 |
 | `ticket_mode` | `auto` 双门无人售票，三、四门准无人售票。`normal` 和 `semi` 可强制指定 |
 | `suffix_line`、`suffix_tourist`、`suffix_viewpoint` | 普通站、景区站和观景台后缀，分别设置 `on` 或 `off`（默认全部 `off`） |
 | `door_mode` | `auto`、`2`、`3`、`4`。自动模式读取 `vehicle-doors.tsv`，按顺序取第一条匹配规则，无匹配时按双门处理 |

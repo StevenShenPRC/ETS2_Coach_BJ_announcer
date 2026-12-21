@@ -1,5 +1,7 @@
 ﻿using System;
 using System.IO;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
 using System.Text;
 using System.Linq;
 using System.Diagnostics;
@@ -37,13 +39,69 @@ class BusSettings : Form
         Controls.Add(box);
         fields[key] = () => box.Checked ? "on" : "off";
     }
+    static void SavePreset(string target, string text)
+    {
+        string[] rows = text.TrimEnd('\n').Split('\n');
+        string[] keys = { "welcome=", "next=", "approaching=", "finish=" };
+        if (text.Length > 262144 || rows.Length != 5 || rows[0] != "BJ-1" ||
+            keys.Where((k,i) => !rows[i+1].StartsWith(k, StringComparison.Ordinal)).Any() ||
+            text.Contains("..") || text.Contains("\\") || text.Contains('\0'))
+            throw new InvalidDataException("预设格式错误");
+        string tmp = target + "." + Guid.NewGuid() + ".tmp";
+        try {
+            File.WriteAllText(tmp, text, new UTF8Encoding(false));
+            if (File.Exists(target)) File.Replace(tmp, target, null);
+            else File.Move(tmp, target);
+        } finally { if (File.Exists(tmp)) File.Delete(tmp); }
+    }
+    void OpenEditor()
+    {
+        string audio = Path.Combine(root, "audio");
+        string target = Path.Combine(audio, "active.bjp");
+        const string page = "https://editor.invalid/editor.html";
+        using (var form = new Form { Text = "北京公交 · 音频编排", Width = 1180, Height = 810,
+                                     StartPosition = FormStartPosition.CenterParent })
+        using (var view = new WebView2 { Dock = DockStyle.Fill }) {
+            form.Controls.Add(view);
+            form.Shown += async (s,e) => {
+                try {
+                    var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(root,"EditorProfile"));
+                    if (view.IsDisposed) return;
+                    await view.EnsureCoreWebView2Async(env);
+                    if (view.IsDisposed) return;
+                    var web = view.CoreWebView2;
+                    web.SetVirtualHostNameToFolderMapping("editor.invalid", audio, CoreWebView2HostResourceAccessKind.Deny);
+                    web.NavigationStarting += (o,a) => { a.Cancel = a.Uri != page; };
+                    web.NewWindowRequested += (o,a) => { a.Handled = true; };
+                    web.WebMessageReceived += (o,a) => {
+                        if (a.Source != page || web.Source != page) return;
+                        try {
+                            string msg = a.TryGetWebMessageAsString();
+                            if (msg == "load") {
+                                web.PostWebMessageAsString(File.Exists(target) ? "load:" + File.ReadAllText(target) : "default");
+                            } else if (msg.StartsWith("save:", StringComparison.Ordinal)) {
+                                SavePreset(target, msg.Substring(5));
+                                web.PostWebMessageAsString("saved");
+                            }
+                        } catch (Exception ex) { web.PostWebMessageAsString("error:" + ex.Message); }
+                    };
+                    web.Navigate(page);
+                } catch (Exception ex) {
+                    if (form.IsDisposed) return;
+                    MessageBox.Show("内嵌编辑器启动失败，请检查 WebView2 运行时。可用浏览器打开 audio\\editor.html。\n" + ex.Message);
+                    form.Close();
+                }
+            };
+            form.ShowDialog(this);
+        }
+    }
     BusSettings()
     {
         ini = Path.Combine(root, "settings.ini");
         lines = File.ReadAllLines(ini);
         Font = new Font("Microsoft YaHei UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(466, 380);
+        ClientSize = new Size(466, 470);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "北京公交报站设置";
         Choice(20, "voice_pack", "播报音色", new[] { "xiaolijun", "xiaoyuan" }, new[] { "肖丽君", "小媛" });
@@ -54,10 +112,22 @@ class BusSettings : Form
         Toggle(178, "suffix_tourist", "景区站");
         Toggle(318, "suffix_viewpoint", "观景台");
         Controls.Add(new Label { Left = 24, Top = 257, Text = "保存设置后请重启游戏。音频编排在下次播报生效。", AutoSize = true });
-        var edit = new Button { Text = "打开音频编排页面", Left = 24, Top = 302, Width = 195, Height = 46 };
-        edit.Click += (sender, e) => { try { Process.Start(Path.Combine(root, @"audio\editor.html")); } catch (Exception ex) { MessageBox.Show(ex.Message); } };
+        Controls.Add(new Label { Left=24, Top=302, Text="线路号", AutoSize=true });
+        var route = new ComboBox { Left=110, Top=298, Width=322, Text=Read("route_number") };
+        route.Items.AddRange(new object[] { "快速公交1线车", "快速公交2线车", "快速公交3线车", "快速公交4线车",
+            "全国工人先锋号线路", "工人先锋号线路", "青年文明号线路", "全国青年文明号线路", "敬老爱老示范线路", "全国敬老文明号线路" });
+        Controls.Add(route);
+        Controls.Add(new Label { Left=24, Top=341, Text="可直接输入线路号，选择荣誉前缀后请补上线路号。", AutoSize=true });
+        fields["route_number"] = () => {
+            string value = route.Text.Trim();
+            if (Encoding.UTF8.GetByteCount(value)>63 || value.Any(c => Char.IsControl(c) || c=='#' || c==';')
+                || value.EndsWith("线路")) throw new InvalidDataException("请补全线路号，限 63 字节，不含 # 或分号。");
+            return value;
+        };
+        var edit = new Button { Text = "打开音频编排页面", Left = 24, Top = 390, Width = 195, Height = 46 };
+        edit.Click += (sender, e) => { try { OpenEditor(); } catch (Exception ex) { MessageBox.Show(ex.Message); } };
         Controls.Add(edit);
-        var save = new Button { Text = "保存设置", Left = 278, Top = 302, Width = 154, Height = 46 };
+        var save = new Button { Text = "保存设置", Left = 278, Top = 390, Width = 154, Height = 46 };
         save.Click += (sender, e) =>
         {
             try

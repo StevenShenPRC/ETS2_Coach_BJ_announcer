@@ -172,6 +172,19 @@ struct TokenRule {
 
 // 最长前缀匹配的北京公交线路号词元表（UTF-8）
 constexpr TokenRule route_token_rules[]{
+    {"全国工人先锋号线路", "worker_cn"},
+    {"工人先锋号线路", "worker_bj"},
+    {"青年文明号线路", "youth_bj"},
+    {"全国青年文明号线路", "youth_cn"},
+    {"敬老爱老示范线路", "senior_bj"},
+    {"全国敬老文明号线路", "senior_cn"},
+    {"北京市工人先锋号线路", "worker_bj"},
+    {"北京市青年文明号线路", "youth_bj"},
+    {"北京市敬老爱老为老示范线路", "senior_bj"},
+    {"北京市“敬老、爱老、为老”示范线路", "senior_bj"},
+    {"北京市敬老、爱老、为老示范线路", "senior_bj"},
+    {"线车", "xian"},
+    {"Brt", "brt"},
     {"快速直达专线", "kuai_su_zhi_da_zhuan_xian"},
     {"快速公交", "kuai_su_gong_jiao"},
     {"夜班", "ye_ban"},
@@ -227,9 +240,11 @@ std::optional<std::vector<std::string>> tokenize_route(std::string_view route) {
     }
     std::vector<std::string> tokens;
     std::size_t pos = 0;
+    bool adjacent_digit = false;
     while (pos < route.size()) {
         const char ch = route[pos];
         if (ch == ' ' || ch == '\t' || ch == '-' || ch == '_') {
+            adjacent_digit = false;
             ++pos;
             continue;
         }
@@ -250,8 +265,25 @@ std::optional<std::vector<std::string>> tokenize_route(std::string_view route) {
         if (consumed == 0) {
             return std::nullopt;
         }
-        tokens.push_back(std::move(matched));
+        // Keep contiguous ASCII/full-width digits together, including leading zeros.
+        const bool digit = matched.size() == 2 && matched[0] == 'd'
+                           && matched[1] >= '0' && matched[1] <= '9';
+        if (digit && adjacent_digit) tokens.back().push_back(matched[1]);
+        else if (digit) tokens.emplace_back(1, matched[1]);
+        else tokens.push_back(std::move(matched));
+        adjacent_digit = digit;
         pos += consumed;
+    }
+    // Collapse only BRT lines 1–4. Keep any honor and service suffix separate.
+    for (std::size_t i = 0; i + 1 < tokens.size(); ++i) {
+        if (tokens[i] != "brt" && tokens[i] != "kuai_su_gong_jiao") continue;
+        const auto n = tokens[i + 1];
+        if (n.size() != 1 || n[0] < '1' || n[0] > '4') continue;
+        auto end = i + 2;
+        if (end < tokens.size() && tokens[end] == "xian") ++end;
+        if (end < tokens.size() && tokens[end] != "qu_jian" && tokens[end] != "kuai_che") continue;
+        tokens[i] = "brt" + n;
+        tokens.erase(tokens.begin() + i + 1, tokens.begin() + end);
     }
     return tokens;
 }
@@ -300,8 +332,47 @@ std::vector<std::vector<std::int16_t>> load_route_segments(const std::filesystem
     }
     std::vector<std::vector<std::int16_t>> loaded;
     loaded.reserve(stems->size());
-    for (const auto& stem : *stems) {
+    bool saw_number = false;
+    for (std::size_t i = 0; i < stems->size(); ++i) {
+        const auto& stem = (*stems)[i];
+        if (stem.front() >= '0' && stem.front() <= '9') {
+            // The number clip already says 路. Only infer it for one trailing number.
+            const bool has_lu = i + 1 < stems->size() && (*stems)[i + 1] == "lu";
+            const bool loop_suffix = i + 3 == stems->size() && (*stems)[i + 2] == "huan"
+                                     && ((*stems)[i + 1] == "nei" || (*stems)[i + 1] == "wai");
+            const bool implicit_lu = !saw_number && (i + 1 == stems->size() || loop_suffix);
+            saw_number = true;
+            if ((has_lu || implicit_lu) && stem.size() <= 3 && stem.front() != '0') {
+                auto number = load_part(parts_dir, "route_numbers", stem, volume);
+                if (!number.empty()) {
+                    loaded.push_back(std::move(number));
+                    if (has_lu) ++i;
+                    continue;
+                }
+            }
+            // Never split 1000 into 100 + 0 or drop significant leading zeros.
+            for (char digit : stem) {
+                auto part = load_part(parts_dir, "route_tokens", std::string("d") + digit, volume);
+                if (part.empty()) return fallback();
+                loaded.push_back(std::move(part));
+            }
+            // A voice without whole-number recordings still needs the implied 路.
+            if (implicit_lu && stem.size() <= 3 && stem.front() != '0') {
+                auto lu = load_part(parts_dir, "route_tokens", "lu", volume);
+                if (!lu.empty()) loaded.push_back(std::move(lu));
+            }
+            continue;
+        }
         auto piece = load_part(parts_dir, "route_tokens", stem, volume);
+        if (piece.empty() && stem.size() == 4 && stem.starts_with("brt")) {
+            for (const auto& part : {std::string("kuai_su_gong_jiao"), "d" + stem.substr(3), std::string("xian")}) {
+                auto old = load_part(parts_dir, "route_tokens", part, volume);
+                if (old.empty()) return fallback();
+                loaded.push_back(std::move(old));
+            }
+            continue;
+        }
+        if (piece.empty() && (stem.starts_with("worker_") || stem.starts_with("youth_") || stem.starts_with("senior_"))) continue;
         if (piece.empty()) {
             return fallback();
         }

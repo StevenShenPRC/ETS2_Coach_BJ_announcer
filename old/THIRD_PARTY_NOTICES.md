@@ -41,4 +41,10 @@ EXE 由 NSIS 构建，源码位于 `installer/setup.nsi`。
 
 ## 主项目许可
 
-当前整理包未选择主项目整体许可证。维护者决定授权方式后，应补充根目录 LICENSE，并更新 README。第三方来源和原许可文件应随其对应组件保留。
+北京公交报站项目维护者有权授权的代码采用 GNU Affero General Public License version 3 only（SPDX-License-Identifier: AGPL-3.0-only）。完整条款见仓库根目录或安装目录中的 LICENSE。本程序按许可证规定提供，不附带担保。
+
+本项目基于 YSLier 的 [ETS2-CoachAnnouncer](https://github.com/YSLier/ETS2-CoachAnnouncer) 修改，加入北京公交语音编排、线路号解析和语音合成工具等功能。截至 2026-12-21，[上游主项目许可说明](https://github.com/YSLier/ETS2-CoachAnnouncer/blob/main/THIRD_PARTY_NOTICES.md#主项目许可) 仍注明未选择整体许可证。TruckDash 的 AGPL-3.0 声明仅涉及对应来源。发布包含上游代码的版本前，请确认上游授权。
+
+第三方代码、SDK、地图数据、录音及模型权重各自保留原有权利和许可条件。本声明不为权属未明确的材料另行授予许可。
+
+[本项目源码及版本标签](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/tags) 与发布版本对应。

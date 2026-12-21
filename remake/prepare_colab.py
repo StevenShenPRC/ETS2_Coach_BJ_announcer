@@ -3,6 +3,7 @@ from pathlib import Path
 import csv, json, zipfile
 from collections import Counter
 import catalog
+import route_numbers
 
 root = Path(__file__).resolve().parent
 old = root.parent / 'old/tools/bj_voice'
@@ -19,6 +20,7 @@ def save(name, header, data):
         w.writerow(header.split())
         w.writerows(data)
 
+route_numbers.generate()
 clips = {k+'.wav':t for k,t,_ in catalog.build()}
 targets = {}
 def add(path,text):
@@ -27,7 +29,7 @@ def add(path,text):
 
 for v in voices:
     for k,t in clips.items():
-        if k.startswith(v+'/parts/'):
+        if k.startswith(v+'/parts/') and '/route_numbers/' not in k:
             targets.setdefault(k.split('/',1)[1],t)
     for r in rows(old/f'synthesis_manifest_{v}.tsv'):
         if r['category']!='station_zh':
@@ -44,7 +46,7 @@ for k,t in clips.items():
     if '/stations_zh/' in k:
         assert k.split('/',1)[1].replace('stations_zh','stations_base') in targets
 assert all('stations_base/'+r['sdk_id']+'.wav' in targets for r in json.loads((root/'ETS2-1.62.3-stop-map.json').read_text(encoding='utf8'))['rows'])
-header='category rel_path language text reason'
+header='category rel_path language text reason is_short'
 save('synthesis_manifest_viewpoints.tsv','category rel_path language text needs_review',optional)
 audit=[]
 for v in voices:
@@ -58,7 +60,7 @@ for v in voices:
         else: reason='缺失'
         audit.append([v,path,clips.get(v+'/'+path,text),reason])
         if reason!='保留录音':
-            jobs.append([path.split('/')[-2],path,'ZH',text,reason])
+            jobs.append([path.split('/')[-2],path,'ZH',text,reason,int(path.startswith('parts/route_tokens/') and Path(path).stem in route_numbers.SHORT)])
     jobs.sort(key=lambda x: (not ('door_off_' in x[1] or '/tickets/' in x[1]),x[1]))
     print(v,len(jobs),Counter(x[0] for x in jobs))
     save(f'synthesis_manifest_{v}.tsv',header,jobs)
