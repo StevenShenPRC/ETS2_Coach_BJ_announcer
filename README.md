@@ -17,14 +17,14 @@
 
 ### 1.1 获取安装包
 
-在 [GitHub Releases](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases) 选择 `remake-v1.0.0-beta.1` 或更新版本，下载附件 **BeijingBus-Setup.exe**。预发布标有 Pre-release。安装包内含两套语音、两个插件、设置程序和离线编排页面，无需下载源码、训练权重或其他模组。
+在 [GitHub Releases](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases) 选择 `release-v1.2.1` 或更新的正式版本，下载附件 **BeijingBus-Setup-latest-v1.2.1.exe**。预发布标有 Pre-release。安装包内含两套语音、两个插件、设置程序和离线编排页面，无需下载源码、训练权重或其他模组。
 
 两套音色各有 398 个纯站名。安装后运行 `%LOCALAPPDATA%\CoachAnnouncer\BeijingBus-Settings.exe`，选择音色、门数、售票类型，分别开关公交场站、景区站和观景台后缀。观景台专用站名需另备。点击“打开音频编排页面”即可编辑播报顺序。设置保存后重启游戏生效。
 
 ### 1.2 安装
 
 1. 完全退出 ETS2。若已有同名 DLL 或其他报站插件，先备份。旧版用户先看[升级说明](#upgrade)。
-2. 运行 `BeijingBus-Setup.exe`，核对弹出的游戏目录。安装器优先读取 Steam 的安装记录。
+2. 运行 `BeijingBus-Setup-latest-v1.2.1.exe`，核对弹出的游戏目录。安装器优先读取 Steam 的安装记录。
 3. 如果弹出文件夹选择框，在 Steam 库中右击游戏，选择“管理 → 浏览本地文件”，找到游戏根目录。选择包含 `bin` 的那一级，例如 `D:\SteamLibrary\steamapps\common\Euro Truck Simulator 2`。该目录下应有 `bin\win_x64\eurotrucks2.exe`。
 4. 确认安装。安装器需要对游戏目录有写入权限。请使用平时玩游戏的 Windows 账户安装，语音和配置按用户保存。
 5. 启动游戏，若出现 SDK 插件确认提示，允许加载。安装完成后无需常驻运行安装器或编辑器。
@@ -190,7 +190,7 @@ auto_approach_m=1000
 | `voice_pack` | `xiaolijun` 肖丽君，`xiaoyuan` 小媛。两版均有独立站名 |
 | `volume` | `0`–`100`，`0` 为静音 |
 | `welcome`、`next`、`approaching`、`finish` | 四个场景的快捷键，可用 `Num0`–`Num9`、`F1`–`F24` 及 Ctrl、Shift、Alt 组合键。避免与游戏或其他插件冲突 |
-| `route_number` | 手动填写，例如 `专74路`。留空使用默认客车称呼。肖丽君支持 1～999 路整段录音，小媛使用同音色逐字拼接。两套均支持荣誉前缀、内外环后缀和 BRT1～4 |
+| `route_number` | 手动填写，例如 `专74路`。留空使用默认客车称呼。肖丽君和小媛均支持 1～999 路整段录音。两套均支持荣誉前缀、内外环后缀和 BRT1～4 |
 | `ticket_mode` | `auto` 双门无人售票，三、四门准无人售票。`normal` 和 `semi` 可强制指定 |
 | `suffix_line`、`suffix_tourist`、`suffix_viewpoint` | 普通站、景区站和观景台后缀，分别设置 `on` 或 `off`（默认全部 `off`） |
 | `door_mode` | `auto`、`2`、`3`、`4`。自动模式读取 `vehicle-doors.tsv`，按顺序取第一条匹配规则，无匹配时按双门处理 |
@@ -274,8 +274,14 @@ python remake/package.py
 
 构建产物写入 `remake/dist/`。打包脚本会重建音频索引，并在临时游戏目录验证安装、升级和失败回滚。自动化测试不能替代 ETS2 实机验证。
 
-[GitHub Actions 工作流](.github/workflows/remake.yml) 在分支推送、PR 和手动运行时进行构建测试。推送标签 `remake-v1.0.0-beta.1` 创建预发布，不替换 Latest。`remake-v1.0.0` 等不带后缀的版本发布为正式版。两种发布都仅附一键安装 EXE。
+[GitHub Actions 工作流](.github/workflows/remake.yml) 在分支推送、PR 和手动运行时进行构建测试。推送标签 `release-v1.2.1-beta.1` 创建预发布，不替换 Latest。`release-v1.2.1` 等不带后缀的版本发布为正式版。两种发布都仅附一键安装 EXE。
 
 [模型权重说明](remake/weights/README.md) · [合成任务与原音对照](remake/colab/comparison.tsv)
 
 更多资料见[重制版实现说明](remake/README.md)、[音频与元数据](remake/audio/README.md)、[默认预设](remake/audio/default.bjp)、[第三方资源声明](old/THIRD_PARTY_NOTICES.md)及 [RenCloud 上游项目](https://github.com/RenCloud/scs-sdk-plugin)。
+
+## 自动更新与发布
+
+从 v1.2.1 起，游戏启动时默认在独立进程检查正式版。设置程序可关闭自动更新或手动检查。安装包下载至 %LOCALAPPDATA%\CoachAnnouncer\updates，校验通过后等待游戏和设置退出再安装。安装器保留 settings.ini、已有 TSV 配置和 audio/active.bjp。安装需要对游戏目录有写权限。遇到权限问题请退出游戏后手动运行安装包。
+
+推送 release-v1.2.1 发布正式版。后缀 -alpha、-beta、-rc 及其带点号的序号形式（如 -beta.2）只发布预览版，不更新稳定通道。正式版发布后工作流向 remake 分支写入 docs-web/metadata.json，需允许 github-actions[bot] 推送。安装包未签名，SHA-256 用于核对文件与清单是否一致。GitHub 清单优先，无法读取时要求两个镜像清单一致。同步脚本与部署说明见 [下载站文档](docs-web/README.md)。

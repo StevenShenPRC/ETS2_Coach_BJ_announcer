@@ -101,9 +101,9 @@ class BusSettings : Form
         lines = File.ReadAllLines(ini);
         Font = new Font("Microsoft YaHei UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(466, 470);
+        ClientSize = new Size(466, 510);
         StartPosition = FormStartPosition.CenterScreen;
-        Text = "北京公交报站设置";
+        Text = "北京公交报站设置 v" + BuildInfo.Version;
         Choice(20, "voice_pack", "播报音色", new[] { "xiaolijun", "xiaoyuan" }, new[] { "肖丽君", "小媛" });
         Choice(68, "door_mode", "车门数量", new[] { "auto", "2", "3", "4" }, new[] { "自动识别车型", "双门", "三门", "四门" });
         Choice(116, "ticket_mode", "售票类型", new[] { "auto", "normal", "semi" }, new[] { "跟随门数（双门无人，三四门准无人）", "无人售票车", "准无人售票车" });
@@ -142,6 +142,19 @@ class BusSettings : Form
             catch (Exception ex) { MessageBox.Show(ex.Message); }
         };
         Controls.Add(save);
+        var opt = Path.Combine(root,"auto-update.off");
+        var auto = new CheckBox { Left=24, Top=453, AutoSize=true, Text="启动游戏时自动更新正式版", Checked=!File.Exists(opt) };
+        auto.CheckedChanged += (sender,e) => {
+            try { if (auto.Checked) File.Delete(opt); else File.WriteAllText(opt,"off"); }
+            catch (Exception ex) { MessageBox.Show(ex.Message); }
+        };
+        var check = new Button { Text="检查更新", Left=278, Top=447, Width=154, Height=36 };
+        check.Click += (sender,e) => {
+            try { Process.Start(Path.Combine(root,"BeijingBus-Update.exe"),"--manual"); }
+            catch (Exception ex) { MessageBox.Show(ex.Message); }
+        };
+        Controls.Add(auto);
+        Controls.Add(check);
     }
     [STAThread]
     static void Main()

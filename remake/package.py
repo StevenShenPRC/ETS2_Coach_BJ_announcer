@@ -15,6 +15,19 @@ for row in json.loads((root/'ETS2-1.62.3-stop-map.json').read_text('utf8'))['row
     if tuple(str(row[k]) for k in ('stop_class','sdk_id','x','z')) not in entries:
         raise ValueError(row)
 csc = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+import re
+ref = os.environ.get('GITHUB_REF','')
+tag = ref.removeprefix('refs/tags/release-v')
+version = tag if ref.startswith('refs/tags/release-v') else (root/'VERSION').read_text().strip()
+if not re.fullmatch(r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:alpha|beta|rc)(?:\.\d+)?)?',version):
+    raise ValueError(version)
+filename = 'BeijingBus-Setup-'+('' if '-' in version else 'latest-')+'v'+version+'.exe'
+info = out/'BuildInfo.cs'
+info.write_text(f'using System.Reflection;\n[assembly: AssemblyInformationalVersion("{version}")]\nstatic class BuildInfo {{ public const string Version="{version}"; }}\n')
+updater=out/'BeijingBus-Update.exe'
+subprocess.run([csc,'/nologo','/target:winexe','/platform:x64','/r:System.Web.Extensions.dll',
+                f'/out:{updater}',info,root/'Update.cs'],check=True)
+subprocess.run([updater,'--self-test'],check=True,timeout=15)
 settings = out/'BeijingBus-Settings.exe'
 sdk = Path(os.environ.get('NUGET_PACKAGES',Path.home()/'.nuget/packages'))/'microsoft.web.webview2/1.0.2903.40'
 refs = [sdk/'lib/net462'/f'Microsoft.Web.WebView2.{part}.dll' for part in ('Core','WinForms')]
@@ -22,12 +35,13 @@ import shutil
 for dll in [*refs,sdk/'runtimes/win-x64/native/WebView2Loader.dll']:
     shutil.copy2(dll,out/dll.name)
 subprocess.run([csc,'/nologo','/target:winexe','/platform:x64',*[f'/r:{dll}' for dll in refs],
-                f'/out:{settings}',root/'Settings.cs'],check=True)
+                f'/out:{settings}',info,root/'Settings.cs'],check=True)
 payload = out / 'payload.zip'
 with zipfile.ZipFile(payload,'w',zipfile.ZIP_DEFLATED) as z:
     for dll in [*refs,out/'WebView2Loader.dll']:
         z.write(dll,'data/'+dll.name)
     z.write(root.parent/'LICENSE','data/LICENSE')
+    z.write(updater,'data/'+updater.name)
     z.write(settings,'data/'+settings.name)
     for name in ['CoachAnnouncer.dll','scs-telemetry.dll']:
         z.write(binary/name, 'plugins/'+name)
@@ -52,12 +66,15 @@ with zipfile.ZipFile(payload,'w',zipfile.ZIP_DEFLATED) as z:
         z.write(root/'audio'/(key+'.wav'),'data/audio/'+key+'.wav')
     for name in ('catalog.js','editor.html','editor.js','default.bjp'):
         z.write(root/'audio'/name,'data/audio/'+name)
-exe = dist/'BeijingBus-Setup.exe'
+exe = dist/filename
 csc = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 subprocess.run([csc,'/nologo','/target:winexe','/platform:x64','/optimize+',
                 '/r:System.IO.Compression.dll',f'/resource:{payload},payload',
-                f'/out:{exe}',root/'Setup.cs'],check=True)
+                f'/out:{exe}',info,root/'Setup.cs'],check=True)
 subprocess.run([exe,'--self-test'],check=True,timeout=120,cwd=out)
+if os.environ.get('GITHUB_OUTPUT'):
+    with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as output:
+        print('filename='+filename,file=output)
 import hashlib
 (dist/'SHA256SUMS.txt').write_text(''.join(
     hashlib.sha256(file.read_bytes()).hexdigest()+'  '+file.name+'\n'

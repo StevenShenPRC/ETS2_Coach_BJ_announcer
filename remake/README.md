@@ -2,11 +2,11 @@
 
 项目代码许可为 [AGPL-3.0-only](../LICENSE)，适用范围及上游授权情况见[许可与来源说明](../old/THIRD_PARTY_NOTICES.md#主项目许可)。
 
-适用 Windows x64、ETS2 1.62.x 和官方 Coaches DLC。首次使用可直接下载 [BeijingBus-Setup.exe 所在发布页](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases)。首次发布前该地址可能没有对应文件。
+适用 Windows x64、ETS2 1.62.x 和官方 Coaches DLC。首次使用可直接下载 [BeijingBus-Setup-latest-v1.2.1.exe 所在发布页](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases)。首次发布前该地址可能没有对应文件。
 
 ## 安装与卸载
 
-1. 下载预发布或正式版附件 BeijingBus-Setup.exe。
+1. 下载预发布或正式版附件 BeijingBus-Setup-latest-v1.2.1.exe。
 2. 退出游戏，运行安装程序。优先读取 Steam App 227300 注册信息，未找到时手选包含 bin/win_x64/eurotrucks2.exe 的根目录。确认后安装 bin/win_x64/plugins 下的 CoachAnnouncer.dll 和 scs-telemetry.dll。目录需可写。其他遥测插件如也写入 Local\SCSTelemetry，请先排查冲突。
 3. 资源位于 %LOCALAPPDATA%\CoachAnnouncer。升级保留 settings.ini 和 TSV 表，覆盖同名音频和 DLL 前备份到 backup 下的独立目录。若旧配置为 voice_pack=original，插件会自动回退为 xiaolijun。启动时允许 SDK 插件，接客运合同试播。
 4. 退出游戏后移除本次新增的 DLL，可从备份恢复被替换的版本。如有其他程序共用遥测插件，请保留它。按需保留用户数据和日志。停用 .scs 不会卸载 DLL。
@@ -44,7 +44,7 @@ ctest --test-dir remake/out -C Release --output-on-failure
 python remake/package.py
 ~~~
 
-.github/workflows/remake.yml 在分支推送、PR 和手动触发时测试并上传 BeijingBus-Win64。推送 remake-v1.0.0-beta.1 这类标签创建预发布，纯版本标签创建正式 Release。两种发布均只附 BeijingBus-Setup.exe。安装器未签名。发布前确认素材及旧代码分发权限，并在实际游戏验证模组详情、两个 SDK 初始化、发车、到站、终点及升级。
+.github/workflows/remake.yml 在分支推送、PR 和手动触发时测试并上传带版本号的独立 EXE。推送 release-v1.2.1-beta.1 这类标签创建预发布，纯版本标签创建正式 Release。预发布附件示例为 BeijingBus-Setup-v1.2.1-beta.1.exe，正式版附件为 BeijingBus-Setup-latest-v1.2.1.exe。安装器未签名。发布前确认素材及旧代码分发权限，并在实际游戏验证模组详情、两个 SDK 初始化、发车、到站、终点及升级。
 
 ## 自定义报站
 
@@ -88,7 +88,7 @@ python remake/package.py
 | 300路内环 | 三百路 + 内 + 环 |
 | 300路外环 | 三百路 + 外 + 环 |
 
-一至两位数按数值读，整百读一百路、二百路等，其他三位数逐位读，1 读幺。当前肖丽君已收录全部 999 条，小媛暂用同音色逐字拼接，实际读法可能与整段录音不同。现有自定义整条录音优先；缺少数字整段、带前导零或超出范围时沿用旧的逐字拼接。
+一至两位数按数值读，整百读一百路、二百路等，其他三位数逐位读，1 读幺。两套音色均已收录全部 999 条。现有自定义整条录音优先；缺少数字整段、带前导零或超出范围时沿用旧的逐字拼接。
 
 将共用清单放在 Colab 的 DRIVE_ROOT，选择音色，已有权重和参考音频包时运行 0、1、5。第 5 格选 numbers，抽样 4 条依次为 73路、全国工人先锋号线路、快速公交一线车、300路。试听后设置 PREVIEW_ONLY_N=0 全量运行。两份 route_numbers_<音色>.zip 解压到 audio，路径形如 audio/xiaolijun/parts/route_numbers/300.wav。执行 python catalog.py 刷新索引。编辑器中搜索号码或选“线路数字”查看，默认列表不展开这些片段。运行 python route_numbers.py 可独立重建清单。
 
@@ -105,3 +105,9 @@ python remake/package.py
 第 5 格默认 short，从 synthesis_manifest_numbers.tsv 选取 48 个 is_short=1 的词。清单只写原文。推理时用 cut0 一次合成“测试，专……结束。”，按原采样率定长裁掉首尾，再处理静音和响度。base 同样遵循标记。numbers 包含号码、荣誉称号和快速公交，共 1009 条，不含 short。
 
 先用 PREVIEW_ONLY_N=4 试听专、昌、内、环。SHORT_HEAD_MS 和 SHORT_TAIL_MS 初值 800 和 1000 毫秒，仅供试调。两者设 0 可听完整包裹句。按音色调整后设 PREVIEW_ONLY_N=0 批量生成 route_short_音色.zip。修改裁剪参数自动切换缓存。小媛已有部分原录音，覆盖前请备份。保留原录音时用 base 中标记的缺失词。训练集分布见 [统计](../old/tools/bj_voice/training_distribution.md)。
+
+## 自动更新与发布
+
+从 v1.2.1 起，游戏启动时默认在独立进程检查正式版。设置程序可关闭自动更新或手动检查。安装包下载至 %LOCALAPPDATA%\CoachAnnouncer\updates，校验通过后等待游戏和设置退出再安装。安装器保留 settings.ini、已有 TSV 配置和 audio/active.bjp。安装需要对游戏目录有写权限。遇到权限问题请退出游戏后手动运行安装包。
+
+推送 release-v1.2.1 发布正式版。后缀 -alpha、-beta、-rc 及其带点号的序号形式（如 -beta.2）只发布预览版，不更新稳定通道。正式版发布后工作流向 remake 分支写入 docs-web/metadata.json，需允许 github-actions[bot] 推送。安装包未签名，SHA-256 用于核对文件与清单是否一致。GitHub 清单优先，无法读取时要求两个镜像清单一致。同步脚本与部署说明见 [下载站文档](../docs-web/README.md)。

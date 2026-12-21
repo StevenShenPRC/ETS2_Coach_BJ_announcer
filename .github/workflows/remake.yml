@@ -2,13 +2,24 @@ name: Beijing Bus x64
 on:
   push:
     branches: ['**']
-    tags: ['remake-v*']
+    tags: ['release-v*']
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  mirror-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            docs-web
+            remake/tests
+      - run: bash remake/tests/mirror.sh
   build:
+    outputs:
+      filename: ${{ steps.package.outputs.filename }}
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -22,37 +33,75 @@ jobs:
       - run: ctest --test-dir remake/out -C Release --output-on-failure
       - name: Restore WebView2 for the settings editor
         run: dotnet restore remake/WebView2.csproj
-      - run: python remake/package.py
-      - uses: actions/upload-artifact@v4
+      - id: package
+        run: python remake/package.py
+      - uses: actions/upload-artifact@v7
         with:
-          name: BeijingBus-Win64
-          path: remake/dist/BeijingBus-Setup.exe
+          archive: false
+          path: remake/dist/${{ steps.package.outputs.filename }}
           if-no-files-found: error
   release:
-    needs: build
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/remake-v')
+    needs: [build, mirror-test]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/release-v')
     permissions:
       contents: write
+    concurrency:
+      group: beijing-bus-publish
+      cancel-in-progress: false
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FILE: ${{ needs.build.outputs.filename }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: BeijingBus-Win64
+          ref: remake
+          sparse-checkout: docs-web
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.filename }}
           path: dist
-      - name: Publish standalone installer
+          digest-mismatch: error
+      - name: Publish standalone installer and stable metadata
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           tag="$GITHUB_REF_NAME"
-          if [[ "$tag" =~ ^remake-v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)\.[0-9]+$ ]]; then
+          v="${tag#release-v}"
+          if [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)(\.[0-9]+)?$ ]]; then
             flags=(--prerelease --latest=false)
-          elif [[ "$tag" =~ ^remake-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          elif [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             flags=(--latest)
+            if test -f docs-web/metadata.json; then
+              old=$(jq -er .version docs-web/metadata.json)
+              if [[ "$(printf '%s\n' "$old" "$v" | sort -V | tail -1)" != "$v" ]]; then
+                flags=(--latest=false)
+              fi
+            fi
           else
-            echo "::error::Invalid release tag $tag"
+            echo "::error::Invalid release tag"
             exit 1
           fi
-          gh release create "$tag" dist/BeijingBus-Setup.exe --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --title "北京公交报站 ${tag#remake-}" --notes "对应版本源码见 [源代码](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA)，许可范围见 [许可声明](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/old/THIRD_PARTY_NOTICES.md)。" --generate-notes "${flags[@]}"
+          if [[ ! -f "dist/$FILE" ]]; then
+            files=(dist/*)
+            [[ "${#files[@]}" == 1 && -f "${files[0]}" ]]
+            mv -- "${files[0]}" "dist/$FILE"
+          fi
+          [[ "$(head -c 2 "dist/$FILE")" == MZ ]]
+          gh release create "$tag" "dist/$FILE" --verify-tag --title "北京公交报站 v$v" \
+            --notes "对应版本源码见 [源代码](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA)，许可范围见 [许可声明](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/old/THIRD_PARTY_NOTICES.md)。" --generate-notes "${flags[@]}"
+          [[ "${flags[0]}" == --latest ]] || exit 0
+          sha=$(sha256sum "dist/$FILE" | cut -d' ' -f1)
+          size=$(stat -c %s "dist/$FILE")
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$FILE"
+          jq -n --arg version "$v" --arg filename "$FILE" --arg sha256 "$sha" \
+            --argjson size "$size" --arg url "$url" --arg commit "$GITHUB_SHA" \
+            '{version:$version,filename:$filename,sha256:$sha256,size:$size,url:$url,commit:$commit,
+              mirrors:[("https://www.stevenshen.cn/ETS2-BJ/"+$filename),("https://tokyo.stevenshen.top/ETS2-BJ/"+$filename)]}' >docs-web/metadata.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs-web/metadata.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: publish v$v update metadata [skip ci]"
+          git pull --rebase origin remake
+          git push origin HEAD:remake

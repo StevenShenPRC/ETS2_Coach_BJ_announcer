@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.21)
-project(CoachAnnouncer VERSION 1.0.0 LANGUAGES CXX)
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" COACH_VERSION LIMIT_COUNT 1)
+if(DEFINED ENV{GITHUB_REF} AND "$ENV{GITHUB_REF}" MATCHES "^refs/tags/release-v([0-9]+[.][0-9]+[.][0-9]+)")
+    set(COACH_VERSION "${CMAKE_MATCH_1}")
+endif()
+project(CoachAnnouncer VERSION ${COACH_VERSION} LANGUAGES CXX)
 include(CTest)
 find_package(Threads REQUIRED)
 

@@ -452,6 +452,24 @@ void Journal::run() {
     std::optional<std::string> previous_bus;
     const bool use_station_map = game_name_.find(" 1.62.") != std::string::npos;
     Announcer announcer(data_directory_, use_station_map);
+#ifdef _WIN32
+    // Keep network requests and the wait for game exit outside the plugin.
+    if (!std::getenv("COACH_PROBE_TEST_DIR")) {
+        const auto updater = data_directory_ / L"BeijingBus-Update.exe";
+        std::error_code ec;
+        if (std::filesystem::is_regular_file(updater, ec)) {
+            std::wstring command = L"\"" + updater.wstring() + L"\" --auto";
+            STARTUPINFOW si{};
+            si.cb = sizeof(si);
+            PROCESS_INFORMATION pi{};
+            if (CreateProcessW(updater.c_str(), command.data(), nullptr, nullptr, FALSE,
+                               0, nullptr, data_directory_.c_str(), &si, &pi)) {
+                CloseHandle(pi.hThread);
+                CloseHandle(pi.hProcess);
+            }
+        }
+    }
+#endif
     panel::Snapshot view;
     view.session = panel::new_session();
     panel::copy_text(view.version, COACH_PROBE_VERSION);

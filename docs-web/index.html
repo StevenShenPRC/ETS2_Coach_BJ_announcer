@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>北京公交报站 · ETS2 客运插件</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#102f30;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}main,nav,footer{width:min(1090px,90%);margin:auto}a{color:inherit;text-underline-offset:4px}nav,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:23px 0}nav b{font-size:19px}nav b:before{content:"BJ";background:#ed592d;color:white;padding:4px 8px;margin-right:10px;border-radius:6px}nav a{font-size:14px;margin-left:18px}header{background:#093e3f;color:#fcfaf2;border-radius:22px;position:relative;overflow:hidden;padding:clamp(25px,5vw,62px)}header svg{position:absolute;right:-2%;bottom:0;width:52%}header div{position:relative;max-width:52%}h1{font-size:clamp(36px,5vw,60px);letter-spacing:.025em;line-height:1.18;margin:20px 0}header small{font:bold 13px monospace;letter-spacing:.1em;color:#ffe190}header p{color:#d3e9df;margin-bottom:0}section{margin:36px 0}h2{margin:0;font-size:25px}#version{font:600 15px monospace}.links{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:17px 0}.links a{padding:20px 23px;border-radius:14px;background:white;border:1px solid #d2dad2;text-decoration:none;font-size:19px;font-weight:bold}.links a:first-child{background:#ffda75;border-color:#efc456}.links a:hover{box-shadow:0 4px 0 #0b4445;transform:translateY(-2px)}.links small{display:block;font:13px/2 monospace}.links a:after{content:'↘';float:right;margin-top:-45px;font-size:25px}.muted,footer{font-size:14px;color:#486160}code{overflow-wrap:anywhere;background:#e5ebe4;padding:2px 5px;border-radius:4px}details{border-top:1px solid #ccd6d0;padding:14px 0}summary{font-weight:bold;cursor:pointer}li{padding:5px}footer{padding:22px 0;border-top:1px solid #ccd6d0}button{background:none;border:0;text-decoration:underline;cursor:pointer;color:inherit}#hash{user-select:all}
+@media(max-width:740px){.links{grid-template-columns:1fr}header div{max-width:none}header svg{position:relative;width:100%;display:block;margin:15px auto -25px}nav a{margin:0 12px 0 0}.links a{padding:13px 19px}ol{padding-left:22px}}
+</style>
+</head>
+<body>
+<nav><b>北京公交报站</b><div><a href="#bj-download">下载</a><a href="#guide">安装指南</a><a href="https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/tree/remake">GitHub ↗</a></div></nav>
+<main>
+<header>
+<div><small>ETS2 COACHES &nbsp; / &nbsp; WINDOWS X64</small>
+<h1>下一站，<br>欧洲大陆。</h1>
+<p>在《欧洲卡车模拟 2》的客运旅途中，听见熟悉的北京公交报站声。肖丽君和小媛两套音色随包安装，支持自动报站和自定义播报顺序。</p></div>
+<svg viewBox="0 0 520 310" role="img" aria-label="三百路内环公交车插画">
+<path d="M10 214H130Q166 214 166 178V99Q166 60 205 60H520" fill="none" stroke="#30716b" stroke-width="7"/>
+<g fill="#fbd67a"><circle cx="54" cy="214" r="7"/><circle cx="166" cy="127" r="7"/><circle cx="343" cy="60" r="7"/></g>
+<circle cx="385" cy="114" r="77" fill="#ffcf67"/>
+<path d="M2 274H520" stroke="#a4d0b7" stroke-width="3"/>
+<g transform="translate(63 92)">
+<rect x="0" y="0" width="370" height="166" rx="20" fill="#fff6d9"/>
+<rect x="10" y="11" width="350" height="96" rx="10" fill="#102f30"/>
+<path d="M0 115H370V150H0Z" fill="#ee6037"/>
+<path d="M7 130H365" stroke="#f7b953" stroke-width="5"/>
+<path d="M63 13V105M125 13V105M187 13V105M248 13V105" stroke="#fff6d9" stroke-width="6"/>
+<path d="M267 49H350V96H267ZM18 23H52V96H18ZM74 23H114V96H74ZM136 23H176V96H136ZM198 23H237V96H198Z" fill="#487e78"/>
+<text x="305" y="37" font-size="17" font-weight="bold" text-anchor="middle" fill="#ffcf67">300 内环</text>
+<g fill="#172d30" stroke="#fff6d9" stroke-width="5"><circle cx="69" cy="156" r="26"/><circle cx="285" cy="156" r="26"/></g>
+<g fill="#bdd0ba"><circle cx="69" cy="156" r="10"/><circle cx="285" cy="156" r="10"/></g><rect x="339" y="132" width="25" height="12" rx="5" fill="#fff8d7"/>
+</g></svg>
+</header>
+<section id="bj-download">
+<div class="bar"><h2>下载正式版</h2><span id="version" aria-live="polite">正在读取版本…</span></div>
+<div class="links">
+<a id="cn" href="https://www.stevenshen.cn/ETS2-BJ/">主站下载<small>www.stevenshen.cn</small></a>
+<a id="jp" href="https://tokyo.stevenshen.top/ETS2-BJ/">东京镜像<small>tokyo.stevenshen.top</small></a>
+<a id="gh" href="https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases/latest">GitHub<small>Releases / Latest</small></a>
+</div>
+<p class="muted" id="note">两个站点每日同步，发布当天如遇链接失效，请先用 GitHub。</p>
+<details id="check" hidden><summary>核对安装包 SHA-256</summary><code id="hash"></code> <button type="button" id="copy">复制</button></details>
+</section>
+<section id="guide"><h2>首次安装</h2>
+<ol><li>准备 Windows 64 位、ETS2 1.62.x 和已启用的官方 Coaches DLC。先退出游戏及报站设置。</li>
+<li>从上方任一来源下载 EXE。运行后确认游戏根目录，等待安装进度完成。首次启动游戏时允许加载 SDK 插件。</li>
+<li>打开 <code>%LOCALAPPDATA%\CoachAnnouncer\BeijingBus-Settings.exe</code> 选择音色、车型和线路。进入客运合同后，用小键盘 1、2、3、5 分别试播发车、下一站、到站和终点。</li></ol>
+<details open><summary>线路号怎么填？</summary><p>例如 <code>专73路</code>、<code>300路内环</code> 或 <code>全国工人先锋号线路5路</code>。两套音色都含 1～999 路整段录音。<code>BRT1</code> 至 <code>BRT4</code> 播放快速公交整句并跳过动态售票提示。</p></details>
+<details><summary>怎么更改播报顺序？</summary><p>在设置中打开音频编排，按场景调整片段和停顿。点击应用后写入 <code>audio\active.bjp</code>，下次播报生效。内嵌页面需要 WebView2 运行时。</p></details>
+<details><summary>怎么更新？下载失败怎么办？</summary><p>旧版用户请先手动安装 v1.2.1 或更高版本。启动游戏后自动检查正式版，下载并校验后等待游戏和设置退出再安装。可在设置窗口关闭自动更新或手动检查。下载失败时，可去抖音 Steven__Shen 或哔哩哔哩 Steven__Shen 的视频中找网盘下载链接。</p></details>
+</section></main>
+<footer><span>北京公交报站 · 非官方游戏插件</span><a href="https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases">全部版本及预发布 ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+fetch('metadata.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{
+ const file='BeijingBus-Setup-latest-v'+m.version+'.exe';
+ if(!/^\d+\.\d+\.\d+$/.test(m.version)||m.filename!==file||!/^[0-9a-f]{64}$/.test(m.sha256)||!Number.isSafeInteger(m.size)||m.size<=0)throw Error();
+ $('version').textContent='v'+m.version+' · '+(m.size/1048576).toFixed(1)+' MiB · EXE';
+ $('cn').href='https://www.stevenshen.cn/ETS2-BJ/'+file;
+ $('jp').href='https://tokyo.stevenshen.top/ETS2-BJ/'+file;
+ $('gh').href='https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases/download/release-v'+m.version+'/'+file;
+ $('check').hidden=false;$('hash').textContent=m.sha256;
+ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(m.sha256);$('copy').textContent='已复制'}catch{$('copy').textContent='请选中并复制'}};
+}).catch(()=>{
+ $('version').textContent='暂未取得版本信息';
+ $('note').textContent='请从 GitHub Releases 下载，或稍后再试。';
+ $('cn').hidden=$('jp').hidden=true;
+});
+</script></body></html>

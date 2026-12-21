@@ -22,14 +22,18 @@ class Setup {
         }
         return "";
     }
-    static void Install(string root, string data) {
+    static void Install(string root, string data, Action<int,int,string> progress=null) {
         if (!Valid(root)) throw new IOException("请选择包含 bin\\win_x64\\eurotrucks2.exe 的游戏根目录。");
         string plugins = Path.Combine(root, bin, "plugins");
         string backup = Path.Combine(data, "backup", Guid.NewGuid().ToString("N"));
         var undo = new Stack<Action>();
         using (var zip = new ZipArchive(Assembly.GetExecutingAssembly().GetManifestResourceStream("payload"))) {
             try {
+                int index=0;
                 foreach (var item in zip.Entries) {
+                    ++index;
+                    if(progress!=null && (index%12==1 || index==zip.Entries.Count))
+                        progress(index,zip.Entries.Count,item.Name);
                     bool dll = item.FullName.StartsWith("plugins/");
                     string name = item.FullName.Substring(item.FullName.IndexOf('/')+1);
                     if (Path.IsPathRooted(name) || name.Contains("..") || name.Contains(":")) throw new InvalidDataException();
@@ -45,6 +49,7 @@ class Setup {
                     using (var input = item.Open())
                     using (var output = File.Create(target)) input.CopyTo(output);
                 }
+                File.WriteAllText(Path.Combine(data,"game-root.txt"),root);
             } catch {
                 bool failed = false;
                 while (undo.Count > 0) try { undo.Pop()(); } catch { failed = true; }
@@ -52,6 +57,29 @@ class Setup {
                 throw;
             }
         }
+    }
+    static void InstallWithProgress(string root,string data) {
+        Exception error=null;
+        using(var form=new Form{Text="北京公交报站 v"+BuildInfo.Version,Width=510,Height=156,
+                StartPosition=FormStartPosition.CenterScreen,ControlBox=false,FormBorderStyle=FormBorderStyle.FixedDialog}) {
+            var label=new Label{Left=22,Top=20,Width=455,Height=25,Text="正在准备安装…"};
+            var bar=new ProgressBar{Left=22,Top=56,Width=450,Height=22};
+            form.Controls.Add(label);
+            form.Controls.Add(bar);
+            form.Shown+=async (s,e)=>{
+                try {
+                    await System.Threading.Tasks.Task.Run(()=>Install(root,data,(i,total,name)=>{
+                        form.Invoke(new Action(()=>{
+                            bar.Maximum=total; bar.Value=i;
+                            label.Text=String.Format("正在复制  {0}/{1}    {2:P0}    {3}",i,total,(double)i/total,name);
+                        }));
+                    }));
+                } catch(Exception ex) {error=ex;}
+                finally {form.Close();}
+            };
+            Application.Run(form);
+        }
+        if(error!=null) throw error;
     }
     [STAThread]
     static int Main(string[] args) {
@@ -65,6 +93,8 @@ class Setup {
                 Install(root,data);
                 if (!File.ReadAllText(Path.Combine(data,"LICENSE")).Contains("GNU AFFERO GENERAL PUBLIC LICENSE") ||
                     !File.ReadAllText(Path.Combine(data,"THIRD_PARTY_NOTICES.md")).Contains("AGPL-3.0-only")) return 1;
+                if(!File.Exists(Path.Combine(data,"BeijingBus-Update.exe")) ||
+                   File.ReadAllText(Path.Combine(data,"game-root.txt"))!=root) return 1;
                 File.WriteAllText(Path.Combine(data,"settings.ini"),"custom");
                 Install(root,data);
                 foreach (string file in new[]{
@@ -94,16 +124,28 @@ class Setup {
         }
         Application.EnableVisualStyles();
         try {
-            var path = Locate();
+            bool update=args.Length==2 && args[0]=="--update";
+            string data=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CoachAnnouncer");
+            var savedPath=Path.Combine(data,"game-root.txt");
+            if(update) {
+                try {
+                    using(var parent=Process.GetProcessById(int.Parse(args[1])))
+                        if(parent.ProcessName=="BeijingBus-Update" && !parent.WaitForExit(15000))
+                            throw new IOException("请先关闭更新程序。");
+                } catch(ArgumentException) {}
+            }
+            var path = update && File.Exists(savedPath) ? File.ReadAllText(savedPath) : Locate();
             if (!Valid(path)) using (var folder = new FolderBrowserDialog()) {
                 folder.Description = "请选择 Euro Truck Simulator 2 根目录";
                 if (folder.ShowDialog()!=DialogResult.OK) return 0;
                 path = folder.SelectedPath;
             }
-            if (MessageBox.Show("将安装北京公交报站和 RenCloud 遥测插件，备份并替换同名 DLL。\n"+path,
+            if (!update && MessageBox.Show("将安装北京公交报站和 RenCloud 遥测插件，备份并替换同名 DLL。\n"+path,
                 "北京公交报站",MessageBoxButtons.OKCancel)!=DialogResult.OK) return 0;
             if (Process.GetProcessesByName("eurotrucks2").Length>0) throw new IOException("请先退出 ETS2。");
-            Install(path,Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CoachAnnouncer"));
+            if(Process.GetProcessesByName("BeijingBus-Settings").Length>0) throw new IOException("请先退出报站设置。");
+            InstallWithProgress(path,data);
+            if(update) return 0;
             string spfNote = "";
             string spfDll = Path.Combine(path, bin, "plugins", "spf-framework.dll");
             string spfLocDir = Path.Combine(path, bin, "plugins", "spfAssets", "localization");
