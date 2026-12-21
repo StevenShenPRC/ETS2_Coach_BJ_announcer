@@ -1,0 +1,12 @@
+{
+  "version": "1.2.3",
+  "filename": "BeijingBus-Setup-v1.2.3.exe",
+  "sha256": "8cacc4877a6e15df05a3db4354399d63796e740d9294542af517abba04a65fce",
+  "size": 154069504,
+  "url": "https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases/download/release-v1.2.3/BeijingBus-Setup-v1.2.3.exe",
+  "commit": "86f6880abf950917d36f2618349d308e4bd80242",
+  "mirrors": [
+    "https://www.stevenshen.cn/ETS2-BJ/BeijingBus-Setup-latest-v1.2.3.exe",
+    "https://tokyo.stevenshen.top/ETS2-BJ/BeijingBus-Setup-latest-v1.2.3.exe"
+  ]
+}
