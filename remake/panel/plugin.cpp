@@ -1,5 +1,5 @@
 #include "panel_snapshot.hpp"
-#include "SPF_Config_API.h"
+#include <SPF_Config_API.h>
 
 #include <SPF_KeyBinds_API.h>
 #include <SPF_Localization_API.h>
@@ -542,7 +542,7 @@ float width() {
 void banner() {
     auto* ui = panel.ui;
     const auto line = ui->UI_GetTextLineHeightWithSpacing();
-    if (ui->UI_BeginChild("##coach-banner", 0, line * 2.55f, true, SPF_WINDOW_FLAG_NO_SCROLLBAR)) {
+    if (ui->UI_BeginChild("##coach-banner", 0, line * (width() > line * 21 ? 3.5f : 4.5f), true, SPF_WINDOW_FLAG_NO_SCROLLBAR)) {
         heading(Icon::coach, label("CoachAnnouncer", "CoachAnnouncer 客运广播"));
         if (width() > line * 21) {
             same();
@@ -550,6 +550,7 @@ void banner() {
         } else {
             colored(connection(), linked() ? mint : amber);
         }
+        if (ui->UI_Button(label("Open settings", "打开设置"), 0, 0)) send(Operation::open_settings);
     }
     ui->UI_EndChild();
 }
@@ -564,7 +565,7 @@ void feedback() {
         case Result::inactive: msg = label("CoachAnnouncer disconnected.", "广播核心连接已断开。"); break;
         case Result::stale: msg = label("The route or session changed. Try again.", "线路或会话已变化，请重试。"); break;
         case Result::invalid: msg = label("Invalid selection or shortcut conflict.", "选项无效或快捷键冲突。"); break;
-        case Result::write_failed: msg = label("Could not save settings.ini.", "无法保存 settings.ini。"); break;
+        case Result::write_failed: msg = label("Could not save settings.json.", "无法保存 settings.json。"); break;
         case Result::unavailable: msg = label("Action unavailable or timed out.", "操作暂不可用或已超时。"); break;
     }
     colored(msg, panel.result == Result::applied ? mint : amber);
@@ -929,6 +930,8 @@ void settings_tab() {
          + "  ·  SDK " + version(v.game_sdk_version));
     if (a.invalid_config_entries) {
         detail(label("Invalid settings", "无效配置条目"), std::to_string(a.invalid_config_entries));
+        colored(label("Cannot write settings. Close the game and check settings.json, legacy files or backups.",
+                      "无法写入配置。请退出游戏，检查 settings.json、旧配置或备份。"), amber);
     }
     if (v.log_path[0] && ui->UI_Button(label("Copy log path", "复制日志路径"), 0, 0)) {
         ui->UI_SetClipboardText(v.log_path);
@@ -1012,7 +1015,7 @@ void build_manifest(SPF_Manifest_Builder_Handle* builder, const SPF_Manifest_Bui
     api->Info_SetDescriptionKey(builder, "plugin.description");
     api->Info_SetDescriptionLiteral(builder,
         "在游戏内控制北京公交语音包、线路号、车门与售票规则、站名后缀、试听及广播设置。");
-    api->Info_SetMinFrameworkVersion(builder, "1.2.6");
+    api->Info_SetMinFrameworkVersion(builder, COACH_SPF_MIN_VERSION);
 
     api->Policy_SetAllowUserConfig(builder, true);
     api->Policy_AddConfigurableSystem(builder, "settings");

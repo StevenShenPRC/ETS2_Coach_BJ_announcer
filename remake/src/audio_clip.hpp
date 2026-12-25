@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <string>
+#include <optional>
 #include <string_view>
 #include <vector>
 
@@ -37,6 +38,8 @@ struct BroadcastRequest {
     bool suffix_line{false}, suffix_tourist{false}, suffix_viewpoint{false};
     bool tourist_job{};
     std::string viewpoint_id{};
+    // An empty JSON preset uses the bundled default. No value means a legacy caller.
+    std::optional<std::string_view> preset{};
 };
 
 Clip load_clip(const std::filesystem::path& directory, Action action,

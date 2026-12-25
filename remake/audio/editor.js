@@ -57,8 +57,10 @@ function resolve(id) {
   if (id==='@voice/parts/carriers/finish-05' && !clips.has(v+'/parts/carriers/finish-05')) return 'xiaolijun/parts/carriers/finish-05';
   return fixed[id] || id.replace(/^@voice\//,v+'/');
 }
+let metadata = Object.create(null);
 function info(id) {
-  const c = clips.get(resolve(id));
+  const key=resolve(id), original=clips.get(key);
+  const c=original && Object.hasOwn(metadata,key) ? {...original,text:metadata[key]} : original;
   if (Object.hasOwn(vars,id)) return {...c,name:vars[id][0],type:'动态字段',speaker:'',text:vars[id][1]+' · '+(c?.text||'')};
   if (!c) return {type:'缺失素材',name:id,text:'请切换音色或更换片段',seconds:0};
   return id.startsWith('@voice/') ? {...c,speaker:'跟随音色'} : c;
@@ -108,7 +110,11 @@ function refreshNames(selected) {
   $('presets').value=selected;
 }
 refreshNames(defaultName);
+function modified() {
+  window.dispatchEvent(new Event('bj-modified'));
+}
 function change(edit) {
+  modified();
   stop();
   historyStack.push([scene,structuredClone(data)]);
   if (historyStack.length>80) historyStack.shift();
@@ -157,6 +163,14 @@ function row(id,i=-1) {
   const buttons=el('div','actions');
   buttons.append(button('▶','试听片段',()=>preview([{id,ms:0}],[item])));
   if (i<0) {
+    if (clips.has(id)) buttons.append(button('✎','编辑素材说明',()=>{
+      const text=prompt('编辑素材说明（不改写 WAV）。清空可恢复原文。',c.text);
+      if (text===null) return;
+      if (text.length>1024) return message('说明最多 1024 个字符。',true);
+      if (text.trim()) metadata[id]=text.trim(); else delete metadata[id];
+      modified(); filter(); draw();
+      message('说明已修改，请保存到游戏或导出 JSON。');
+    }));
     buttons.append(button('＋','追加片段',()=>{
       change(seq=>seq.push({id,ms:100}));
       $('list').scrollTop=$('list').scrollHeight;
@@ -191,7 +205,17 @@ function filter() {
       &&[id,c.text,c.type,c.name,id.includes('/route_numbers/')?c.name+'路':''].join(' ').toLowerCase().includes(q);
   });
   $('count').textContent=ids.length+' 项';
-  $('bank').replaceChildren(...ids.map(id=>row(id)));
+  const results=$('bank');
+  results.replaceChildren();
+  // Render a page at a time instead of creating thousands of draggable rows on startup.
+  function more(start) {
+    results.append(...ids.slice(start,start+48).map(id=>row(id)));
+    if (start+48<ids.length) {
+      const next=button('显示更多','显示更多',()=>{next.remove();more(start+48);});
+      results.append(next);
+    }
+  }
+  more(0);
   $('bank').scrollTop=0;
 }
 function draw() {
@@ -235,7 +259,7 @@ function preview(seq,items) {
   start(0);
 }
 $('play').onclick=()=>playing?stop():preview(example(data[scene]),[...$('list').querySelectorAll('.row')].filter((_,i)=>example([data[scene][i]]).length));
-$('undo').onclick=()=>{stop();[scene,data]=historyStack.pop();draw();};
+$('undo').onclick=()=>{modified();stop();[scene,data]=historyStack.pop();draw();};
 $('clear').onclick=()=>change(seq=>seq.splice(0));
 $('reset').onclick=()=>change(()=>data[scene]=parse(library.preset)[scene]);
 $('search').oninput=$('category').onchange=$('speaker').onchange=filter;
@@ -259,7 +283,7 @@ $('exportBtn').onclick=()=>{
     const a=el('a','');
     a.href=URL.createObjectURL(new Blob([encode()],{type:'text/plain'}));a.download='active.bjp';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    message('将 active.bjp 放在游戏报站插件的 audio 目录，下一次广播读取。');
+    message('已导出 BJP。请在桌面设置中导入，并保存到游戏。');
   } catch(e){message(e.message,true);}
 };
 $('importBtn').onclick=()=>$('file').click();
@@ -270,50 +294,24 @@ $('file').onchange=async()=>{
   } catch(e){message(e.message,true);}
   $('file').value='';
 };
-const host = location.origin==='https://editor.invalid' && window.chrome?.webview;
-if (host) {
-  $('apply').disabled=true;
-  host.addEventListener('message',({data:msg})=>{
-    $('apply').disabled=false;
-    try {
-      if (msg.startsWith('load:')) {
-        data=parse(msg.slice(5)); draw(); message('已载入游戏当前编排。');
-      } else if (msg==='saved') message('已写入 audio/active.bjp，下次广播生效。');
-      else if (msg.startsWith('error:')) throw Error(msg.slice(6));
-    } catch(e) {message('无法读写游戏预设，'+e.message,true);}
-  });
-  host.postMessage('load');
-}
-$('apply').onclick=()=>{
-  if (host) {
-    try {host.postMessage('save:'+encode());$('apply').disabled=true;}
-    catch(e){message(e.message,true);}
-    return;
-  }
-  $('copyResult').textContent=''; $('install').showModal(); };
-$('dismiss').onclick=()=>$('install').close();
-$('copyPath').onclick=async()=>{
-  const input=$('targetPath');
-  input.focus(); input.select();
-  try { await navigator.clipboard.writeText(input.value); $('copyResult').textContent='路径已复制'; }
-  catch {
-    let copied=false;
-    try { copied=document.execCommand('copy'); } catch {}
-    $('copyResult').textContent=copied?'路径已复制':'路径已选中，请按 Ctrl+C 复制';
-  }
-};
-$('chooseDir').onclick=async()=>{
-  $('install').close();
-  try {
-    const text=encode();
-    if (!window.showDirectoryPicker) throw Error('此浏览器请使用导出功能，或改用 Edge / Chrome。');
-    const dir=await showDirectoryPicker({id:'coach-audio',mode:'readwrite'});
-    try {await dir.getFileHandle('default.bjp');await dir.getDirectoryHandle('xiaolijun');}
-    catch {throw Error('请选择 %LOCALAPPDATA%\\CoachAnnouncer\\audio，需已安装新版插件。');}
-    const file=await dir.getFileHandle('active.bjp',{create:true});
-    const stream=await file.createWritable();
-    await stream.write(text);await stream.close();
-    message('已写入 '+dir.name+'/active.bjp，下次广播时读取该目录的预设。');
-  } catch(e){if (e.name!=='AbortError') message(e.message,true);}
+window.busEditor = {
+  read:()=>({preset:encode(),metadata:{...metadata}}),
+  load(config) {
+    const next=parse(config.preset||library.preset);
+    const notes=config.metadata||{};
+    if (Array.isArray(notes)||typeof notes!=='object'||Object.values(notes).some(v=>typeof v!=='string'||v.length>1024))
+      throw Error('素材说明格式错误。');
+    stop();
+    data=next;
+    historyStack=[];
+    metadata=Object.assign(Object.create(null),notes);
+    $('voice').value=config.voice_pack||'xiaolijun';
+    $('doors').value=['2','3','4'].includes(config.door_mode)?config.door_mode:'2';
+    refreshNames(defaultName);
+    filter();draw();
+  },
+  stop,message
 };
 filter();draw();
+if (location.origin==='https://editor.invalid')
+  message('正在载入设置。若无响应，请检查安装包内的 settings.js。');

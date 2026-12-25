@@ -60,6 +60,7 @@ struct Session {
     std::optional<coach::Position> position;
     std::uint64_t position_frame{};
     bool bus_active{};
+    bool pending_job_configuration{};
     scs_timestamp_t last_navigation{};
     std::array<NavigationChannel, 4> navigation{{
         {SCS_TELEMETRY_TRUCK_CHANNEL_speed, "speed_mps", {}},
@@ -140,6 +141,9 @@ SCSAPI_VOID on_event(scs_event_t event, const void* info, scs_context_t context)
     switch (event) {
         case SCS_TELEMETRY_EVENT_frame_start:
             ++state.frame.number;
+            // SCS delivers configuration changes before the following frame_start.
+            state.frame.job_configured_before_start = state.pending_job_configuration;
+            state.pending_job_configuration = false;
             if (const auto* frame = static_cast<const scs_telemetry_frame_start_t*>(info)) {
                 state.frame.timing = *frame;
                 if (frame->flags & SCS_TELEMETRY_FRAME_START_FLAG_timer_restart) {
@@ -170,8 +174,10 @@ SCSAPI_VOID on_event(scs_event_t event, const void* info, scs_context_t context)
                     || id == "car_job") {
                     if (id == SCS_TELEMETRY_CONFIG_bus_job) {
                         state.bus_active = cfg->attributes && cfg->attributes->name;
+                        state.pending_job_configuration = true;
                     } else if (cfg->attributes && cfg->attributes->name) {
                         state.bus_active = false;
+                        state.pending_job_configuration = true;
                     }
                     capture(state, Kind::configuration, cfg->id, cfg->attributes, true);
                 } else if (id == SCS_TELEMETRY_CONFIG_truck && cfg->attributes) {

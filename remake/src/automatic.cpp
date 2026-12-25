@@ -149,9 +149,9 @@ void Automatic::observe(const Route& route, const Record& record, Clock::time_po
         cooldown_ = now + 5s;
         return;
     }
-    if (*distance > limit || *distance <= 60 || !last_distance_) {
+    if (*distance > limit) outside_zone_ = true;
+    if (*distance <= 60 || !last_distance_ || (use_gps && *distance > limit)) {
         approach_samples_ = 0;
-        if (*distance > limit) outside_zone_ = true;
     } else {
         const double gain = *last_distance_ - *distance;
         // Compare projected closure with actual motion when world position is available.

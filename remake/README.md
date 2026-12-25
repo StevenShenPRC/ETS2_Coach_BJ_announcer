@@ -2,14 +2,20 @@
 
 项目代码许可为 [AGPL-3.0-only](../LICENSE)，适用范围及上游授权情况见[许可与来源说明](../old/THIRD_PARTY_NOTICES.md#主项目许可)。
 
-适用 Windows x64、ETS2 1.62.x 和官方 Coaches DLC。首次使用可直接下载 [BeijingBus-Setup-v1.2.1.exe 所在发布页](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases)。首次发布前该地址可能没有对应文件。
+## 2.0.0-beta.1 · 开发版
+
+适用于 Windows x64 和 ETS2 1.62.x Coaches。开发中的版本请以 [发布页](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases) 实际附件为准。
 
 ## 安装与卸载
 
-1. 下载预发布或正式版附件 BeijingBus-Setup-v1.2.1.exe。
-2. 退出游戏，运行安装程序。优先读取 Steam App 227300 注册信息，未找到时手选包含 bin/win_x64/eurotrucks2.exe 的根目录。确认后安装 bin/win_x64/plugins 下的 CoachAnnouncer.dll 和 scs-telemetry.dll。目录需可写。其他遥测插件如也写入 Local\SCSTelemetry，请先排查冲突。
-3. 资源位于 %LOCALAPPDATA%\CoachAnnouncer。升级保留 settings.ini 和 TSV 表，覆盖同名音频和 DLL 前备份到 backup 下的独立目录。若旧配置为 voice_pack=original，插件会自动回退为 xiaolijun。启动时允许 SDK 插件，接客运合同试播。
-4. 退出游戏后移除本次新增的 DLL，可从备份恢复被替换的版本。如有其他程序共用遥测插件，请保留它。按需保留用户数据和日志。停用 .scs 不会卸载 DLL。
+1. 退出游戏和设置程序，运行 BeijingBus-Setup-v2.0.0-beta.1.exe。自动定位失败时选择包含 bin/win_x64/eurotrucks2.exe 的游戏根目录。桌面和开始菜单快捷方式默认不勾选。
+2. 资源位于 %LOCALAPPDATA%\CoachAnnouncer。确认安装后可打开设置。再次运行安装器可执行修复、升级或卸载。不要在其他 MOD 需要现有框架时强行覆盖共享文件。
+3. 首次打开设置或启动游戏时，程序读取旧 settings.ini 和 audio/active.bjp 并创建 settings.json。已有有效 JSON 优先，损坏时请先备份，再检查旧配置和 .bak 文件。旧格式后续改动不会自动导入。游戏运行期间由 DLL 写入，离线时由桌面程序加锁保存。出现冲突时先导出草稿，再载入最新配置。
+4. 在 Windows「已安装的应用」或安装器内选择卸载。核对预览中的删除和保留路径。配置、预设、备份和自定义素材默认保留，可分别选择删除。仅处理有记录的共享组件，不清空游戏插件目录。
+
+> **共享 SDK** · 删除 SPF、spfAssets 或遥测 DLL 可能使其他 MOD 无法运行。无法确认依赖时建议保留。
+>
+> **修改过的录音** · 重装只能恢复官方版本。删除前请先另存副本，备份目标应在卸载目录外。
 
 ## 旧版功能核对
 
@@ -24,34 +30,45 @@
 |语音包选项|已移除原版四语包（`original`）与 `language` 设置项，仅保留肖丽君（`xiaolijun`）与小媛（`xiaoyuan`）；旧配置中的 `original` 会自动回退为 `xiaolijun`。默认禁用三类站名后缀（`suffix_*=off`）。bj-en 的两条英文提示已接入，英文提示后的站名复用中文音频。|
 |面板与诊断|保留日志、状态和控制接口。已集成新版 SPF 游戏内面板 `CoachAnnouncerPanel`（含完整 `localization/en.json`、`zh.json`，默认左 Ctrl + 左 Shift + F8），覆盖线路查看、切换目标、试听、停止、语音包、线路号、车门规则、售票类型、站名后缀、宣传语、自动播报、音频重扫与编排页路径复制，需配合 SPF Framework 1.2.6+ 使用。同时保留独立 Windows 设置窗口。日志在 logs 下。|
 
+读档时，插件保留游戏在计时器重置所属帧发送的 `bus_job` 配置，并重新采样车辆状态。如果游戏没有重发配置，插件清除旧线路并等待新的 `bus_job`。可在日志中用 `job_configured_before_start` 核对读档时序。
+
+中间站预报使用车身世界坐标和已知站点坐标，按地图比例估算接近距离。已知站点来自随包地图表或游戏确认到站后学习的位置。SDK 的导航剩余距离只有一个数值，公开接口未提供途经点列表或各途经点的剩余路程。实测预报时可在日志中检查 `world_position`、`bus_job` 区段和初始化记录中的 `station_map_points`。
+
 ## 开发与发布
 
-重制版从 old/src 迁移，原生合同接口使用 old/third_party/scs_sdk，SPF 接口头文件使用 old/third_party/spf。上游 [RenCloud/scs-sdk-plugin](https://github.com/RenCloud/scs-sdk-plugin) 通过 Git Submodule 链接至 `remake/vendor/scs-sdk-plugin`（跟踪 `master` 分支），克隆或更新方式如下：
+重制版从 old/src 迁移，原生合同接口使用 old/third_party/scs_sdk，SPF 接口与运行时按 sdk-versions.json 锁定。上游 [RenCloud/scs-sdk-plugin](https://github.com/RenCloud/scs-sdk-plugin) 通过 Git Submodule 链接至 `remake/vendor/scs-sdk-plugin`（跟踪 `master` 分支），克隆或更新方式如下：
 
 ~~~powershell
 git submodule update --init --recursive
-git submodule update --remote remake/vendor/scs-sdk-plugin
 ~~~
 
-两个 DLL 共用同一版共享内存结构（修订号 12），升级上游子模块后需一起重建并复测。构建仍依赖 old 的 SDK、SPF 头文件、测试和声明文件。若 SPF 框架界面显示 i18n 键名，请检查游戏目录下 `bin\win_x64\plugins\spfAssets\localization\` 与 `bin\win_x64\plugins\spfPlugins\CoachAnnouncerPanel\localization\` 是否完整。
+两个 DLL 共用同一版共享内存结构（修订号 12），升级上游子模块后需一起重建并复测。构建仍依赖 old 的 SCS SDK、测试和声明文件。若 SPF 框架界面显示 i18n 键名，请检查游戏目录下 `bin\win_x64\plugins\spfAssets\localization\` 与 `bin\win_x64\plugins\spfPlugins\CoachAnnouncerPanel\localization\` 是否完整。
 
-在仓库根目录使用 Visual Studio 2022 C++、Windows SDK、CMake、Python 3 和 .NET Framework 4.5+。
+在仓库根目录使用 Visual Studio 2022 C++、Windows SDK、CMake、Python 3.12、Node 22、.NET SDK 和 .NET Framework 4.8。可设置 SPF_ARCHIVES 指向含两个官方原名 ZIP 的本地目录。校验 SHA256 后，面板和测试宿主共用同一版本的 API。
 
 ~~~powershell
+python remake/tests/test_spf.py
+python remake/spf.py
 cmake -S remake -B remake/out -A x64
 cmake --build remake/out --config Release --parallel 4
 ctest --test-dir remake/out -C Release --output-on-failure
+dotnet restore remake/WebView2.csproj
+npm ci --prefix remake/ui --ignore-scripts --no-audit --no-fund
+npm run build --prefix remake/ui
+python -m pip install playwright
+python -m playwright install chromium
+python remake/tests/editor_ui.py
 python remake/package.py
 ~~~
 
-.github/workflows/remake.yml 在~~分支推送、~~PR 和手动触发时测试（手动选择 release-v 标签时也发布）并上传带版本号的独立 EXE。推送 release-v1.2.1-beta.1 这类标签创建预发布，纯版本标签创建正式 Release。预发布附件示例为 BeijingBus-Setup-v1.2.1-beta.1.exe，正式版附件为 BeijingBus-Setup-v1.2.1.exe。安装器未签名。发布前确认素材及旧代码分发权限，并在实际游戏验证模组详情、两个 SDK 初始化、发车、到站、终点及升级。
+.github/workflows/remake.yml 在~~分支推送、~~PR 和手动触发时测试（手动选择 release-v 标签时也发布）并上传带版本号的独立 EXE。推送 release-v2.0.0-beta.1 这类标签创建预发布，纯版本标签创建正式 Release。预发布附件示例为 BeijingBus-Setup-v2.0.0-beta.1.exe，正式版附件为 BeijingBus-Setup-v2.0.0.exe。安装器未签名。发布前确认素材及旧代码分发权限，并在实际游戏验证模组详情、两个 SDK 初始化、发车、到站、终点及升级。
 
 ## 自定义报站
 
 双击 audio/editor.html。安装版位于 %LOCALAPPDATA%\CoachAnnouncer\audio。使用 Edge 或 Chrome，无需联网。左侧按类型、音色、台词搜索，拖到右侧插入；每个场景可清空、重复片段或只放固定语句。站名块的下拉框切换目标，停顿单位为毫秒，首段忽略。单场景渲染上限 60 秒，实际时长随站名和线路号变化。
 
 - “另存预设”保存在当前浏览器。导出得到 active.bjp，包含四个场景的编排与停顿，引用本机 WAV。导入后可继续编辑。
-- 在设置 EXE 中打开编排会载入已有 active.bjp，点击应用直接写入，无需选择目录。单独打开 HTML 时，“保存到游戏”可复制路径，然后选择已安装的 CoachAnnouncer\audio 目录，写入 active.bjp。也可手动放入导出文件。下次播放读取新配置，移走 active.bjp 恢复 default.bjp。设置中需选择 xiaolijun 或 xiaoyuan。
+- 桌面设置使用单个 WebView2。通过「报站设置」调整参数，保存后写入 settings.json。网页模式仅支持导入导出，BJP 可交换编排，JSON 可携带素材说明。修改说明不会重写原始 WAV。
 - 试听使用塔林、多佛尔、赫尔辛基和默认线路称呼。动态轮播演示第一条标语，游戏中按发车轮播设置执行。固定标语可插入任意位置。首站读第零段起点，末站读最后一段终点。预报到站时的“本次到站”和“下一站”通常指向同一目标。“本车由”与“终点站提示”可按条件省略。
 - 编排格式为 BJ-1，每行使用场景名、等号和空格分隔的“前停顿毫秒:素材标识”。空场景静音。文件内的 @voice 跟随游戏音色，其他路径相对于 audio，不含扩展名。站名和线路等动态标识由 src/preset.inc 解析。无效配置回退到内置拼接。
 - 新片段可使用 welcome-05.wav 等编号放入相应音色的 parts/carriers，路径使用英文字母、数字、下划线、短横线。单声道 PCM16，采样率 22050、44100 或 48000。运行 python remake/catalog.py 并刷新编辑器。打包时自动重建索引。
@@ -62,11 +79,11 @@ python remake/package.py
 
 两套合成任务已合入。训练资源见[权重说明](weights/README.md)。
 
-安装后在资源管理器打开 `%LOCALAPPDATA%\CoachAnnouncer\BeijingBus-Settings.exe`。可选择音色、门数、售票类型，独立开关公交场站、景区站、观景台，并打开音频编排页面。设置写入同目录 `settings.ini`，重启游戏后生效。
+安装后在资源管理器打开 `%LOCALAPPDATA%\CoachAnnouncer\BeijingBus-Settings.exe`。可选择音色、门数、售票类型，独立开关公交场站、景区站、观景台，并打开音频编排页面。设置写入同目录 `settings.json`，在线保存时由游戏插件应用。
 
 - `ticket_mode=auto` 跟随生效门数。双门为无人售票，三、四门为准无人售票。`normal` 或 `semi` 可手动覆盖。
-- 发车默认在 `@route` 后插入 `@ticket`。没有线路号时只播放一次售票提示。旧 `active.bjp` 优先于默认编排，有自定义线路号的旧预设需手动插入“售票类型”。固定录音里的售票词不会随设置变动。
-- 保存到游戏时复制 `%LOCALAPPDATA%\CoachAnnouncer\audio`，在系统窗口粘贴到地址栏，回车并选择此文件夹。页面会写入 `active.bjp`。不支持目录授权时，用“导出”并将同名文件放在该目录。
+- 发车默认在 `@route` 后插入 `@ticket`。没有线路号时只播放一次售票提示。首次迁移时旧 `active.bjp` 优先于默认编排，有自定义线路号的旧预设需手动插入“售票类型”。固定录音里的售票词不会随设置变动。
+- 网页编辑完成后导出，在桌面设置中导入并保存。
 - `stations_base` 中每站只有纯站名。游戏按合同选普通或旅游后缀，观景台优先。未安装新音频时回退 `stations_zh`，旧整句自带后缀，不能单独关闭。两个音色均有独立的无人售票与准无人售票提示。
 
 ### Colab
@@ -98,7 +115,7 @@ python remake/package.py
 
 快速公交1线车至4线车可输入 BRT1、快速公交1线、快速公交1线车等。整句播放，跳过动态 @ticket，包括手动指定的售票类型。固定插入的音频仍按编排播放。第 5 格选择 special 和 PREVIEW_ONLY_N=0 可只补这 10 条，两个音色各运行一次，把 route_special_音色.zip 解压到 audio，再运行 python catalog.py。
 
-在 remake 目录执行 dotnet restore WebView2.csproj 后再运行 python package.py。设置工具沿用 WinForms，打开编排窗口时才加载 WebView2，需安装 Microsoft Edge WebView2 Runtime。编辑器和音频共用安装目录下的 audio 文件夹。单独复制设置 EXE 缺少依赖，请使用安装包。
+运行设置程序需要 Microsoft Edge WebView2 Runtime 和同目录的依赖文件。请通过安装包部署。
 
 ### Colab 线路短词
 

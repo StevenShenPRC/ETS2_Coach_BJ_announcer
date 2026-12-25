@@ -66,7 +66,12 @@ void Route::set_trip(Trip trip) {
 void Route::accept(const Record& record, Clock::time_point now) {
     const auto id = record.view(record.id);
     if (record.kind == Kind::timer_restart && record.frame.number > 1) {
-        invalidate();
+        if (record.frame.job_configured_before_start) {
+            clear_finished();
+            ++revision_;
+        } else {
+            invalidate();
+        }
     } else if (record.kind == Kind::configuration && id == "bus_job") {
         if (record.missing_attributes || record.attribute_limit || record.text_limit) {
             invalidate();

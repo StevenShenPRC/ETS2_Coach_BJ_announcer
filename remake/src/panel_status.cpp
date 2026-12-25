@@ -62,7 +62,7 @@ void accept(Snapshot& view, const Record& record) {
     view.paused = record.paused;
     const auto id = record.view(record.id);
     if (record.kind == coach::Kind::timer_restart && record.frame.number > 1) {
-        invalidate_route(view, RouteState::waiting);
+        if (!record.frame.job_configured_before_start) invalidate_route(view, RouteState::waiting);
     } else if ((record.kind == coach::Kind::gameplay &&
                 (id == "bus_job.cancelled" || id == "bus_job.completed" || id == "bus_job.delivered"))
                || (record.kind == coach::Kind::configuration && (id == "job" || id == "car_job")
@@ -142,7 +142,7 @@ Result submit(const void* source, std::uint32_t size) noexcept {
     if (!lock.owns_lock() || pending) return Result::busy;
     if (!live) return Result::inactive;
     if (command.session != latest.session) return Result::stale;
-    if (static_cast<std::uint32_t>(command.operation) > static_cast<std::uint32_t>(Operation::reset)) {
+    if (static_cast<std::uint32_t>(command.operation) > static_cast<std::uint32_t>(Operation::open_settings)) {
         return Result::invalid;
     }
     pending = command;

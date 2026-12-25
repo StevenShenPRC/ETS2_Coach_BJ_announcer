@@ -184,6 +184,12 @@ int main(int argc, char** argv) {
     real.origin_station.clear();
     auto active = fixture / "active.bjp";
     std::ofstream(active) << "BJ-1\nnext=0:@route\n";
+    auto from_json = real;
+    from_json.route_number = "300路";
+    from_json.preset = "BJ-1\nwelcome=\nnext=\napproaching=\nfinish=\n";
+    check(coach::load_broadcast(fixture, from_json).muted, "JSON scene must override active.bjp");
+    from_json.preset = "";
+    check(coach::load_broadcast(assets, from_json).samples.size() > 22050 * 4, "empty preset uses bundled audio");
     const auto route_samples = [&](const char* number) {
         auto req = real;
         req.volume = 100;

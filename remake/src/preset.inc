@@ -33,10 +33,18 @@ auto station_audio(const std::filesystem::path& root, const BroadcastRequest& r,
 // Included after the WAV helpers, inside the private namespace.
 // A missing or invalid scene falls back to the built-in announcement.
 std::optional<Clip> render_preset(const std::filesystem::path& root, const BroadcastRequest& r) {
-    std::ifstream input(root / "active.bjp", std::ios::binary);
-    if (!input) input.open(root / "default.bjp", std::ios::binary);
-    if (!input || input.seekg(0, std::ios::end).tellg() > 262144) return {};
-    input.seekg(0);
+    std::ifstream file;
+    std::istringstream memory;
+    if (r.preset && !r.preset->empty()) {
+        if (r.preset->size() > 262144) return {};
+        memory.str(std::string(*r.preset));
+    } else {
+        if (!r.preset) file.open(root / "active.bjp", std::ios::binary);
+        if (!file.is_open()) file.open(root / "default.bjp", std::ios::binary);
+        if (!file || file.seekg(0, std::ios::end).tellg() > 262144) return {};
+        file.seekg(0);
+    }
+    std::istream& input = file.is_open() ? static_cast<std::istream&>(file) : static_cast<std::istream&>(memory);
     std::string line;
     if (!std::getline(input, line) || trim_spaces(line) != "BJ-1") return {};
     const auto key = std::string(action_names[static_cast<size_t>(r.action)]) + "=";

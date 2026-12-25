@@ -1,0 +1,11 @@
+SiiNunit
+{
+mod_package : .bjhonor
+{
+    package_version: "0.1.0"
+    display_name: "Beijing Bus Honor Stickers"
+    author: "Beijing Bus project"
+    category[]: "interior"
+    description_file: "mod_description.txt"
+}
+}

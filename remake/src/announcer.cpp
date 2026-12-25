@@ -4,6 +4,7 @@
 #include "automatic.hpp"
 #include "panel_status.hpp"
 #include "settings.hpp"
+#include "config_pipe.hpp"
 #include "vehicle_doors.hpp"
 
 #include <algorithm>
@@ -108,13 +109,15 @@ private:
 
 struct Announcer::State {
     State(const std::filesystem::path& directory, bool use_station_map)
-        : settings(read_settings(directory)), directory(directory), audio(directory / "audio"),
+        : store(directory), pipe(store), settings(store.snapshot()), directory(directory), audio(directory / "audio"),
           locations(directory, use_station_map), vehicle_doors(directory) {
         reload_pack_assets();
     }
 
     struct Request { Action action; std::string station; bool automatic{}; bool preview{}; };
 
+    SettingsStore store;
+    ConfigPipe pipe;
     Settings settings;
     std::filesystem::path directory;
     std::filesystem::path audio;
@@ -143,6 +146,20 @@ struct Announcer::State {
     bool paused{true};
     bool previewing{};
     bool playing_automatic{};
+
+    void sync_settings() {
+        auto next = store.changes_since(settings.revision);
+        if (!next) return;
+        if (next->approach_metres != settings.approach_metres) automatic.reset_motion();
+        if (next->keys != settings.keys) focused = false;
+        const bool changed_voice = next->voice_pack != settings.voice_pack;
+        settings = std::move(*next);
+        if (changed_voice) {
+            slogan_index = 0;
+            departure_count = 0;
+            reload_pack_assets();
+        }
+    }
 
     bool beijing_pack() const {
         return settings.voice_pack == "xiaolijun" || settings.voice_pack == "xiaoyuan";
@@ -255,6 +272,7 @@ void Announcer::panel_status(panel::Snapshot& view) const {
     panel::copy_text(audio.slogan_mode, state.settings.slogan_mode);
     panel::copy_text(audio.vehicle_id, state.vehicle_key());
     panel::copy_text(audio.vehicle_name, state.vehicle_display());
+    audio.active_preset = !state.settings.preset.empty();
     audio.volume = state.settings.volume;
     audio.auto_next = state.settings.auto_next;
     audio.auto_finish = state.settings.auto_finish;
@@ -386,26 +404,32 @@ panel::Result Announcer::command(const panel::Command& request, const panel::Sna
             state.vehicle_doors.reload();
             state.reload_pack_assets();
             return Result::applied;
-        default: {
-            const auto previous_distance = state.settings.approach_metres;
-            const auto previous_keys = state.settings.keys;
-            const auto previous_pack = state.settings.voice_pack;
-            const auto result = update_settings(state.settings, state.directory, request);
-            if (result == Result::applied) {
-                if (previous_distance != state.settings.approach_metres) state.automatic.reset_motion();
-                if (previous_keys != state.settings.keys) state.focused = false;
-                if (previous_pack != state.settings.voice_pack) {
-                    state.slogan_index = 0;
-                    state.departure_count = 0;
-                    state.reload_pack_assets();
-                }
+        case Operation::open_settings: {
+#ifdef _WIN32
+            auto exe = state.directory / L"BeijingBus-Settings.exe";
+            auto args = L"\"" + exe.wstring() + L"\" --pid " + std::to_wstring(GetCurrentProcessId());
+            STARTUPINFOW startup{};
+            startup.cb = sizeof(startup);
+            PROCESS_INFORMATION child{};
+            if (CreateProcessW(exe.c_str(), args.data(), nullptr, nullptr, FALSE, 0, nullptr,
+                               state.directory.c_str(), &startup, &child)) {
+                CloseHandle(child.hThread);
+                CloseHandle(child.hProcess);
+                return Result::applied;
             }
+#endif
+            return Result::unavailable;
+        }
+        default: {
+            const auto result = state.store.update(request);
+            if (result == Result::applied) state.sync_settings();
             return result;
         }
     }
 }
 
 std::optional<std::string> Announcer::tick() {
+    state_->sync_settings();
 #ifdef _WIN32
     auto& state = *state_;
     const bool preview = state.previewing || (!state.queue.empty() && state.queue.front().preview);
@@ -493,6 +517,7 @@ std::optional<std::string> Announcer::tick() {
             state.route.leg() && state.route.leg()->stop_class == StopClass::viewpoint
                 ? state.route.leg()->destination : std::string{},
         };
+        broadcast.preset = state.settings.preset;
         if (state.beijing_pack()
             && (request.action == Action::welcome || request.action == Action::next)
             && !state.slogans.empty()) {

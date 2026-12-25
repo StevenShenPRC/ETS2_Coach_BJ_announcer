@@ -346,6 +346,14 @@ std::string event_line(const Record& record, std::optional<std::string>& previou
     if (record.kind == Kind::navigation || record.kind == Kind::vehicle) {
         out << ",\"attributes\":" << raw_attributes(record);
     }
+    if (record.kind == Kind::navigation) {
+        out << ",\"world_position\":";
+        if (record.position) {
+            out << "{\"x\":" << record.position->x << ",\"z\":" << record.position->z << '}';
+        } else {
+            out << "null";
+        }
+    }
     const auto id = record.view(record.id);
     if (record.kind == Kind::configuration || record.kind == Kind::gameplay) {
         auto raw = raw_attributes(record);
@@ -372,6 +380,8 @@ std::string event_line(const Record& record, std::optional<std::string>& previou
         }
     }
     if (record.kind == Kind::timer_restart) {
+        out << ",\"job_configured_before_start\":"
+            << (record.frame.job_configured_before_start ? "true" : "false");
         previous_bus.reset();
     }
     out << '}';
@@ -497,7 +507,6 @@ void Journal::run() {
     };
     const auto scan_audio = [&] {
         std::error_code error;
-        view.audio.active_preset = 0;
         for (auto& value : view.audio.pack_stations) value = 0;
         for (auto& value : view.audio.pack_slogans) value = 0;
         if (!std::filesystem::is_directory(audio_directory, error)) {
@@ -506,10 +515,6 @@ void Journal::run() {
             return;
         }
         view.audio.assets = panel::Assets::present;
-        error.clear();
-        if (std::filesystem::is_regular_file(audio_directory / "active.bjp", error)) {
-            view.audio.active_preset = 1;
-        }
         for (std::size_t i = 0; i < std::size(panel::voice_packs); ++i) {
             std::error_code sub_error;
             auto pack_dir = audio_directory / panel::voice_packs[i];

@@ -1,4 +1,4 @@
-#include "route.hpp"
+#include "automatic.hpp"
 
 #include <iostream>
 #include <memory>
@@ -114,6 +114,35 @@ int main() {
         config(trip);
         send(Kind::timer_restart, "frame_start", nullptr, 2, 0s);
         require(!at(Action::finish, 0s), "reset clears trip");
+
+        trip[5] = text("destination_stop.id", 1, "parnu");
+        send(Kind::configuration, "bus_job", trip, 2, 0s);
+        record->assign(Kind::timer_restart, "frame_start", nullptr, false, {3, {}, true}, false, {}, 0);
+        route.accept(*record, now);
+        require(at(Action::next, 0s) == "parnu", "read-save configuration survives the following timer restart");
+        send(Kind::configuration, "bus_job", empty, 3, 0s);
+        record->assign(Kind::timer_restart, "frame_start", nullptr, false, {4, {}, true}, false, {}, 0);
+        route.accept(*record, now);
+        require(!at(Action::finish, 0s), "loading an empty job never restores the old trip");
+
+        trip[2] = num("bus.stages.current", SCS_U32_NIL, 0);
+        trip[6] = num("source_stop.departure_time.actual", 0, 31420);
+        config(trip);
+        coach::Automatic automatic;
+        const coach::Position stop{1000, 1000};
+        scs_named_value_t speed{};
+        speed.name = "speed_mps";
+        speed.index = SCS_U32_NIL;
+        speed.value.type = SCS_VALUE_TYPE_float;
+        speed.value.value_float.value = 24;
+        const scs_named_value_t fields[]{speed, {}};
+        for (int i = 0; i < 8; ++i) {
+            record->assign(Kind::navigation, "navigation", fields, true, {}, false, {}, 0,
+                           coach::Position{1056.0 - i * 6, 1000});
+            automatic.observe(route, *record, now + i * 250ms, 300, &stop, true);
+        }
+        require(automatic.ready(route, now + 1750ms, 300, true, true) == Action::approaching,
+                "a sustained approach can trigger upon entering a short intermediate stop zone");
         std::cout << "PASS: real-route field sequence, terminal grace, cancellation, freight, reset and fallback\n";
         return 0;
     } catch (const std::exception& error) {

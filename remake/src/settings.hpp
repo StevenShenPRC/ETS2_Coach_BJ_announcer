@@ -5,6 +5,9 @@
 #include <array>
 #include <filesystem>
 #include <string>
+#include <memory>
+#include <optional>
+#include <string_view>
 
 namespace coach {
 
@@ -27,11 +30,28 @@ struct Settings {
     std::string door_mode{"auto"};
     std::string slogan_mode{"alternate"};
     unsigned invalid_entries{};
+    int revision{};
+    std::string preset;
 };
 
-Settings read_settings(const std::filesystem::path& directory);
 std::string chord_label(Chord chord);
-panel::Result update_settings(Settings& settings, const std::filesystem::path& directory,
-                              const panel::Command& command);
 
+// The store spans the DLL session. Each connection gets an independent draft.
+struct ConfigSession {
+    bool ready{};
+    std::string draft;
+};
+
+class SettingsStore {
+    struct Impl;
+    std::unique_ptr<Impl> impl;
+public:
+    explicit SettingsStore(const std::filesystem::path& directory);
+    ~SettingsStore();
+    Settings snapshot() const;
+    std::optional<Settings> changes_since(int revision) const;
+    panel::Result update(const panel::Command& command);
+    std::string request(ConfigSession& session, std::string_view message);
+    bool writable() const;
+};
 } // namespace coach

@@ -1,5 +1,5 @@
 #include "panel_snapshot.hpp"
-#include "../panel/SPF_Config_API.h"
+#include <SPF_Config_API.h>
 
 #include <SPF_KeyBinds_API.h>
 #include <SPF_Localization_API.h>
@@ -496,19 +496,21 @@ int main(int argc, char** argv) {
                   && cfg_store.ints["settings.auto_approach_m"] == 300,
                   "SPF main settings changes did not apply or clamp while window was hidden");
 
-            std::ifstream saved_hidden(data_dir / "settings.ini");
+            std::ifstream saved_hidden(data_dir / "settings.json");
             std::string ini_hidden((std::istreambuf_iterator<char>(saved_hidden)), {});
-            check(ini_hidden.find("voice_pack=xiaoyuan") != std::string::npos
-                  && ini_hidden.find("ticket_mode=semi") != std::string::npos
-                  && ini_hidden.find("suffix_line=on") != std::string::npos
-                  && ini_hidden.find("volume=42") != std::string::npos
-                  && ini_hidden.find("auto_approach_m=300") != std::string::npos,
+            check(ini_hidden.find("\"voice_pack\":\"xiaoyuan\"") != std::string::npos
+                  && ini_hidden.find("\"ticket_mode\":\"semi\"") != std::string::npos
+                  && ini_hidden.find("\"suffix_line\":true") != std::string::npos
+                  && ini_hidden.find("\"volume\":42") != std::string::npos
+                  && ini_hidden.find("\"auto_approach_m\":300") != std::string::npos,
                   "SPF main settings changes were not persisted");
             shutdown();
         }
-        // Reset core settings.ini so the rest of the test runs from known state.
+        // Reset core settings.json so the rest of the test runs from known state.
         std::error_code rm_err;
-        std::filesystem::remove(data_dir / "settings.ini", rm_err);
+        std::filesystem::remove(data_dir / "settings.json", rm_err);
+        std::filesystem::create_directories(data_dir / "audio");
+        std::ofstream(data_dir / "audio" / "active.bjp") << "BJ-1\nwelcome=\nnext=\napproaching=\nfinish=\n";
         cfg_store = {};
 
         spf.toggle();
@@ -622,22 +624,21 @@ int main(int argc, char** argv) {
 
             // 验证音频扫描适配新版 stations_base 与 active.bjp
             write_tiny_wav(data_dir / "audio" / "xiaolijun" / "stations_base" / "dover.wav");
-            std::ofstream(data_dir / "audio" / "active.bjp") << "BJ-1\n";
             send_sync(Operation::refresh_audio, 0);
             check(snapshot.audio.pack_stations[0] == 1, "stations_base wav scan failed");
             check(snapshot.audio.active_preset == 1, "active.bjp detection failed");
 
-            std::ifstream saved(data_dir / "settings.ini");
+            std::ifstream saved(data_dir / "settings.json");
             std::string ini((std::istreambuf_iterator<char>(saved)), {});
-            check(ini.find("auto_next=off") != std::string::npos
-                  && ini.find("voice_pack=xiaolijun") != std::string::npos
-                  && ini.find("route_number=专73路") != std::string::npos
-                  && ini.find("door_mode=4") != std::string::npos
-                  && ini.find("slogan_mode=every_stop") != std::string::npos
-                  && ini.find("ticket_mode=semi") != std::string::npos
-                  && ini.find("suffix_line=on") != std::string::npos
-                  && ini.find("suffix_tourist=on") != std::string::npos
-                  && ini.find("suffix_viewpoint=on") != std::string::npos,
+            check(ini.find("\"auto_next\":false") != std::string::npos
+                  && ini.find("\"voice_pack\":\"xiaolijun\"") != std::string::npos
+                  && ini.find("\"route_number\":\"专73路\"") != std::string::npos
+                  && ini.find("\"door_mode\":\"4\"") != std::string::npos
+                  && ini.find("\"slogan_mode\":\"every_stop\"") != std::string::npos
+                  && ini.find("\"ticket_mode\":\"semi\"") != std::string::npos
+                  && ini.find("\"suffix_line\":true") != std::string::npos
+                  && ini.find("\"suffix_tourist\":true") != std::string::npos
+                  && ini.find("\"suffix_viewpoint\":true") != std::string::npos,
                   "v4 settings were not persisted");
 
             const auto route_revision = snapshot.route_revision;

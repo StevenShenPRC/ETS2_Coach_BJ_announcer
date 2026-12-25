@@ -1,5 +1,8 @@
 # 欧卡2 北京公交报站MOD · ETS2 Coaches
 
+> **2.0.0-beta.1 开发中** · 新版请参阅 [2.0 安装、迁移与构建](remake/README.md)。下文的 INI、active.bjp 直接写入和手动卸载步骤适用于 1.x。2.0 使用 settings.json，安装后请使用桌面设置保存，卸载可从 Windows「已安装的应用」进入。
+
+
 在《欧洲卡车模拟 2》的客运合同中，用北京公交风格的语音播报发车、下一站、到站和终点。插件根据合同填入站名，支持手动按键、自动触发和可视化语音编排。
 
 本项目于2026年12月20日重制。 [remake 重制版](remake/README.md)。适配目标为 Windows x64、ETS2 1.62.x 和已启用的官方 Coaches DLC。安装包包含报站与 RenCloud 遥测两个 DLL、语音资源和离线编辑器。无需另外安装 Python、SPF 或遥测插件。

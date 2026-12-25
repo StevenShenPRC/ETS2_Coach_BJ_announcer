@@ -24,7 +24,7 @@ enum class Operation : std::uint32_t {
     override_stop, clear_override, refresh_audio,
     voice_pack, route_number, door_mode, slogan_mode,
     ticket_mode, suffix_line, suffix_tourist, suffix_viewpoint,
-    reset
+    reset, open_settings
 };
 enum class Result : std::uint32_t {
     accepted, busy, inactive, invalid, stale, applied, write_failed, unavailable

@@ -1,0 +1,12 @@
+{
+  "name": "beijing-bus-settings",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build" },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "5.1.1",
+    "svelte": "5.38.7",
+    "typescript": "5.9.2",
+    "vite": "6.4.1"
+  }
+}

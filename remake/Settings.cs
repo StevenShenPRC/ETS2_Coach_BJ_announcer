@@ -1,165 +1,156 @@
-﻿using System;
+using System;
 using System.IO;
+using System.Diagnostics;
+using System.Drawing;
+using System.Windows.Forms;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
-using System.Text;
-using System.Linq;
-using System.Diagnostics;
-using System.Windows.Forms;
-using System.Drawing;
-using System.Collections.Generic;
+using Map = System.Collections.Generic.Dictionary<string,object>;
 
-class BusSettings : Form
+sealed class BusSettings : Form
 {
+    const string Page = "https://editor.invalid/editor.html";
     readonly string root = AppDomain.CurrentDomain.BaseDirectory;
-    readonly Dictionary<string, Func<string>> fields = new Dictionary<string, Func<string>>();
-    string ini;
-    string[] lines;
-    string Read(string key)
+    readonly SettingsStore store;
+    readonly WebView2 view = new WebView2 { Dock = DockStyle.Fill };
+    readonly System.Windows.Forms.Timer poll = new System.Windows.Forms.Timer { Interval = 3000 };
+    bool busy, online, dirty, ready;
+    int lastRevision;
+
+    BusSettings(int pid)
     {
-        var line = lines.LastOrDefault(x => Key(x) == key);
-        return line == null ? "" : line.Substring(line.IndexOf('=') + 1).Trim();
+        store = new SettingsStore(root,pid);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        ClientSize = new Size(1180,810);
+        MinimumSize = new Size(740,560);
+        StartPosition = FormStartPosition.CenterScreen;
+        Text = "北京公交 · 报站设置 v" + BuildInfo.Version;
+        Controls.Add(view);
+        Shown += Start;
+        FormClosing += (s,e) => {
+            if (dirty && e.CloseReason == CloseReason.UserClosing)
+                e.Cancel = MessageBox.Show(this,"有未保存的修改，确定放弃草稿？","关闭设置",
+                    MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2) != DialogResult.Yes;
+        };
+        FormClosed += (s,e) => { poll.Dispose(); view.Dispose(); };
+        poll.Tick += (s,e) => { if (!busy && ready) Sync(null,false); };
     }
-    static string Key(string line)
+
+    async void Start(object sender,EventArgs args)
     {
-        return line.Contains("=") ? line.Split('=')[0].Trim().ToLowerInvariant() : "";
-    }
-    void Choice(int y, string key, string title, string[] options, string[] names)
-    {
-        Controls.Add(new Label { Left = 24, Top = y + 4, Text = title, AutoSize = true });
-        var box = new ComboBox { Left = 152, Top = y, Width = 280, DropDownStyle = ComboBoxStyle.DropDownList };
-        box.Items.AddRange(names);
-        box.SelectedIndex = Math.Max(0, Array.IndexOf(options, Read(key)));
-        Controls.Add(box);
-        fields[key] = () => options[box.SelectedIndex];
-    }
-    void Toggle(int x, string key, string text)
-    {
-        var box = new CheckBox { Left = x, Top = 210, Text = text, AutoSize = true, Checked = Read(key) == "on" };
-        Controls.Add(box);
-        fields[key] = () => box.Checked ? "on" : "off";
-    }
-    static void SavePreset(string target, string text)
-    {
-        string[] rows = text.TrimEnd('\n').Split('\n');
-        string[] keys = { "welcome=", "next=", "approaching=", "finish=" };
-        if (text.Length > 262144 || rows.Length != 5 || rows[0] != "BJ-1" ||
-            keys.Where((k,i) => !rows[i+1].StartsWith(k, StringComparison.Ordinal)).Any() ||
-            text.Contains("..") || text.Contains("\\") || text.Contains('\0'))
-            throw new InvalidDataException("预设格式错误");
-        string tmp = target + "." + Guid.NewGuid() + ".tmp";
         try {
-            File.WriteAllText(tmp, text, new UTF8Encoding(false));
-            if (File.Exists(target)) File.Replace(tmp, target, null);
-            else File.Move(tmp, target);
-        } finally { if (File.Exists(tmp)) File.Delete(tmp); }
-    }
-    void OpenEditor()
-    {
-        string audio = Path.Combine(root, "audio");
-        string target = Path.Combine(audio, "active.bjp");
-        const string page = "https://editor.invalid/editor.html";
-        using (var form = new Form { Text = "北京公交 · 音频编排", Width = 1180, Height = 810,
-                                     StartPosition = FormStartPosition.CenterParent })
-        using (var view = new WebView2 { Dock = DockStyle.Fill }) {
-            form.Controls.Add(view);
-            form.Shown += async (s,e) => {
-                try {
-                    var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(root,"EditorProfile"));
-                    if (view.IsDisposed) return;
-                    await view.EnsureCoreWebView2Async(env);
-                    if (view.IsDisposed) return;
-                    var web = view.CoreWebView2;
-                    web.SetVirtualHostNameToFolderMapping("editor.invalid", audio, CoreWebView2HostResourceAccessKind.Deny);
-                    web.NavigationStarting += (o,a) => { a.Cancel = a.Uri != page; };
-                    web.NewWindowRequested += (o,a) => { a.Handled = true; };
-                    web.WebMessageReceived += (o,a) => {
-                        if (a.Source != page || web.Source != page) return;
-                        try {
-                            string msg = a.TryGetWebMessageAsString();
-                            if (msg == "load") {
-                                web.PostWebMessageAsString(File.Exists(target) ? "load:" + File.ReadAllText(target) : "default");
-                            } else if (msg.StartsWith("save:", StringComparison.Ordinal)) {
-                                SavePreset(target, msg.Substring(5));
-                                web.PostWebMessageAsString("saved");
-                            }
-                        } catch (Exception ex) { web.PostWebMessageAsString("error:" + ex.Message); }
-                    };
-                    web.Navigate(page);
-                } catch (Exception ex) {
-                    if (form.IsDisposed) return;
-                    MessageBox.Show("内嵌编辑器启动失败，请检查 WebView2 运行时。可用浏览器打开 audio\\editor.html。\n" + ex.Message);
-                    form.Close();
-                }
-            };
-            form.ShowDialog(this);
+            var env = await CoreWebView2Environment.CreateAsync(null,Path.Combine(root,"EditorProfile"));
+            if (view.IsDisposed) return;
+            await view.EnsureCoreWebView2Async(env);
+            if (view.IsDisposed) return;
+            var web = view.CoreWebView2;
+            web.SetVirtualHostNameToFolderMapping("editor.invalid",Path.Combine(root,"audio"),CoreWebView2HostResourceAccessKind.Deny);
+            web.Settings.AreHostObjectsAllowed = false;
+            web.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            web.Settings.AreDefaultContextMenusEnabled = false;
+            web.NavigationStarting += (s,e) => { e.Cancel = e.Uri != Page || ready; };
+            web.NewWindowRequested += (s,e) => { e.Handled = true; };
+            web.PermissionRequested += (s,e) => { e.State = CoreWebView2PermissionState.Deny; };
+            web.WebMessageReceived += OnMessage;
+            web.Navigate(Page);
+        } catch (Exception ex) {
+            if (!IsDisposed) {
+                MessageBox.Show("无法启动设置，请检查 WebView2 运行时。\n" + ex.Message);
+                Close();
+            }
         }
     }
-    BusSettings()
+
+    void Post(object value)
     {
-        ini = Path.Combine(root, "settings.ini");
-        lines = File.ReadAllLines(ini);
-        Font = new Font("Microsoft YaHei UI", 10);
-        AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(466, 510);
-        StartPosition = FormStartPosition.CenterScreen;
-        Text = "北京公交报站设置 v" + BuildInfo.Version;
-        Choice(20, "voice_pack", "播报音色", new[] { "xiaolijun", "xiaoyuan" }, new[] { "肖丽君", "小媛" });
-        Choice(68, "door_mode", "车门数量", new[] { "auto", "2", "3", "4" }, new[] { "自动识别车型", "双门", "三门", "四门" });
-        Choice(116, "ticket_mode", "售票类型", new[] { "auto", "normal", "semi" }, new[] { "跟随门数（双门无人，三四门准无人）", "无人售票车", "准无人售票车" });
-        Controls.Add(new Label { Left = 24, Top = 173, Text = "站名后缀（需导入新版纯站名包）", AutoSize = true });
-        Toggle(24, "suffix_line", "公交场站");
-        Toggle(178, "suffix_tourist", "景区站");
-        Toggle(318, "suffix_viewpoint", "观景台");
-        Controls.Add(new Label { Left = 24, Top = 257, Text = "保存设置后请重启游戏。音频编排在下次播报生效。", AutoSize = true });
-        Controls.Add(new Label { Left=24, Top=302, Text="线路号", AutoSize=true });
-        var route = new ComboBox { Left=110, Top=298, Width=322, Text=Read("route_number") };
-        route.Items.AddRange(new object[] { "快速公交1线车", "快速公交2线车", "快速公交3线车", "快速公交4线车",
-            "全国工人先锋号线路", "工人先锋号线路", "青年文明号线路", "全国青年文明号线路", "敬老爱老示范线路", "全国敬老文明号线路" });
-        Controls.Add(route);
-        Controls.Add(new Label { Left=24, Top=341, Text="可直接输入线路号，选择荣誉前缀后请补上线路号。", AutoSize=true });
-        fields["route_number"] = () => {
-            string value = route.Text.Trim();
-            if (Encoding.UTF8.GetByteCount(value)>63 || value.Any(c => Char.IsControl(c) || c=='#' || c==';')
-                || value.EndsWith("线路")) throw new InvalidDataException("请补全线路号，限 63 字节，不含 # 或分号。");
-            return value;
-        };
-        var edit = new Button { Text = "打开音频编排页面", Left = 24, Top = 390, Width = 195, Height = 46 };
-        edit.Click += (sender, e) => { try { OpenEditor(); } catch (Exception ex) { MessageBox.Show(ex.Message); } };
-        Controls.Add(edit);
-        var save = new Button { Text = "保存设置", Left = 278, Top = 390, Width = 154, Height = 46 };
-        save.Click += (sender, e) =>
-        {
-            try
-            {
-                var result = File.ReadAllLines(ini).Where(l => !fields.ContainsKey(Key(l))).ToList();
-                foreach (var f in fields) result.Add(f.Key + "=" + f.Value());
-                var temp = ini + "." + Guid.NewGuid() + ".tmp";
-                File.WriteAllLines(temp, result, new UTF8Encoding(false));
-                File.Replace(temp, ini, null);
-                MessageBox.Show("设置已保存，重启游戏后生效。");
-            }
-            catch (Exception ex) { MessageBox.Show(ex.Message); }
-        };
-        Controls.Add(save);
-        var opt = Path.Combine(root,"auto-update.off");
-        var auto = new CheckBox { Left=24, Top=453, AutoSize=true, Text="启动游戏时自动更新正式版", Checked=!File.Exists(opt) };
-        auto.CheckedChanged += (sender,e) => {
-            try { if (auto.Checked) File.Delete(opt); else File.WriteAllText(opt,"off"); }
-            catch (Exception ex) { MessageBox.Show(ex.Message); }
-        };
-        var check = new Button { Text="检查更新", Left=278, Top=447, Width=154, Height=36 };
-        check.Click += (sender,e) => {
-            try { Process.Start(Path.Combine(root,"BeijingBus-Update.exe"),"--manual"); }
-            catch (Exception ex) { MessageBox.Show(ex.Message); }
-        };
-        Controls.Add(auto);
-        Controls.Add(check);
+        if (!view.IsDisposed && view.CoreWebView2 != null && view.CoreWebView2.Source == Page)
+            view.CoreWebView2.PostWebMessageAsJson(SettingsStore.Encode(value));
     }
-    [STAThread]
-    static void Main()
+
+    void OnMessage(object sender,CoreWebView2WebMessageReceivedEventArgs args)
     {
-        Application.EnableVisualStyles();
-        try { Application.Run(new BusSettings()); } catch (Exception ex) { MessageBox.Show(ex.Message); }
+        if (args.Source != Page || view.CoreWebView2.Source != Page) return;
+        try {
+            var msg = SettingsStore.Decode(args.WebMessageAsJson);
+            switch ((string)msg["op"]) {
+                case "dirty": dirty = (bool)msg["value"]; break;
+                case "reload": Sync(null,true); break;
+                case "save": Sync(msg,false); break;
+                case "updates": Process.Start(Path.Combine(root,"BeijingBus-Update.exe"),"--manual"); break;
+                case "autoUpdate":
+                    string opt = Path.Combine(root,"auto-update.off");
+                    if ((bool)msg["value"]) File.Delete(opt);
+                    else File.WriteAllText(opt,"off");
+                    Post(new {op="autoUpdate",value=!File.Exists(opt)});
+                    break;
+                default: throw new InvalidDataException("未知设置操作。");
+            }
+        } catch (Exception e) { Post(new {op="error",message=e.Message}); }
+    }
+
+    async void Sync(Map save,bool reload)
+    {
+        if (busy) {
+            if (save != null || reload) Post(new {op="error",message="正在同步，请稍后再试。"});
+            return;
+        }
+        busy = true;
+        try {
+            bool connected = false;
+            bool wasOnline = online;
+            var patch = save == null ? null : (Map)save["patch"];
+            int revision = save == null ? 0 : (int)save["revision"];
+            var data = await Task.Run(() => store.Sync(patch,revision,wasOnline && !reload,out connected));
+            if (view.IsDisposed) return;
+            int current = (int)data["revision"];
+            online = connected;
+            if (save != null || reload || lastRevision != current || wasOnline != online || !ready) {
+                Post(new {op=save != null ? "saved" : reload ? "loaded" : "changed",
+                    config=data,online,autoUpdate=!File.Exists(Path.Combine(root,"auto-update.off"))});
+            }
+            lastRevision = current;
+            ready = true;
+        } catch (Exception e) {
+            lastRevision = 0;
+            Post(new {op="error",message=e.Message});
+        } finally {
+            busy = false;
+            if (!view.IsDisposed && !poll.Enabled) {
+                ready = true;
+                poll.Start();
+            }
+        }
+    }
+
+    [STAThread]
+    static int Main(string[] args)
+    {
+        if (args.Length == 1 && args[0] == "--self-test") {
+            try { SettingsStore.SelfTest(); return 0; }
+            catch (Exception e) { Console.Error.WriteLine(e); return 1; }
+        }
+        try {
+            int pid = 0;
+            if (args.Length == 2 && args[0] == "--pid") Int32.TryParse(args[1],out pid);
+            Application.EnableVisualStyles();
+            bool first;
+            using (var wake = new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\BeijingBus-Settings-Activate",out first)) {
+                if (!first) { wake.Set(); return 0; }
+                using (var form = new BusSettings(pid))
+                using (var timer = new System.Windows.Forms.Timer { Interval=350 }) {
+                    timer.Tick += (s,e) => {
+                        if (!wake.WaitOne(0)) return;
+                        if (form.WindowState == FormWindowState.Minimized) form.WindowState = FormWindowState.Normal;
+                        form.Show();
+                        form.Activate();
+                    };
+                    timer.Start();
+                    Application.Run(form);
+                }
+            }
+            return 0;
+        } catch (Exception ex) { MessageBox.Show(ex.Message); return 1; }
     }
 }
