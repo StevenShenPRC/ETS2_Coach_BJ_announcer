@@ -33,9 +33,24 @@ const vars = {
   '@slogan':['文明标语轮播','发车时按游戏设置隔站、每站或关闭']
 };
 const english = {'beijing-en-arriving':'We are arriving at…','beijing-en-next_stop':'The next stop is…'};
+const voices = library.voices || [...$('voice').options].map(o=>({id:o.value,name:o.text}));
+const voiceById = new Map(voices.map(v=>[v.id,v]));
+if (library.voices?.length) {
+  const regions = new Set(voices.map(v=>v.region).filter(Boolean));
+  for (const name of regions) $('region').add(new Option(name,name));
+  $('region').hidden = regions.size < 2;
+  $('speaker').replaceChildren(new Option('全部音色',''));
+  $('voice').replaceChildren();
+  for (const v of voices) {
+    const option = new Option([v.region,v.name].filter(Boolean).join(' · '),v.id);
+    option.title = v.description || '';
+    $('speaker').add(option);
+    if (!v.shared) $('voice').add(option.cloneNode(true));
+  }
+}
 const clips = new Map(library.clips.map(([id,text,seconds])=>{
   const parts = id.split('/'), name = parts.at(-1), group = parts.at(-2);
-  const speaker = {xiaolijun:'肖丽君',xiaoyuan:'小媛','bj-en':'北京英语'}[parts[0]] || parts[0];
+  const speaker = voiceById.get(parts[0])?.name || (parts[0]==='bj-en'?'北京英语':parts[0]);
   const type = group === 'bj-en' ? (/arriving/.test(name)?scenes.approaching:/next/.test(name)?scenes.next:'英语提示')
       : labels[group] || labels[name.split('-')[0]] || '其他片段';
   return [id,{name,text:text || english[name] || name,type,speaker,seconds}];
@@ -201,8 +216,11 @@ function filter() {
   const ids=bank.filter(id=>{
     if (!q && !$('category').value && id.includes('/route_numbers/')) return false;
     const c=info(id);
-    return (!$('category').value||c.type===$('category').value)&&(!$('speaker').value||c.speaker===$('speaker').value)
-      &&[id,c.text,c.type,c.name,id.includes('/route_numbers/')?c.name+'路':''].join(' ').toLowerCase().includes(q);
+    const voice=voiceById.get(id.split('/')[0]);
+    if ($('region').value && voice?.region !== $('region').value) return false;
+    const speakerValue = library.voices?.length ? voice?.id : c.speaker;
+    return (!$('category').value||c.type===$('category').value)&&(!$('speaker').value||speakerValue===$('speaker').value)
+      &&[id,c.text,c.type,c.name,c.speaker,voice?.region,voice?.description,id.includes('/route_numbers/')?c.name+'路':''].join(' ').toLowerCase().includes(q);
   });
   $('count').textContent=ids.length+' 项';
   const results=$('bank');
@@ -263,6 +281,13 @@ $('undo').onclick=()=>{modified();stop();[scene,data]=historyStack.pop();draw();
 $('clear').onclick=()=>change(seq=>seq.splice(0));
 $('reset').onclick=()=>change(()=>data[scene]=parse(library.preset)[scene]);
 $('search').oninput=$('category').onchange=$('speaker').onchange=filter;
+$('region').onchange=()=>{
+  $('speaker').value='';
+  for (const option of $('speaker').options) {
+    option.hidden=Boolean(option.value && $('region').value && voiceById.get(option.value)?.region!==$('region').value);
+  }
+  filter();
+};
 $('last').onchange=$('voice').onchange=$('doors').onchange=()=>{stop();filter();draw();};
 $('presets').onchange=()=>{
   try {const next=parse(saved.get($('presets').value)||library.preset);change(()=>data=next);message('已载入预设。点击应用到游戏后生效。');}
@@ -295,6 +320,7 @@ $('file').onchange=async()=>{
   $('file').value='';
 };
 window.busEditor = {
+  voices: voices.filter(v=>!v.shared),
   read:()=>({preset:encode(),metadata:{...metadata}}),
   load(config) {
     const next=parse(config.preset||library.preset);

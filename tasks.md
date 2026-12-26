@@ -5,7 +5,7 @@
 - [x] 确认 A–E 合并版本 2.0.0-beta.1，配置升级为 JSON。
 - [x] A 初始化映射。仓库内 remake/sdk-versions.json 按基础版本映射 targetSdk。去除可选 v 前缀及预发布后缀，2.0.0 正式版和全部预发布版固定使用 SPF v1.2.9。未映射的新系列须显式添加，不自动追随 latest。
 - [x] 将映射接入 CI 和 CMake，验证重构建复用。
-- [ ] F 验证松散目录和 ZIP 解包后的逻辑路径一致，支持直接读取目录 WAV。
+- [x] F 验证松散目录和 ZIP 解包后的逻辑路径一致，支持直接读取目录 WAV。
 - [ ] G 记录数字 ID 槽位、备注、条件、空/单条/列表/sleep、播放模式、间隔与条数、多方案条件组合。具体运行规则待评审。
 
 本地验证详见 finished.md。未勾选的复合任务仍有完整构建、交互或游戏验收项。
@@ -48,9 +48,9 @@
 
 - [ ] 根目录原始录音由 catalog.py 主动排除。核对两音色 parts/tickets/{normal,semi}.wav 的来源、试听和车型触发映射，确认小媛准无人售票录音来源。
 
-## 后续 F 至 H
+## F 至 H 集成验证
 
-- [ ] F 将松散音色目录的 WAV 转为 `.bjvoice.zip`，采用 Store 存储 FLAC，包含 `README.txt` 和 `catalog.json`，保留 metadata 与 `is_short`。
+- [x] F 将松散音色目录的 WAV 转为 `.bjvoice.zip`，采用 Store 存储 FLAC，包含 `README.txt` 和 `catalog.json`，保留 metadata 与 `is_short`。
 - [ ] G 当前音色整包载入内存，按需解码；验收切换音色与试听。
 - [ ] H 使用 manifest description，地区与音色顺序由数据驱动，支持搜索筛选。
 

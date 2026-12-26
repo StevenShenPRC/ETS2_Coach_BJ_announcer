@@ -37,6 +37,12 @@ def exercise(page, desktop):
     page.goto("https://"+("editor.invalid" if desktop else "web.invalid")+"/editor.html")
     assert not errors, errors
     assert page.locator("#bank .row").count() == 48
+    assert page.locator("#voice option").all_text_contents() == ["北京 · 肖丽君", "北京 · 小媛"]
+    page.select_option("#speaker", "bj-en")
+    assert page.locator("#bank .row").count() == 2
+    page.select_option("#speaker", "")
+    page.fill("#search", "共用英语提示音")
+    assert page.locator("#bank .row").count() == 2
     original = page.evaluate("window.busEditor.read().preset")
     page.fill("#search", "beijing-en-arriving")
     page.locator("#bank .row").first.drag_to(page.locator("#list .row").nth(1))

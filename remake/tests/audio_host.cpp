@@ -1,4 +1,5 @@
 #include "audio_clip.hpp"
+#include "voices.hpp"
 
 #include <algorithm>
 #include <fstream>
@@ -25,6 +26,28 @@ int main(int argc, char** argv) {
         out.write(reinterpret_cast<const char*>(clip.samples.data()),
                   static_cast<std::streamsize>(clip.samples.size() * sizeof(std::int16_t)));
         return out ? 0 : 1;
+    }
+    if (argc == 4 && std::string_view(argv[1]) == "packs") {
+        coach::BroadcastRequest request{};
+        request.station = request.next_station = "dover";
+        request.origin_station = "tallinn";
+        request.terminal_station = "helsinki";
+        request.volume = 65;
+        for (auto id : {"xiaolijun", "xiaoyuan", "xiaolijun"}) {
+            check(coach::voices::select(argv[3], id), "archive rejected");
+            request.voice_pack = id;
+            for (auto action : {Action::welcome, Action::next, Action::approaching, Action::finish}) {
+                request.action = action;
+                auto expected = coach::load_broadcast(argv[2], request);
+                auto packed = coach::load_broadcast(argv[3], request);
+                check(!packed.samples.empty() && packed.samples == expected.samples, "pack PCM mismatch");
+            }
+        }
+        auto before = coach::load_broadcast(argv[3], request);
+        check(!coach::voices::select(argv[3], "broken"), "invalid pack accepted");
+        check(coach::load_broadcast(argv[3], request).samples == before.samples,
+              "failed switch lost the active pack");
+        return 0;
     }
     check(argc == 3, "expected fixture and asset directories");
     const std::filesystem::path fixture(argv[1]);

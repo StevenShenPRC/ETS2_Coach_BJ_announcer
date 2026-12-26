@@ -1,3 +1,4 @@
+#include "voices.hpp"
 #include "audio_clip.hpp"
 
 #include <algorithm>
@@ -17,6 +18,24 @@ constexpr std::size_t short_gap_samples = 1544;  // ~70 ms（同句词元短停�
 constexpr std::size_t clause_gap_samples = 3308; // ~150 ms（分句/宣传语停顿）
 constexpr std::size_t outer_gap_samples = 9923;  // ~450 ms（车内->车外招揽停顿）
 
+std::vector<int16_t> resample(std::vector<int16_t> pcm_data, unsigned rate) {
+    if (rate == 22050) return pcm_data;
+    // Area-average source samples over each output interval.
+    std::vector<std::int16_t> output(pcm_data.size() * 22050 / rate);
+    for (size_t i = 0; i < output.size(); ++i) {
+        const size_t end = (i + 1) * rate;
+        long long sum = 0;
+        for (size_t t = i * rate; t < end;) {
+            const auto j = t / 22050;
+            const auto stop = std::min(end, (j + 1) * 22050);
+            sum += static_cast<long long>(pcm_data[j]) * static_cast<int>(stop - t);
+            t = stop;
+        }
+        output[i] = static_cast<std::int16_t>(sum / rate);
+    }
+    return output;
+}
+
 // 资产采用 22,050 Hz 单声道 16-bit 有符号 PCM WAV，对尺寸和块边界做严格上限校验。
 std::vector<std::int16_t> wav(const std::filesystem::path& path, int volume,
                               std::size_t max_samples = max_announcement_samples) {
@@ -25,7 +44,11 @@ std::vector<std::int16_t> wav(const std::filesystem::path& path, int volume,
     }
     std::ifstream input(path, std::ios::binary);
     if (!input) {
-        return {};
+        unsigned rate{};
+        auto samples = voices::decode(path, max_samples, rate);
+        if (samples.empty()) return {};
+        for (auto& sample : samples) sample = static_cast<int16_t>(sample * volume / 100);
+        return resample(std::move(samples), rate);
     }
     input.seekg(0, std::ios::end);
     const auto size_on_disk = input.tellg();
@@ -69,21 +92,7 @@ std::vector<std::int16_t> wav(const std::filesystem::path& path, int volume,
                 const int sample = word < 32768 ? word : word - 65536;
                 pcm_data[i] = static_cast<std::int16_t>(sample * volume / 100);
             }
-            if (rate == 22050) return pcm_data;
-            // Area-average source samples over each output interval.
-            std::vector<std::int16_t> output(pcm_data.size() * 22050 / rate);
-            for (size_t i = 0; i < output.size(); ++i) {
-                const size_t end = (i + 1) * rate;
-                long long sum = 0;
-                for (size_t t = i * rate; t < end;) {
-                    const auto j = t / 22050;
-                    const auto stop = std::min(end, (j + 1) * 22050);
-                    sum += static_cast<long long>(pcm_data[j]) * static_cast<int>(stop - t);
-                    t = stop;
-                }
-                output[i] = static_cast<std::int16_t>(sum / rate);
-            }
-            return output;
+            return resample(std::move(pcm_data), rate);
         }
         pos += size + (size & 1);
     }

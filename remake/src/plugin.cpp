@@ -90,7 +90,10 @@ void sample_navigation(Session& state) noexcept {
     }
     state.last_navigation = now;
     auto navigation = state.navigation;
+    state.frame.native_distance = navigation[1].value;
+    state.frame.shared_distance.reset();
     if (const auto* map = state.telemetry.sample()) {
+        state.frame.shared_distance = map->truck_f.routeDistance;
         const float values[]{map->truck_f.speed, map->truck_f.routeDistance,
                              map->truck_f.routeTime, map->common_f.scale};
         for (size_t i = 0; i < navigation.size(); ++i) {

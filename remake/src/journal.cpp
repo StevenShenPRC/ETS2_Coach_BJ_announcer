@@ -1,3 +1,4 @@
+#include "voices.hpp"
 #include "journal.hpp"
 
 #include "announcer.hpp"
@@ -347,6 +348,14 @@ std::string event_line(const Record& record, std::optional<std::string>& previou
         out << ",\"attributes\":" << raw_attributes(record);
     }
     if (record.kind == Kind::navigation) {
+        const auto log_distance = [&](const std::optional<float>& metres) {
+            if (metres && std::isfinite(*metres)) out << *metres;
+            else out << "null";
+        };
+        out << ",\"scs_distance_m\":";
+        log_distance(record.frame.native_distance);
+        out << ",\"rencloud_distance_m\":";
+        log_distance(record.frame.shared_distance);
         out << ",\"world_position\":";
         if (record.position) {
             out << "{\"x\":" << record.position->x << ",\"z\":" << record.position->z << '}';
@@ -517,7 +526,14 @@ void Journal::run() {
         view.audio.assets = panel::Assets::present;
         for (std::size_t i = 0; i < std::size(panel::voice_packs); ++i) {
             std::error_code sub_error;
-            auto pack_dir = audio_directory / panel::voice_packs[i];
+            const auto id = panel::voice_packs[i];
+            auto packed = voices::list(audio_directory, id, "stations_base");
+            if (!packed.empty()) {
+                view.audio.pack_stations[i] = static_cast<unsigned>(packed.size());
+                view.audio.pack_slogans[i] = static_cast<unsigned>(voices::list(audio_directory, id, "parts/slogans").size());
+                continue;
+            }
+            auto pack_dir = audio_directory / id;
             if (!std::filesystem::is_directory(pack_dir, sub_error)) {
                 sub_error.clear();
                 pack_dir = audio_directory / "packs" / panel::voice_packs[i];

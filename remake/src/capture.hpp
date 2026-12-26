@@ -35,6 +35,8 @@ struct Frame {
     std::uint64_t number{};
     scs_telemetry_frame_start_t timing{};
     bool job_configured_before_start{};
+    std::optional<float> native_distance;
+    std::optional<float> shared_distance;
 };
 
 struct Position {

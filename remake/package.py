@@ -1,7 +1,7 @@
 """Build the offline setup from the x64 binaries."""
 from pathlib import Path
 import json, os, subprocess, sys, zipfile
-import catalog, spf
+import catalog, spf, voicepack
 
 root = Path(__file__).resolve().parent
 out = root / 'out'
@@ -36,7 +36,7 @@ import shutil
 for dll in [*refs,sdk/'runtimes/win-x64/native/WebView2Loader.dll']:
     shutil.copy2(dll,out/dll.name)
 subprocess.run([csc,'/nologo','/codepage:65001','/target:winexe','/platform:x64',*[f'/r:{dll}' for dll in refs],
-                '/r:System.Web.Extensions.dll',f'/out:{settings}',info,root/'Settings.cs',root/'SettingsStore.cs'],check=True)
+                '/r:System.Web.Extensions.dll','/r:System.IO.Compression.dll',f'/out:{settings}',info,root/'Settings.cs',root/'SettingsStore.cs'],check=True)
 subprocess.run([settings,'--self-test'],check=True,timeout=60,cwd=out)
 bridge = out/'SettingsBridgeTest.exe'
 subprocess.run([csc,'/nologo','/codepage:65001','/platform:x64','/r:System.Web.Extensions.dll',
@@ -47,6 +47,20 @@ setup_flags = [csc,'/nologo','/codepage:65001','/target:winexe','/platform:x64',
                '/r:System.IO.Compression.dll','/r:System.Web.Extensions.dll']
 subprocess.run([*setup_flags, f'/out:{maintenance}', info, root/'Setup.cs'],check=True)
 framework = spf.payload(version)
+entries = catalog.build()
+voices = catalog.voices()
+for voice in voices:
+    voicepack.build(voice, entries)
+import tempfile
+with tempfile.TemporaryDirectory() as tmp:
+    audio = Path(tmp)/'audio'
+    audio.mkdir()
+    for voice in voices:
+        shutil.copy2(voicepack.OUTPUT/(voice['id']+'.bjvoice.zip'), audio)
+    shutil.copy2(root/'audio/default.bjp', audio)
+    (audio/'broken.bjvoice.zip').write_bytes(b'not a ZIP')
+    subprocess.run([settings,'--test-voices',audio],check=True,timeout=30)
+    subprocess.run([binary/'audio_host.exe','packs',root/'audio',audio],check=True,timeout=120)
 payload = out / 'payload.zip'
 with zipfile.ZipFile(payload,'w',zipfile.ZIP_DEFLATED) as z:
     for dll in [*refs,out/'WebView2Loader.dll']:
@@ -74,8 +88,9 @@ with zipfile.ZipFile(payload,'w',zipfile.ZIP_DEFLATED) as z:
         else:
             arc = 'data/' + path.name
         z.write(path, arc)
-    for key, _, _ in catalog.build():
-        z.write(root/'audio'/(key+'.wav'),'data/audio/'+key+'.wav')
+    for voice in voices:
+        name = voice['id']+'.bjvoice.zip'
+        z.write(voicepack.OUTPUT/name,'data/audio/'+name,zipfile.ZIP_STORED)
     for name in ('catalog.js','editor.html','editor.js','default.bjp'):
         z.write(root/'audio'/name,'data/audio/'+name)
 exe = dist/filename

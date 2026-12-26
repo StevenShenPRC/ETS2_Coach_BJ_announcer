@@ -31,6 +31,16 @@ def title(path):
                     tags[b'TIT2'] = frame[1:].decode(('latin1','utf16','utf-16-be','utf8')[frame[0]],'replace').strip('\0')
     return tags.get(b'INAM') or tags.get(b'TIT2') or tags.get(b'ICMT') or ''
 
+def voices():
+    result = []
+    for path in audio.glob('*/manifest.json'):
+        voice = json.loads(path.read_text('utf-8-sig'))
+        if voice['id'] != path.parent.name or not voice['name']:
+            raise ValueError(path)
+        result.append(voice)
+    return sorted(result, key=lambda v: (v.get('region_order', 0), v.get('region', ''),
+                                        v.get('order', 0), v['id']))
+
 def build():
     clips = []
     # New Colab WAVs omit RIFF titles. Preserve Chinese search and labels.
@@ -59,7 +69,7 @@ def build():
             if wav.getparams()[:2] != (1,2) or wav.getframerate() not in (22050,44100,48000) or not wav.getnframes():
                 raise ValueError(path)
             clips.append([key,title(path) or titles.get(key, ""),round(wav.getnframes()/wav.getframerate(),3)])
-    data = dict(clips=clips, preset=(audio/'default.bjp').read_text('utf8'))
+    data = dict(clips=clips, voices=voices(), preset=(audio/'default.bjp').read_text('utf8'))
     (audio/'catalog.js').write_text('const library = '+json.dumps(data,ensure_ascii=False)+';\n','utf8')
     return clips
 

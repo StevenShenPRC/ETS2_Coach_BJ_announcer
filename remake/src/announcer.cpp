@@ -1,3 +1,4 @@
+#include "voices.hpp"
 #include "announcer.hpp"
 #include "station_locations.hpp"
 #include "audio_clip.hpp"
@@ -111,6 +112,7 @@ struct Announcer::State {
     State(const std::filesystem::path& directory, bool use_station_map)
         : store(directory), pipe(store), settings(store.snapshot()), directory(directory), audio(directory / "audio"),
           locations(directory, use_station_map), vehicle_doors(directory) {
+        voices::select(audio, settings.voice_pack);
         reload_pack_assets();
     }
 
@@ -153,6 +155,7 @@ struct Announcer::State {
         if (next->approach_metres != settings.approach_metres) automatic.reset_motion();
         if (next->keys != settings.keys) focused = false;
         const bool changed_voice = next->voice_pack != settings.voice_pack;
+        if (changed_voice && !voices::select(audio, next->voice_pack)) next->voice_pack = settings.voice_pack;
         settings = std::move(*next);
         if (changed_voice) {
             slogan_index = 0;
@@ -181,6 +184,9 @@ struct Announcer::State {
             if (!error) {
                 it.increment(error);
             }
+        }
+        for (const auto& file : voices::list(audio, settings.voice_pack, "parts/slogans")) {
+            if (std::ranges::find(slogans, file) == slogans.end()) slogans.push_back(file);
         }
         std::ranges::sort(slogans, [](const auto& a, const auto& b) {
             return a.filename().u8string() < b.filename().u8string();
@@ -402,6 +408,7 @@ panel::Result Announcer::command(const panel::Command& request, const panel::Sna
             return Result::invalid;
         case Operation::refresh_audio:
             state.vehicle_doors.reload();
+            voices::select(state.audio, state.settings.voice_pack);
             state.reload_pack_assets();
             return Result::applied;
         case Operation::open_settings: {

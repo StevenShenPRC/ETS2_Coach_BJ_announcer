@@ -231,7 +231,7 @@ class Setup {
                 }
                 if(before!=null) {
                     if(IsAsset(key) && fillOnly) continue;
-                    if(Config(key) || (!managed && (Ends(key,".wav") || Ends(key,".bjp") || key==Telemetry))) {
+                    if(Config(key) || (!managed && (Ends(key,".bjvoice.zip") || Ends(key,".wav") || Ends(key,".bjp") || key==Telemetry))) {
                         notes.Add("保留 "+path);
                         continue;
                     }
@@ -277,7 +277,7 @@ class Setup {
         if(key.StartsWith("data/backup/") || Ends(key,".bak")) return "历史备份";
         if(Config(key)) return "配置及站点表";
         if(Ends(key,".bjp")) return "预设";
-        if(Ends(key,".bjvoice.zip")) return "第三方音色包";
+        if(Ends(key,".bjvoice.zip")) return unchanged ? Core : Changed;
         if(Ends(key,".wav") && !unchanged) return Changed;
         if(!unchanged) return "单独确认 · "+key;
         return Core;
@@ -311,6 +311,7 @@ class Setup {
             bool owned=r.Files.TryGetValue(key,out known);
             string group=Classify(key,hash==known);
             if(key=="data/"+Manifest) group=Core;
+            if(!owned && Ends(key,".bjvoice.zip")) group="第三方音色包";
             if(!owned && (Ends(key,".wav") || Ends(key,".flac")) && !key.StartsWith("data/backup/")) group=Custom;
             result.Add(new Removal {Path=path,Hash=hash,Group=group,Key=key,Bytes=new FileInfo(path).Length,Remove=group==Core});
         }
@@ -497,11 +498,11 @@ class Setup {
                 string text=File.ReadAllText(loc);
                 if(!text.Contains("\"QuickSettings\"") || !text.Contains("\"settings_window\"") || !text.Contains("\"setting\"")) return 4;
             }
-            foreach(string item in new[]{"editor.html","editor.js","catalog.js","default.bjp","bj-en/beijing-en-arriving.wav"})
+            foreach(string item in new[]{"editor.html","editor.js","catalog.js","default.bjp","bj-en.bjvoice.zip","xiaoyuan.bjvoice.zip","xiaolijun.bjvoice.zip"})
                 if(!File.Exists(Path.Combine(data,"audio",item))) return 5;
             string first=Target(root,data,"plugins/CoachAnnouncer.dll");
             string shared=Target(root,data,Telemetry);
-            string ini=Child(data,"settings.ini"),wav=Child(data,"audio/bj-en/beijing-en-arriving.wav");
+            string ini=Child(data,"settings.ini"),wav=Child(data,"audio/bj-en.bjvoice.zip");
             File.WriteAllText(ini,"custom");
             File.WriteAllText(wav,"personal");
             File.WriteAllText(first,"previous");

@@ -43,7 +43,7 @@ jobs:
       - run: npm run build --prefix remake/ui
       - name: Verify web and desktop editor round trips
         run: |
-          python -m pip install playwright
+          python -m pip install playwright numpy soundfile
           python -m playwright install chromium
           python remake/tests/editor_ui.py
       - id: package

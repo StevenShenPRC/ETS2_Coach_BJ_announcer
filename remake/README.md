@@ -34,6 +34,12 @@
 
 中间站预报使用车身世界坐标和已知站点坐标，按地图比例估算接近距离。已知站点来自随包地图表或游戏确认到站后学习的位置。SDK 的导航剩余距离只有一个数值，公开接口未提供途经点列表或各途经点的剩余路程。实测预报时可在日志中检查 `world_position`、`bus_job` 区段和初始化记录中的 `station_map_points`。
 
+## 音色包
+
+安装目录的 audio 下包含 xiaolijun、xiaoyuan 和共用 bj-en 三个 .bjvoice.zip。游戏和桌面设置优先使用同名松散 WAV，便于替换录音。升级时安装器清理由旧清单管理且内容未变的旧版 WAV，保留用户修改过的录音。直接打开源码网页试听时使用源目录 WAV。
+
+游戏的报站工作线程在切换音色时校验包目录和 CRC。当前包与待切换包的压缩数据合计超过 128 MiB 时，新包改用磁盘索引。此预算仅计算常驻包数据，另有索引、校验缓冲和播放 PCM。打包方式见 [音频说明](audio/README.md)。
+
 ## 开发与发布
 
 重制版从 old/src 迁移，原生合同接口使用 old/third_party/scs_sdk，SPF 接口与运行时按 sdk-versions.json 锁定。上游 [RenCloud/scs-sdk-plugin](https://github.com/RenCloud/scs-sdk-plugin) 通过 Git Submodule 链接至 `remake/vendor/scs-sdk-plugin`（跟踪 `master` 分支），克隆或更新方式如下：
@@ -55,7 +61,7 @@ ctest --test-dir remake/out -C Release --output-on-failure
 dotnet restore remake/WebView2.csproj
 npm ci --prefix remake/ui --ignore-scripts --no-audit --no-fund
 npm run build --prefix remake/ui
-python -m pip install playwright
+python -m pip install playwright numpy soundfile
 python -m playwright install chromium
 python remake/tests/editor_ui.py
 python remake/package.py

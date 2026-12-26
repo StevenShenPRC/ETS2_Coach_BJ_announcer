@@ -127,7 +127,12 @@ int main() {
 
         trip[2] = num("bus.stages.current", SCS_U32_NIL, 0);
         trip[6] = num("source_stop.departure_time.actual", 0, 31420);
+        trip[0] = text("bus_job.market", SCS_U32_NIL, "quick_job");
+        trip[4] = text("destination_stop.id", 0, "brno");
+        trip[7] = text("destination_stop.type", 0, "city");
         config(trip);
+        require(route.leg() && route.leg()->destination == "brno"
+                && route.leg()->stop_class == coach::StopClass::line, "quick job uses the line stop map");
         coach::Automatic automatic;
         const coach::Position stop{1000, 1000};
         scs_named_value_t speed{};

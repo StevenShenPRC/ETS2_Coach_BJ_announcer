@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.IO.Compression;
+using System.Text.RegularExpressions;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
@@ -38,6 +40,28 @@ sealed class BusSettings : Form
         poll.Tick += (s,e) => { if (!busy && ready) Sync(null,false); };
     }
 
+    static byte[] Preview(string audio, string id) {
+        if(!Regex.IsMatch(id, @"\A(?:xiaolijun|xiaoyuan|bj-en)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.wav\z")
+           || id.Contains("..") || File.Exists(Path.Combine(audio,id))) return null;
+        int split=id.IndexOf('/');
+        string path=Path.Combine(audio,id.Substring(0,split)+".bjvoice.zip");
+        if(!File.Exists(path)) return null;
+        using(var file=File.OpenRead(path))
+        using(var archive=new ZipArchive(file,ZipArchiveMode.Read)) {
+            var entry=archive.GetEntry("audio/"+Path.ChangeExtension(id.Substring(split+1),".flac"));
+            if(entry==null || entry.Length>16*1024*1024 || entry.Length!=entry.CompressedLength) return null;
+            var data=new byte[entry.Length];
+            using(var stream=entry.Open()) {
+                for(int i=0;i<data.Length;) {
+                    int n=stream.Read(data,i,data.Length-i);
+                    if(n==0) throw new EndOfStreamException();
+                    i+=n;
+                }
+            }
+            return data;
+        }
+    }
+
     async void Start(object sender,EventArgs args)
     {
         try {
@@ -47,6 +71,16 @@ sealed class BusSettings : Form
             if (view.IsDisposed) return;
             var web = view.CoreWebView2;
             web.SetVirtualHostNameToFolderMapping("editor.invalid",Path.Combine(root,"audio"),CoreWebView2HostResourceAccessKind.Deny);
+            web.AddWebResourceRequestedFilter("https://editor.invalid/*.wav",CoreWebView2WebResourceContext.All);
+            web.WebResourceRequested += (s,e) => {
+                try {
+                    var uri=new Uri(e.Request.Uri);
+                    if(uri.Host!="editor.invalid") return;
+                    var bytes=Preview(Path.Combine(root,"audio"),uri.AbsolutePath.TrimStart('/'));
+                    if(bytes!=null) e.Response=env.CreateWebResourceResponse(new MemoryStream(bytes),200,"OK",
+                        "Content-Type: audio/flac\r\nCache-Control: no-store");
+                } catch(IOException) {} catch(InvalidDataException) {} catch(UnauthorizedAccessException) {}
+            };
             web.Settings.AreHostObjectsAllowed = false;
             web.Settings.AreBrowserAcceleratorKeysEnabled = false;
             web.Settings.AreDefaultContextMenusEnabled = false;
@@ -127,6 +161,13 @@ sealed class BusSettings : Form
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--test-voices") {
+            foreach(var id in new[]{"xiaolijun/chime.wav","xiaoyuan/chime.wav","bj-en/beijing-en-arriving.wav"}) {
+                var data=Preview(args[1],id);
+                if(data==null || data.Length<4 || System.Text.Encoding.ASCII.GetString(data,0,4)!="fLaC") return 2;
+            }
+            return 0;
+        }
         if (args.Length == 1 && args[0] == "--self-test") {
             try { SettingsStore.SelfTest(); return 0; }
             catch (Exception e) { Console.Error.WriteLine(e); return 1; }

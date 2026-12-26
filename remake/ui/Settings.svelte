@@ -144,7 +144,16 @@
   <form on:submit|preventDefault={save} on:input={modified} on:change={modified}>
     <fieldset disabled={!ready || pending}>
       <legend>车辆与线路</legend>
-      <label>播报音色<select bind:value={form.voice_pack}><option value="xiaolijun">肖丽君</option><option value="xiaoyuan">小媛</option></select></label>
+      <label>播报音色<select bind:value={form.voice_pack}>
+        {#each editor.voices as voice}
+          <option value={voice.id} title={voice.description || ''}>{voice.name}</option>
+        {/each}
+      </select></label>
+      {#each editor.voices as voice}
+        {#if voice.id === form.voice_pack && voice.description}
+          <small>{voice.description}</small>
+        {/if}
+      {/each}
       <label>线路号<input list="routes" bind:value={form.route_number} placeholder="例如 专73路"/></label>
       <datalist id="routes">{#each suggestions as option}<option value={option}></option>{/each}</datalist>
       <label>车门数量<select bind:value={form.door_mode}><option value="auto">自动识别</option><option value="2">双门</option><option value="3">三门</option><option value="4">四门</option></select></label>

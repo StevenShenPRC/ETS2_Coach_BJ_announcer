@@ -131,7 +131,9 @@ void Route::accept(const Record& record, Clock::time_point now) {
                     } else if (name == "destination_stop.type") {
                         const auto type = text(record, attr);
                         if (type == "viewpoints") leg_->stop_class = StopClass::viewpoint;
-                        if (type == "city" && trip.market == "company_job") leg_->stop_class = StopClass::line;
+                        if (type == "city" && (trip.market == "company_job" || trip.market == "quick_job")) {
+                            leg_->stop_class = StopClass::line;
+                        }
                         if (type == "city" && trip.market == "tourist_job") leg_->stop_class = StopClass::tourist;
                     }
                 }
