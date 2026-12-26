@@ -19,7 +19,7 @@ import re
 ref = os.environ.get('GITHUB_REF','')
 tag = ref.removeprefix('refs/tags/release-v')
 version = tag if ref.startswith('refs/tags/release-v') else (root/'VERSION').read_text().strip()
-if not re.fullmatch(r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:alpha|beta|rc)(?:\.\d+)?)?',version):
+if not re.fullmatch(r'(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:alpha|beta|rc)(?:\.?\d+)?)?',version):
     raise ValueError(version)
 filename = 'BeijingBus-Setup-v'+version+'.exe'
 spf_version = spf.target(version)['targetSdk'].removeprefix('v')

@@ -6,5 +6,13 @@
       "SPF_API": "6445983da932fdda8375a50c5c5e23846f9710f067b9469778126983553c6aff",
       "spf-framework": "5aea46995f7c7d74b8a9d8a6e0fa01193f17e9c93f7c4433300490e7832b8523"
     }
+  },
+  "2.1.0": {
+    "targetSdk": "v1.2.9",
+    "dllSha256": "27c05d5103803536e94107a6f06614bc673a0d505f799969f15a51907a70aad6",
+    "archives": {
+      "SPF_API": "6445983da932fdda8375a50c5c5e23846f9710f067b9469778126983553c6aff",
+      "spf-framework": "5aea46995f7c7d74b8a9d8a6e0fa01193f17e9c93f7c4433300490e7832b8523"
+    }
   }
 }

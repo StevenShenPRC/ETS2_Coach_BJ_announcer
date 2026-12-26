@@ -21,6 +21,7 @@ def archive(entries):
 
 class SPFTests(unittest.TestCase):
     def test_mapping(self):
+        self.assertEqual(spf.target('v2.1.0-beta1')['targetSdk'], 'v1.2.9')
         for suffix in ('', '-alpha.1', '-beta.12', '-rc.1'):
             self.assertEqual(spf.target('v2.0.0'+suffix)['targetSdk'], 'v1.2.9')
         for v in ['2.0.1', '2.0.00', '2.0.0-invalid']:

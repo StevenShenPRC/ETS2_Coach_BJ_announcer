@@ -86,7 +86,7 @@ jobs:
           set -euo pipefail
           tag="$GITHUB_REF_NAME"
           v="${tag#release-v}"
-          if [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)(\.[0-9]+)?$ ]]; then
+          if [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)(\.?[0-9]+)?$ ]]; then
             flags=(--prerelease --latest=false)
           elif [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             flags=(--latest)

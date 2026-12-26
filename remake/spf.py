@@ -16,7 +16,7 @@ DLL = 'spf-framework.dll'
 
 
 def target(version):
-    match = re.fullmatch(r'v?(\d+\.\d+\.\d+)(?:-(?:alpha|beta|rc)(?:\.\d+)?)?', version)
+    match = re.fullmatch(r'v?(\d+\.\d+\.\d+)(?:-(?:alpha|beta|rc)(?:\.?\d+)?)?', version)
     versions = json.loads((ROOT/'sdk-versions.json').read_text('utf8'))
     if not match or match[1] not in versions:
         raise ValueError(f'No SPF mapping for {version}')

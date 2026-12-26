@@ -2,13 +2,13 @@
 
 项目代码许可为 [AGPL-3.0-only](../LICENSE)，适用范围及上游授权情况见[许可与来源说明](../old/THIRD_PARTY_NOTICES.md#主项目许可)。
 
-## 2.0.0-beta.1 · 开发版
+## 2.1.0-beta1 · 预发布版
 
 适用于 Windows x64 和 ETS2 1.62.x Coaches。开发中的版本请以 [发布页](https://github.com/StevenShenPRC/ETS2_Coach_BJ_announcer/releases) 实际附件为准。
 
 ## 安装与卸载
 
-1. 退出游戏和设置程序，运行 BeijingBus-Setup-v2.0.0-beta.1.exe。自动定位失败时选择包含 bin/win_x64/eurotrucks2.exe 的游戏根目录。桌面和开始菜单快捷方式默认不勾选。
+1. 退出游戏和设置程序，运行 BeijingBus-Setup-v2.1.0-beta1.exe。自动定位失败时选择包含 bin/win_x64/eurotrucks2.exe 的游戏根目录。桌面和开始菜单快捷方式默认不勾选。
 2. 资源位于 %LOCALAPPDATA%\CoachAnnouncer。确认安装后可打开设置。再次运行安装器可执行修复、升级或卸载。不要在其他 MOD 需要现有框架时强行覆盖共享文件。
 3. 首次打开设置或启动游戏时，程序读取旧 settings.ini 和 audio/active.bjp 并创建 settings.json。已有有效 JSON 优先，损坏时请先备份，再检查旧配置和 .bak 文件。旧格式后续改动不会自动导入。游戏运行期间由 DLL 写入，离线时由桌面程序加锁保存。出现冲突时先导出草稿，再载入最新配置。
 4. 在 Windows「已安装的应用」或安装器内选择卸载。核对预览中的删除和保留路径。配置、预设、备份和自定义素材默认保留，可分别选择删除。仅处理有记录的共享组件，不清空游戏插件目录。
@@ -67,7 +67,7 @@ python remake/tests/editor_ui.py
 python remake/package.py
 ~~~
 
-.github/workflows/remake.yml 在~~分支推送、~~PR 和手动触发时测试（手动选择 release-v 标签时也发布）并上传带版本号的独立 EXE。推送 release-v2.0.0-beta.1 这类标签创建预发布，纯版本标签创建正式 Release。预发布附件示例为 BeijingBus-Setup-v2.0.0-beta.1.exe，正式版附件为 BeijingBus-Setup-v2.0.0.exe。安装器未签名。发布前确认素材及旧代码分发权限，并在实际游戏验证模组详情、两个 SDK 初始化、发车、到站、终点及升级。
+.github/workflows/remake.yml 在~~分支推送、~~PR 和手动触发时测试（手动选择 release-v 标签时也发布）并上传带版本号的独立 EXE。推送 release-v2.1.0-beta1 这类标签创建预发布，纯版本标签创建正式 Release。预发布附件示例为 BeijingBus-Setup-v2.1.0-beta1.exe，正式版附件为 BeijingBus-Setup-v2.0.0.exe。安装器未签名。发布前确认素材及旧代码分发权限，并在实际游戏验证模组详情、两个 SDK 初始化、发车、到站、终点及升级。
 
 ## 自定义报站
 
