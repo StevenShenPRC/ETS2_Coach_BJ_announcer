@@ -8,5 +8,9 @@
   "mirrors": [
     "https://www.stevenshen.cn/ETS2-BJ/BeijingBus-Setup-latest-v1.2.3.exe",
     "https://tokyo.stevenshen.top/ETS2-BJ/BeijingBus-Setup-latest-v1.2.3.exe"
-  ]
+  ],
+  "stats": {
+    "github": 105,
+    "asOf": "2026-12-29"
+  }
 }
