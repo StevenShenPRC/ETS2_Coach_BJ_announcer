@@ -1,0 +1,48 @@
+name: Beijing Bus download statistics
+on:
+  schedule:
+    - cron: '37 17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: beijing-bus-stats
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: remake
+          sparse-checkout: docs-web
+      - name: Collect mirror snapshots and release counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          snapshot() {
+            if curl -fsS --retry 2 --max-time 30 --max-filesize 4096 "https://$2/ETS2-BJ/site-stats.json" -o "$1.tmp" &&
+               jq -e 'type == "object" and has("through")' "$1.tmp" >/dev/null; then
+              mv "$1.tmp" "$1.json"
+            else
+              echo "::warning::No statistics from $2"
+            fi
+          }
+          snapshot cn www.stevenshen.cn
+          snapshot jp tokyo.stevenshen.top
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" >github.json
+      - name: Update remake manifest
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin remake
+            git checkout --detach FETCH_HEAD
+            python3 docs-web/stats.py merge docs-web/metadata.json "$RUNNER_TEMP"
+            git add docs-web/metadata.json
+            git diff --cached --quiet && exit 0
+            git commit -m "chore: refresh download statistics [skip ci]"
+            git push origin HEAD:remake && exit 0
+          done
+          exit 1

@@ -51,14 +51,69 @@ verify() {
   [[ -f "$1" && $(stat -c %s "$1") == "$size" ]] &&
     printf '%s  %s\n' "$hash" "$1" | sha256sum -c --status -
 }
-if ! verify "$file"; then
-  fetch "$url" "$tmp/$file"
-  verify "$tmp/$file" || { echo '安装包校验失败，保留当前版本' >&2; exit 1; }
-  mv -f "$tmp/$file" "$file"
-fi
+install_asset() {
+  if ! verify "$file"; then
+    fetch "$url" "$tmp/$file"
+    verify "$tmp/$file" || { echo '安装包校验失败，保留当前版本' >&2; exit 1; }
+    mv -f "$tmp/$file" "$file"
+  fi
+}
+install_asset
 mv -f "$tmp/metadata.json" metadata.json
 for old in BeijingBus-Setup-latest-v*.exe; do
   if [[ "$old" != "$file" && "$old" =~ ^BeijingBus-Setup-latest-v[0-9]+\.[0-9]+\.[0-9]+\.exe$ ]]; then
+    rm -f -- "$old"
+  fi
+done
+page=1
+while :; do
+  fetch "https://api.github.com/repos/$repo/releases?per_page=100&page=$page" "$tmp/releases-$page"
+  count=$(python3 -c 'import json,sys; a=json.load(open(sys.argv[1])); isinstance(a,list) or sys.exit(1); print(len(a))' "$tmp/releases-$page")
+  (( count == 100 )) || break
+  (( ++page ))
+done
+python3 - "$repo" "$tmp" >"$tmp/fields" <<'PY'
+import json, pathlib, re, sys
+repo, folder = sys.argv[1], pathlib.Path(sys.argv[2])
+base = tuple(map(int,json.load(open('metadata.json'))['version'].split('.')))
+candidates = []
+for path in folder.glob('releases-*'):
+    for release in json.loads(path.read_text()):
+        if release['draft'] or not release['prerelease']:
+            continue
+        m = re.fullmatch(r'release-v([0-9]+\.[0-9]+\.[0-9]+)-(alpha|beta|rc)(?:\.?([0-9]+))?', release['tag_name'])
+        if not m:
+            continue
+        core = tuple(map(int, m[1].split('.')))
+        if core <= base:
+            continue
+        v = m[0][9:]
+        for asset in release['assets']:
+            if asset['name'] == f'BeijingBus-Setup-v{v}.exe' and asset['state'] == 'uploaded':
+                key = (core, m[2], int(m[3] or 0), release['published_at'])
+                candidates.append((key, v, asset))
+if not candidates:
+    print('none')
+else:
+    _, v, asset = max(candidates, key=lambda item: item[0])
+    name, size = asset['name'], asset['size']
+    url = f'https://github.com/{repo}/releases/download/release-v{v}/{name}'
+    digest = re.fullmatch('sha256:([a-f0-9]{64})', asset.get('digest') or '')
+    if not digest or asset['browser_download_url'] != url or type(size) is not int or not 0 < size < 1073741824:
+        raise ValueError('invalid preview installer or missing SHA-256')
+    data = dict(version=v, filename=name, size=size, url=url, sha256=digest[1])
+    (folder/'prerelease.json').write_text(json.dumps(data))
+    print('BeijingBus-Setup-preview-v'+v+'.exe', url, size, digest[1])
+PY
+read -r file url size hash <"$tmp/fields"
+if [[ "$file" == none ]]; then
+  rm -f -- prerelease.json
+else
+  install_asset
+  mv -f "$tmp/prerelease.json" prerelease.json
+fi
+for old in BeijingBus-Setup-preview-v*.exe; do
+  if [[ "$old" != "$file" && "$old" =~ ^BeijingBus-Setup-preview-v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc)(\.?[0-9]+)?\.exe$ ]]; then
     rm -f -- "$old"
   fi
 done

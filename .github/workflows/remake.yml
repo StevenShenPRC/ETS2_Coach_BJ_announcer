@@ -17,6 +17,7 @@ jobs:
             docs-web
             remake/tests
       - run: bash remake/tests/mirror.sh
+      - run: python3 remake/tests/test_stats.py
   build:
     outputs:
       filename: ${{ steps.package.outputs.filename }}
@@ -115,11 +116,22 @@ jobs:
           jq -n --arg version "$v" --arg filename "$FILE" --arg sha256 "$sha" \
             --argjson size "$size" --arg url "$url" --arg commit "$GITHUB_SHA" \
             '{version:$version,filename:$filename,sha256:$sha256,size:$size,url:$url,commit:$commit,
-              mirrors:[("https://www.stevenshen.cn/ETS2-BJ/BeijingBus-Setup-latest-v"+$version+".exe"),("https://tokyo.stevenshen.top/ETS2-BJ/BeijingBus-Setup-latest-v"+$version+".exe")]}' >docs-web/metadata.json
+              mirrors:[("https://www.stevenshen.cn/ETS2-BJ/BeijingBus-Setup-latest-v"+$version+".exe"),("https://tokyo.stevenshen.top/ETS2-BJ/BeijingBus-Setup-latest-v"+$version+".exe")]}' >"$RUNNER_TEMP/release.json"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add docs-web/metadata.json
-          git diff --cached --quiet && exit 0
-          git commit -m "chore: publish v$v update metadata [skip ci]"
-          git pull --rebase origin remake
-          git push origin HEAD:remake
+          # A daily statistics commit may land while the installer is uploading.
+          for attempt in 1 2 3; do
+            git fetch origin remake
+            git checkout --detach FETCH_HEAD
+            stats=null
+            if test -f docs-web/metadata.json; then
+              stats=$(jq -c '.stats // null' docs-web/metadata.json)
+            fi
+            jq --argjson stats "$stats" 'if $stats then .stats = $stats else . end' \
+              "$RUNNER_TEMP/release.json" >docs-web/metadata.json
+            git add docs-web/metadata.json
+            git diff --cached --quiet && exit 0
+            git commit -m "chore: publish v$v update metadata [skip ci]"
+            git push origin HEAD:remake && exit 0
+          done
+          exit 1
